@@ -26,26 +26,26 @@ function CorpoPeso() {
         <Confronto>
           {a.ritmo != null ? <React.Fragment><Delta v={a.ritmo} dec={2} unita="kg a settimana" /><StatoRitmo stato={a.stato} /></React.Fragment> : <span>Servono due settimane per vedere il ritmo.</span>}
         </Confronto>
+        {a.sett.length > 1 && <Linea punti={a.sett.map(w => a.peso[w].media)} altezza={88} />}
         <Secondari voci={[
           { v: questa[oggi] ? num(questa[oggi], 1) : '—', e: 'kg oggi' },
           { v: ORDINE_GIORNI.filter(g => parseFloat(questa[g]) > 0).length + ' di 7', e: 'pesate questa settimana' },
           { v: a.f.label, e: a.f.testo }
         ]} />
       </Testa>
-      {a.sett.length > 1 && <Linea punti={a.sett.map(w => a.peso[w].media)} altezza={96} />}
-      <Sezione titolo={'Settimana ' + sett} lato="scrivi o correggi i chili">
-        <Tab col="c-giorno">
+      <Sezione titolo={'Settimana ' + sett} lato="tocca un giorno e scrivi i chili">
+        <div className="tasti pesi">
           {ORDINE_GIORNI.map(g => (
-            <Tr key={g} classe={g === oggi ? 'forte' : ''}>
-              <span className={g === oggi ? 't' : 't s'}>{NOMI_GIORNI[g]}{g === oggi ? ' · oggi' : ''}</span>
-              <span><input className="inp-cella" type="text" inputMode="decimal" value={questa[g] || ''} placeholder="—" onChange={e => scrivi(g, soloNumero(e.target.value))} aria-label={'Peso di ' + NOMI_GIORNI[g]} /></span>
-            </Tr>
+            <label key={g} className={cx('peso', g === oggi && 'oggi', parseFloat(questa[g]) > 0 && 'piena')}>
+              <small>{NOMI_GIORNI[g]}</small>
+              <input className="mono" type="text" inputMode="decimal" value={String(questa[g] || '').replace('.', ',')} placeholder="—" onChange={e => scrivi(g, soloNumero(e.target.value))} aria-label={'Peso di ' + NOMI_GIORNI[g]} />
+            </label>
           ))}
-        </Tab>
+        </div>
       </Sezione>
-      <Sezione titolo="Medie settimanali" lato={medie.length + ' settimane'}>
+      <Sezione titolo="Medie settimanali" lato={quanti(medie.length, 'settimana', 'settimane')}>
         {medie.length === 0 ? <p className="vuoto">Ancora nessuna pesata.</p> : (
-          <Tab col="c-4" testa={['Settimana', { n: 'Pesate' }, { n: 'Variazione' }, { n: 'Media kg' }]}>
+          <Tab col="c-4" testa={['Settimana', { n: 'Pesate' }, { n: 'Variaz.' }, { n: 'Media' }]}>
             {(tutte ? medie : medie.slice(0, 8)).map((w, i) => {
               const prima = medie[i + 1];
               const d = prima != null ? a.peso[w].media - a.peso[prima].media : null;
@@ -125,7 +125,7 @@ function CorpoMisure() {
         )}
       </Sezione>
       {date.length > 0 && <Sezione titolo="Rilevazioni" lato="tocca per correggere">
-        {date.slice().reverse().map(d => <Riga key={d} nome={d} sotto={PUNTI.filter(p => parseFloat(misure[d][p]) > 0).length + ' punti misurati'} onClick={() => setApri(d)} />)}
+        <Celle>{date.slice().reverse().map(d => <Riga key={d} nome={d} sotto={PUNTI.filter(p => parseFloat(misure[d][p]) > 0).length + ' punti misurati'} onClick={() => setApri(d)} />)}</Celle>
       </Sezione>}
       <Azioni><Bottone tipo="pieno" cresce onClick={() => setApri(oggiData())}>Nuova rilevazione</Bottone></Azioni>
       {apri && <FinestraMisure data={apri} onChiudi={() => { setApri(null); rinfresca(); }} />}
@@ -245,11 +245,12 @@ function Corpo({ iniziale }) {
   const [s, setS] = useState(iniziale || 'peso');
   return (
     <div className="pagina">
-      <Scelte schede etichetta="Sezioni di Corpo" voci={SCHEDE_CORPO} valore={s} onChange={setS} />
-      {s === 'peso' && <CorpoPeso />}
-      {s === 'misure' && <CorpoMisure />}
-      {s === 'calorie' && <CorpoCalorie />}
-      {s === 'recupero' && <CorpoRecupero />}
+      <TastiCtx.Provider value={<Scelte schede etichetta="Sezioni di Corpo" voci={SCHEDE_CORPO} valore={s} onChange={setS} />}>
+        {s === 'peso' && <CorpoPeso />}
+        {s === 'misure' && <CorpoMisure />}
+        {s === 'calorie' && <CorpoCalorie />}
+        {s === 'recupero' && <CorpoRecupero />}
+      </TastiCtx.Provider>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 // ============================================================
-// OGGI — il peso medio in alto, poi la seduta e la dieta della giornata
+// OGGI — sullo schermo il peso medio, poi la settimana, la seduta, i pasti
 // ============================================================
 
 // peso medio per settimana, andamento e giudizio rispetto alla fase
@@ -68,8 +68,8 @@ function AvvisoBackup() {
   return (
     <div className="avviso" role="status">
       <div className="cresce">
-        <Stato tipo="att">{giorni === null ? 'Nessun backup' : 'Backup di ' + giorni + ' giorni fa'}</Stato>
-        <p>{dati.sedute} sedute e {dati.pesate} pesate stanno solo su questo telefono.</p>
+        <Stato tipo="att">{giorni === null ? 'Nessun backup' : 'Ultimo backup: ' + giorniFa(giorni).toLowerCase()}</Stato>
+        <p>{quanti(dati.sedute, 'seduta', 'sedute')} e {quanti(dati.pesate, 'pesata', 'pesate')} stanno solo su questo telefono.</p>
         <Fila>
           <Bottone tipo="pieno" onClick={() => { if (scaricaBackup(false)) setChiuso(true); }}>Scarica backup</Bottone>
           <Bottone onClick={() => setChiuso(true)}>Dopo</Bottone>
@@ -110,81 +110,96 @@ function AvvisoCalorie({ sempre, onFatto }) {
   );
 }
 
-// stato di una seduta in parole
-function statoSeduta(s) {
-  if (!s) return null;
-  if (s.completata) return <Stato tipo="ok">Fatta</Stato>;
-  if (s.iniziata) return <Stato tipo="info">In corso · {s.finiti} di {s.lista.length}</Stato>;
-  if (s.arretrata) return <Stato tipo="att">In arretrato</Stato>;
-  return <Stato tipo="vuoto">Da fare</Stato>;
+// ---------- stato di una seduta: una sola regola per mappa, settimana e righe ----------
+function statoGiorno(cfg, log, week, d, prossima) {
+  const dl = (log[week] || {})[d.id] || {}, fatte = serieDi(dl);
+  if (dl.completato) return 'fatta';
+  if (fatte > 0) return 'corso';
+  return prossima && prossima.week === week && prossima.giorno && prossima.giorno.id === d.id ? 'prossima' : 'dafare';
+}
+const PAROLA_GIORNO = { fatta: 'Fatta', corso: 'In corso', prossima: 'Prossima', dafare: 'Da fare' };
+const StatoGiorno = ({ stato }) => <Stato tipo={{ fatta: 'ok', corso: 'meta', prossima: 'ora', dafare: 'vuoto' }[stato]}>{PAROLA_GIORNO[stato]}</Stato>;
+const serieGiorno = (cfg, week, d) => (cfg.exercises[d.id] || []).reduce((a, e) => a + (parseInt((cfg.applyLogic(e, week) || {}).sets, 10) || 0), 0);
+
+// ---------- la settimana come un sequencer: un tasto per giorno ----------
+function Settimana({ s, apri }) {
+  const cfg = s.cfg, log = logDi(cfg.storageKey), oggi = nomeOggi(), pros = s.completata ? null : s;
+  const col = ORDINE_GIORNI.map(g => ({ g: NOMI_GIORNI[g], d: (cfg.days || []).find(x => String(x.dayName || '').toUpperCase().slice(0, 3) === NOMI_GIORNI[g]) }));
+  // schede senza giorni della settimana: un tasto per seduta
+  const voci = col.filter(x => x.d).length >= (cfg.days || []).length ? col : (cfg.days || []).map(d => ({ g: d.dayName || '', d }));
+  return (
+    <div className="tasti settimana" role="group" aria-label={'Settimana ' + s.week}>
+      {voci.map((x, i) => {
+        if (!x.d) return <div key={i} className={cx('giorno riposo', x.g === oggi && 'oggi')}><small>{x.g}</small><span className="nascosto">riposo</span></div>;
+        const st = statoGiorno(cfg, log, s.week, x.d, pros);
+        return <button type="button" key={i} className={cx('giorno', st, x.g === oggi && 'oggi')} onClick={() => apri(x.d.id, s.week)} aria-label={(x.g || '') + ' ' + x.d.label + ', ' + PAROLA_GIORNO[st].toLowerCase()}><small>{x.g}</small><b>{x.d.label}</b><i /></button>;
+      })}
+    </div>
+  );
 }
 
+const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 function Oggi() {
   const nav = useNav();
   const rinfresca = useRinfresca();
   const [pesa, setPesa] = useState(false);
-  const a = andamentoPeso();
-  const s = sedutaDiOggi();
-  const o = dietaDiOggi();
-  const oggi = GIORNI_SETT[new Date().getDay()];
+  const inCorso = viva.inCorso();
+  const a = andamentoPeso(), s = sedutaDiOggi(), o = dietaDiOggi();
+  const adesso = new Date(), oggi = GIORNI_SETT[adesso.getDay()];
   const pesoOggi = ((a.peso[settimanaCorrente()] || {})[oggi]) || '';
   const tot = o.dieta ? dietTotals(o.dieta) : null;
-  const ora = new Date().getHours() * 60 + new Date().getMinutes();
+  const ora = adesso.getHours() * 60 + adesso.getMinutes();
   const pasti = o.dieta ? (o.dieta.meals || []) : [];
   const prossimo = pasti.find(m => minutiDi(m.time) >= ora);
   const altro = o.tipo === 'allenamento' ? 'riposo' : 'allenamento';
-  const fatteSett = s ? s.totGiorni - s.restaSett : 0;
-  const apriSeduta = () => s && s.giorno && nav.apri({ tipo: 'seduta', giorno: s.giorno.id, week: s.week });
+  const apri = (giorno, week, scheda) => nav.apri({ tipo: 'seduta', scheda: scheda || s.att.id, giorno, week });
+  const apriSeduta = () => s && s.giorno && apri(s.giorno.id, s.week);
+  const stato = s && s.giorno ? statoGiorno(s.cfg, logDi(s.cfg.storageKey), s.week, s.giorno, s) : null;
   return (
     <div className="pagina">
-      <Testa etichetta={'Peso · media settimana ' + settimanaCorrente()} valore={a.ult ? num(a.ult, 1) : '—'} unita="kg">
+      <Testa etichetta={'Peso medio · settimana ' + settimanaCorrente()} lato={NOMI_GIORNI[oggi].toLowerCase() + ' ' + adesso.getDate() + ' ' + MESI[adesso.getMonth()]} valore={a.ult ? num(a.ult, 1) : '—'} unita="kg">
         <Confronto>
           {a.ritmo != null ? <React.Fragment><Delta v={a.ritmo} dec={2} unita="kg a settimana" /><StatoRitmo stato={a.stato} /></React.Fragment>
             : <span>Segna il peso per qualche settimana e vedrai il ritmo.</span>}
         </Confronto>
+        {a.punti.length > 1 && <Linea punti={a.punti} altezza={48} />}
         <Secondari voci={[
           { v: a.f.label, e: 'fase' },
-          s && { v: fatteSett + ' di ' + s.totGiorni, e: 'sedute, settimana ' + s.week },
-          tot && { v: intero(tot.kcal), e: 'kcal di oggi' }
+          s && { v: (s.totGiorni - s.restaSett) + '/' + s.totGiorni, e: 'sedute, sett. ' + s.week },
+          tot && { v: intero(tot.kcal), e: 'kcal oggi' }
         ]} />
       </Testa>
-      {a.punti.length > 1 && <Linea punti={a.punti} altezza={56} />}
 
       <AvvisoBackup />
       <AvvisoCalorie onFatto={rinfresca} />
 
-      <Sezione titolo="Allenamento" lato={s ? s.att.label : null}>
-        {s && s.giorno ? (
-          <Riga onClick={apriSeduta}
-            prima={<span className="punto" style={{ background: s.giorno.color }} />}
-            nome={s.giorno.label + (s.giorno.dayName ? ' · ' + s.giorno.dayName : '')}
-            sotto={s.lista.length + ' esercizi · ' + s.serie + ' serie' + (s.giorno.dur ? ' · ' + s.giorno.dur : '')}
-            stato={statoSeduta(s)} />
-        ) : <p className="vuoto">Nessuna scheda in uso. Importala o creala da Impostazioni.</p>}
+      <Sezione titolo={s ? 'Settimana ' + s.week + ' di ' + s.cfg.weeks.length : 'Allenamento'} lato={s ? s.att.label : null}>
+        {s && s.giorno ? <React.Fragment>
+          <Settimana s={s} apri={apri} />
+          <Celle><Riga onClick={apriSeduta} nome={s.giorno.label + ' · ' + s.lista.length + ' esercizi, ' + serieGiorno(s.cfg, s.week, s.giorno) + ' serie'}
+            sotto={[s.giorno.dur, s.giorno.subtitle].filter(Boolean).join(' · ')} stato={<StatoGiorno stato={stato} />} /></Celle>
+        </React.Fragment> : <p className="vuoto">Nessuna scheda in uso. Importala o creala da Impostazioni.</p>}
       </Sezione>
 
-      <Sezione titolo={'Dieta · giorno di ' + (o.tipo || '—')} lato={o.manuale ? 'scelta fissa' : o.forzata ? 'scelta da te' : 'automatica'}>
+      <Sezione titolo={'Pasti · giorno di ' + (o.tipo || '—')} lato={o.manuale ? 'scelta fissa' : o.forzata ? 'scelta da te' : 'automatica'}>
         {o.dieta ? (
           <React.Fragment>
             <Tab col="c-pasti">
-              {pasti.map((m, i) => {
-                const k = sumMacros(m.items || []);
-                return (
-                  <Tr key={m.id || i} onClick={() => nav.apri({ tipo: 'dieta' })} classe={m === prossimo ? 'forte' : ''}>
-                    <span className="s">{m.time || ''}</span>
-                    <span className="t">{m.name}{m === prossimo ? ' · prossimo' : ''}</span>
-                    <span className="n">{intero(k.kcal)} kcal</span>
-                  </Tr>
-                );
-              })}
+              {pasti.map((m, i) => (
+                <Tr key={m.id || i} onClick={() => nav.apri({ tipo: 'dieta' })} classe={m === prossimo ? 'scelta' : ''}>
+                  <span className="mono s">{m.time || ''}</span>
+                  <span className="t">{m.name}{m === prossimo ? ' · prossimo' : ''}</span>
+                  <span className="n mono">{intero(sumMacros(m.items || []).kcal)}</span>
+                </Tr>
+              ))}
               <Tr classe="totale">
-                <span />
-                <span className="t s">P {intero(tot.p)} · C {intero(tot.c)} · G {intero(tot.f)} g</span>
-                <span className="n">{intero(tot.kcal)} kcal</span>
+                <span className="s">kcal</span>
+                <span className="t mono">P{intero(tot.p)} C{intero(tot.c)} G{intero(tot.f)}</span>
+                <span className="n mono">{intero(tot.kcal)}</span>
               </Tr>
             </Tab>
-            {!o.manuale && <Bottone tipo="testo" onClick={() => { storage.set('dieta_oggi', o.forzata ? null : { data: dataOggi(), tipo: altro }); rinfresca(); }}>
-              {o.forzata ? 'Torna alla dieta automatica' : 'Oggi è ' + altro + ': usa la dieta di ' + altro}
+            {!o.manuale && <Bottone largo onClick={() => { storage.set('dieta_oggi', o.forzata ? null : { data: dataOggi(), tipo: altro }); rinfresca(); }}>
+              {o.forzata ? 'Torna alla dieta automatica' : 'Oggi è ' + altro + ': cambia i pasti'}
             </Bottone>}
           </React.Fragment>
         ) : <p className="vuoto">Nessuna dieta. Importala o creala da Impostazioni.</p>}
@@ -193,9 +208,10 @@ function Oggi() {
       <p className="sotto centro">V8 Tracker {APP_VERSION} · dati salvati sul telefono</p>
 
       <Azioni>
-        {s && s.giorno && !s.completata
+        {inCorso || (s && s.giorno && !s.completata)
           ? <React.Fragment>
-              <Bottone tipo="pieno" cresce onClick={apriSeduta} sotto={'settimana ' + s.week + ' · ' + s.lista.length + ' esercizi'}>{(s.iniziata ? 'Riprendi ' : 'Inizia ') + s.giorno.label}</Bottone>
+              {inCorso ? <Bottone tipo="pieno" cresce onClick={() => apri(inCorso.giorno.id, inCorso.week, inCorso.att.id)} sotto={inCorso.serieFatte + ' di ' + inCorso.seriePreviste + ' serie'}>{'Riprendi ' + inCorso.giorno.label}</Bottone>
+                : <Bottone tipo="pieno" cresce onClick={apriSeduta} sotto={'settimana ' + s.week + ' · ' + s.lista.length + ' esercizi'}>{(s.iniziata ? 'Riprendi ' : 'Inizia ') + s.giorno.label}</Bottone>}
               <Bottone alto onClick={() => setPesa(true)}>{pesoOggi ? 'Correggi peso' : 'Segna peso'}</Bottone>
             </React.Fragment>
           : <Bottone tipo="pieno" cresce onClick={() => setPesa(true)}>{pesoOggi ? 'Correggi il peso di oggi' : 'Segna il peso di oggi'}</Bottone>}

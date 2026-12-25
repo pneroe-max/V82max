@@ -1,0 +1,14 @@
+{
+  "name": "v8-tracker",
+  "version": "27.0.0",
+  "private": true,
+  "description": "V8 Tracker: sorgenti e prove",
+  "scripts": {
+    "build": "node build.js",
+    "nomi": "node attrezzi/nomi.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "5.6"
+  }
+}

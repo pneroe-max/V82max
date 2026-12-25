@@ -42,22 +42,21 @@ function scomponi(totale, cfg) {
 // REGISTRO · L'ULTIMA VOLTA CHE HAI FATTO QUESTO ESERCIZIO
 // ============================================================
 // Cerca a ritroso nelle settimane precedenti il log dello stesso esercizio.
-function ultimaVolta(log, week, dayId, exIdx) {
+function ultimaVolta(log, week, dayId, exIdx, ex) {
+  let senza = null;
   for (let w = week - 1; w >= 1; w--) {
     const d = log[w] && log[w][dayId];
     const rec = d && d.esercizi && d.esercizi[exIdx];
     if (!rec) continue;
+    if (ex && rec.ex && rec.ex !== idEsercizio(ex)) continue; // quella volta l'avevi sostituito con un altro
     const reps = (rec.reps || []).map(r => parseInt(r, 10)).filter(r => !isNaN(r) && r > 0);
-    if (!rec.kg || reps.length === 0) continue;
-    return {
-      week: w,
-      kg: parseFloat(rec.kg),
-      reps,
-      rir: rec.rir,
-      ts: d.ts || d.startedAt
-    };
+    if (reps.length === 0) continue;
+    const peso = numeroIt(rec.kg), voce = { week: w, kg: peso == null ? 0 : peso, senza: peso == null, reps, rir: rec.rir, ts: d.ts || d.startedAt };
+    if (peso != null) return voce;
+    // senza chili scritti (corpo libero, o dimenticati): vale solo se non ce n'è una coi chili
+    if (!senza) senza = voce;
   }
-  return null;
+  return senza;
 }
 
 // Un esercizio va caricato a bilanciere?
@@ -67,12 +66,6 @@ const usaBilanciere = ex => {
   if (eq) return eq === 'Bilanciere' || eq === 'Bilanciere EZ';
   return /bilanciere|panca|squat|stacco|rematore con bilanciere|military|lento/i.test(ex.name || '');
 };
-
-// ============================================================
-// LAYOUT · AVANZAMENTO DELLA SEDUTA
-// Una tacca per esercizio: piena se finito, a metà se iniziato.
-// ============================================================
-let _barraGiu = false;
 
 // ============================================================
 // REGISTRO · ELENCO UNIFICATO DELLE SCHEDE

@@ -14,6 +14,9 @@ const VOL_RANGES = {
   max: 20
 };
 const VOL_MUSCLES = ['PETTO', 'DORSO', 'D.ANT', 'D.MED', 'D.POST', 'BI', 'TRI', 'QUAD', 'HAM', 'GLUTE', 'POLP', 'CORE', 'AVB'];
+// L'esercizio di quelle serie: se quella volta l'avevi sostituito, è quello segnato nella seduta e non quello della scheda.
+// orig manca quando l'esercizio è stato tolto dalla scheda: le sue serie contano ancora
+const esercizioFatto = (cfg, rec, orig) => { const altro = rec && rec.ex && rec.ex !== idEsercizio(orig) && esercizioDi(cfg, rec.ex); return altro ? Object.assign({}, altro, orig ? { isCompound: orig.isCompound } : null) : orig || null; };
 function computeVolume(config, weekLog) {
   const out = {};
   VOL_MUSCLES.forEach(m => {
@@ -28,7 +31,7 @@ function computeVolume(config, weekLog) {
       let _ref63 = _slicedToArray(_ref62, 2),
         idx = _ref63[0],
         rec = _ref63[1];
-      const ex = list[parseInt(idx, 10)];
+      const ex = esercizioFatto(config, rec, list[parseInt(idx, 10)]);
       if (!ex) return;
       const done = (rec.sets_done || []).filter(Boolean).length;
       if (!done) return;
@@ -88,7 +91,7 @@ function exportAllenamentiCSV() {
         const list = p.config.exercises[day.id] || [];
         Object.keys(dl.esercizi).sort((a, b) => a - b).forEach(idx => {
           const rec = dl.esercizi[idx];
-          const ex = list[parseInt(idx, 10)];
+          const ex = esercizioFatto(p.config, rec, list[parseInt(idx, 10)]);
           if (!ex) return;
           const reps = rec.reps || [];
           rows.push([p.label, week, day.label, parseInt(idx, 10) + 1, ex.name, (ex.tags || []).join('/'), rec.kg || '', reps[0] || '', reps[1] || '', reps[2] || '', reps[3] || '', rec.rir || '', (rec.sets_done || []).filter(Boolean).length, dl.completato ? 'si' : 'no']);
@@ -190,7 +193,7 @@ function statsBlocco(config, log) {
         let _ref70 = _slicedToArray(_ref69, 2),
           idx = _ref70[0],
           rec = _ref70[1];
-        const ex = list[parseInt(idx, 10)];
+        const ex = esercizioFatto(config, rec, list[parseInt(idx, 10)]);
         const fatte = (rec.sets_done || []).filter(Boolean).length;
         if (!fatte) return;
         serieGiorno += fatte;

@@ -86,12 +86,14 @@ function giudizioFFMI(ffmi) {
 const e1RM = (kg, rep) => kg > 0 && rep > 0 ? kg * (1 + rep / 30) : 0; // Epley
 
 // Estrae, per ogni esercizio del programma, la serie storica delle sedute.
+// Se a metà blocco l'hai sostituito sono due serie diverse: attuale è quella che stai facendo.
 function serieEsercizi(cfg) {
   const log = storage.get(cfg.storageKey) || {};
   const out = [];
   (cfg.days || []).forEach(d => {
-    (cfg.exercises[d.id] || []).forEach((ex, idx) => {
-      const sedute = [];
+    (cfg.exercises[d.id] || []).forEach((orig, idx) => {
+      const gruppi = [];
+      let ultimo = null;
       (cfg.weeks || []).forEach(w => {
         const rec = ((log[w] || {})[d.id] || {}).esercizi;
         const r = rec && rec[idx];
@@ -99,7 +101,10 @@ function serieEsercizi(cfg) {
         const kg = parseFloat(r.kg) || 0;
         const reps = (r.reps || []).map(x => parseInt(x, 10)).filter(x => x > 0);
         if (!kg || !reps.length) return;
-        sedute.push({
+        const ex = esercizioFatto(cfg, r, orig), id = idEsercizio(ex);
+        ultimo = gruppi.find(g => g.id === id);
+        if (!ultimo) gruppi.push(ultimo = { id, ex, idx, giorno: d, sedute: [] });
+        ultimo.sedute.push({
           w,
           kg,
           reps,
@@ -109,12 +114,7 @@ function serieEsercizi(cfg) {
           calo: reps[0] > 0 ? (reps[0] - reps[reps.length - 1]) / reps[0] * 100 : 0
         });
       });
-      if (sedute.length) out.push({
-        ex,
-        idx,
-        giorno: d,
-        sedute
-      });
+      gruppi.forEach(g => out.push({ ex: g.ex, idx, giorno: d, sedute: g.sedute, attuale: g === ultimo }));
     });
   });
   return out;
@@ -126,7 +126,7 @@ function serieEsercizi(cfg) {
 // il migliore delle sedute precedenti.
 // ============================================================
 function stalli(cfg) {
-  return serieEsercizi(cfg).map(e => {
+  return serieEsercizi(cfg).filter(e => e.attuale).map(e => {
     const s = e.sedute;
     if (s.length < 4) return {
       ...e,
@@ -310,7 +310,7 @@ function sedutaDiOggi() {
       posizione,
       totGiorni: giorni.length,
       completata: !!dl.completato,
-      iniziata: finiti > 0 || Object.keys(dl.esercizi || {}).length > 0,
+      iniziata: Object.values(dl.esercizi || {}).some(r => (r.sets_done || []).some(Boolean)),
       serie: lista.reduce((a, e) => a + (e.sets || 0), 0)
     };
   } catch (e) {

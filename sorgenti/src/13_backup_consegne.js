@@ -111,13 +111,9 @@ async function leggiConsegna(codice) {
 function applicaConsegna(dati) {
   const rep = { schede: 0, schedeAgg: 0, diete: 0, dieteAgg: 0 };
   if (Array.isArray(dati.schede) && dati.schede.length) {
-    const attuali = storage.get('custom_schedules') || [];
-    dati.schede.forEach(s => {
-      if (!s || !s.id) return;
-      const i = attuali.findIndex(x => x.id === s.id);
-      if (i >= 0) { attuali[i] = s; rep.schedeAgg++; } else { attuali.push(s); rep.schede++; }
-    });
-    storage.set('custom_schedules', attuali);
+    const attuali = storage.get('custom_schedules') || [], nuove = dati.schede.filter(s => s && s.id);
+    nuove.forEach(s => { rep[attuali.some(x => x.id === s.id) ? 'schedeAgg' : 'schede']++; });
+    if (!salvaSchede(nuove)) rep.schede = rep.schedeAgg = 0;
   }
   if (Array.isArray(dati.diete) && dati.diete.length) {
     const attuali = storage.get('custom_diets') || [];

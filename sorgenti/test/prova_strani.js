@@ -1,0 +1,15 @@
+// Casi strani: giorno senza esercizi, scheda cancellata a metà seduta, nomi lunghissimi, tecniche, 12 serie, scheda senza giorni della settimana
+const { apri, vero, fine, seed } = require('./comune');
+(async () => {
+  const lungo = 'Distensioni con manubri su panca inclinata a trenta gradi con fermo al petto e salita esplosiva';
+  const sched = { format: 'v8w/1', id: 'prova', name: 'Prova', weeks: [1, 2], days: [{ id: 'a', label: 'Petto e spalle', exercises: [{ inline: { id: 'x1', name: lungo, sets: 12, reps: '8-12', rest: '90s', tags: ['PETTO'] } }, { inline: { id: 'x2', name: 'Myo', sets: 5, reps: '12-15', rest: '60s', tags: ['BI'], tec: 'MYO' } }, { inline: { id: 'x3', name: 'Amrap', sets: 3, reps: '6-8', rest: '2:00', tags: ['TRI'], tec: 'AMRAP' } }, { inline: { id: 'x4', name: 'A uno', sets: 3, reps: 'AMRAP', rest: '', tags: [], sup: 'A' } }, { inline: { id: 'x5', name: 'A due', sets: 2, reps: '10', rest: '0', sup: 'A' } }] }, { id: 'b', label: 'Vuoto', exercises: [{ ref: 'non_esiste' }] }, { id: 'c', label: 'Gambe', exercises: [{ inline: { id: 'x6', name: 'Drop', sets: 3, reps: '10', rest: '1:00', tec: 'DROP', tags: ['QUAD'], equip: 'Bilanciere' } }] }] };
+  let a = await apri({ extra: { custom_schedules: [sched], scheda_attiva: 'prova' } }), { page } = a; const t = ms => page.waitForTimeout(ms || 150);
+   vero('scheda senza giorni: un tasto per seduta', await page.locator('.giorno').count() === 3, await page.locator('.giorno').count());
+  await page.locator('.dock-azioni .b-pieno').click(); await t(); 
+  const passo = async () => { await page.evaluate(() => { performance.now; }); const x = await page.locator('.dock-azioni .b.cresce').textContent(); await page.locator('.dock-azioni .b.cresce').click(); await t(1560); return x; };
+  const visti = []; for (let i = 0; i < 40; i++) { const x = await passo(); visti.push(x); if (/Chiudi la seduta/.test(x)) break; }
+  await a.pagina('Oggi').catch(() => page.locator('.dock-azioni .b-pieno').click()); await t(); await page.locator('.giorno', { hasText: 'Vuoto' }).click(); await t();  vero('giorno senza esercizi: lo dice e si torna indietro', /non ha esercizi/.test(await page.locator('.pagina').textContent())); await page.locator('.dock-azioni .b-pieno').click(); await t();
+  await page.locator('.giorno', { hasText: 'Gambe' }).click(); await t(); await page.locator('.dock-azioni .b-pieno').click(); await t(300); await page.locator('.tasto', { hasText: 'Esci' }).click(); await t(); vero('pillola', await page.locator('.viva-riga').count() === 1);
+  await a.pagina('Allenamento'); await t();  await page.evaluate(() => { storage.set('custom_schedules', []); }); await a.pagina('Corpo'); await t(); vero('scheda cancellata con la seduta in corso: niente pagina rotta', await page.locator('.dock-nav').count() === 1 && await page.locator('.viva').count() === 0); await a.pagina('Allenamento'); await t(); vero('e la pagina Allenamento si apre', await page.locator('.mappa').count() === 1);
+  vero('nessun errore', a.errori.length === 0, a.errori); await a.chiudi(); fine('casi strani');
+})().catch(e => { console.error(e); process.exit(1); });

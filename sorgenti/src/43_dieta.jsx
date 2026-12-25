@@ -79,10 +79,10 @@ function DietaOggi() {
           {obiettivo ? <span>obiettivo <b>{intero(obiettivo)}</b></span> : null}
           {obiettivo ? <Delta v={Math.round(tot.kcal - obiettivo)} dec={0} unita="kcal" /> : null}
         </Confronto>
+        <TreMacro tot={tot} target={d.target} />
       </Testa>
       {!o.manuale && <Scelte etichetta="Tipo di giorno" valore={o.forzata ? o.tipo : ''} onChange={imposta}
         voci={[{ id: '', nome: 'Automatica' }, { id: 'allenamento', nome: 'Allenamento' }, { id: 'riposo', nome: 'Riposo' }]} />}
-      <TreMacro tot={tot} target={d.target} />
       {(d.meals || []).map((m, mi) => (
         <Sezione key={m.id || mi} titolo={(m.time ? m.time + ' · ' : '') + m.name} lato={<b>{intero(sumMacros(m.items || []).kcal)} kcal</b>}>
           <Tab col="c-cibi">
@@ -146,6 +146,7 @@ function EditorDieta({ dieta }) {
     <div className="pagina">
       <Testa etichetta="Modifica dieta" valore={intero(tot.kcal)} unita="kcal">
         <Confronto>{obiettivo ? <React.Fragment><span>obiettivo <b>{intero(obiettivo)}</b></span><Delta v={Math.round(tot.kcal - obiettivo)} dec={0} unita="kcal" /></React.Fragment> : <span>scrivi l'obiettivo qui sotto</span>}</Confronto>
+        <TreMacro tot={tot} target={tgt} />
       </Testa>
       <Sezione titolo="Nome e tipo">
         <div className="colonna">
@@ -159,7 +160,6 @@ function EditorDieta({ dieta }) {
           <div className="griglia3">
             {[['p', 'Proteine g'], ['c', 'Carboidrati g'], ['f', 'Grassi g']].map(([k, e]) => <Campo key={k} etichetta={e}><input type="text" inputMode="decimal" value={tgt[k] == null ? '' : tgt[k]} onChange={ev => setD({ ...d, target: { ...tgt, [k]: numero(ev.target.value) } })} /></Campo>)}
           </div>
-          <TreMacro tot={tot} target={tgt} />
         </div>
       </Sezione>
       {d.meals.map((m, mi) => (
@@ -246,12 +246,16 @@ function ElencoDiete() {
     scrivi(lista.filter(x => x.id !== o.id).concat([o]));
     return null;
   };
-  const d = fin && fin.d;
+  const d = fin && fin.d, oggi = dietaDiOggi(), kOggi = oggi.dieta ? dietTotals(oggi.dieta).kcal : null;
   return (
     <React.Fragment>
+      <Testa etichetta="Dieta di oggi" lato={oggi.tipo ? 'giorno di ' + oggi.tipo : null} valore={kOggi != null ? intero(kOggi) : '—'} unita="kcal">
+        <Confronto><span>{oggi.dieta ? oggi.dieta.name : 'Creane una o importa un file .v8d.'}</span></Confronto>
+        {auto && c.on && c.off && <Secondari voci={[{ v: intero(dietTotals(c.on).kcal), e: 'giorni di allenamento' }, { v: intero(dietTotals(c.off).kcal), e: 'giorni di riposo' }]} />}
+      </Testa>
       <Sezione titolo="Diete" lato={lista.length + (lista.length === 1 ? ' salvata' : ' salvate')}>
         {lista.length === 0 ? <p className="vuoto">Nessuna dieta. Creane una o importa un file .v8d.</p> : (
-          <Tab col="c-3" testa={['Dieta', { n: 'kcal' }, { n: 'In uso' }]}>
+          <Tab col="c-dieta3" testa={['Dieta', { n: 'kcal' }, { n: 'In uso' }]}>
             {lista.map(x => {
               const t = dietTotals(x), u = uso(x);
               return (

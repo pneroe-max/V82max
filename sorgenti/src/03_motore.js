@@ -129,24 +129,20 @@ const parseRepRange = repString => {
 };
 const isLowerBody = tags => tags.some(t => ['QUAD', 'HAM', 'GLUTE', 'POLP'].includes(t));
 const getSuggestedWeight = (exercise, currentWeek, dayId, allWorkouts, exIdx, phaseMap) => {
-  var _allWorkouts;
+  if (currentWeek <= 1 || exIdx == null || exIdx === -1) return null;
   const PH = phaseMap || WEEK_PHASE;
-  if (currentWeek <= 1) return null;
-  const prevWeekData = (_allWorkouts = allWorkouts[currentWeek - 1]) === null || _allWorkouts === void 0 || (_allWorkouts = _allWorkouts[dayId]) === null || _allWorkouts === void 0 ? void 0 : _allWorkouts.esercizi;
-  if (!prevWeekData) return null;
-  if (exIdx == null || exIdx === -1) return null;
-  const prevLog = prevWeekData[exIdx];
-  if (!prevLog || !prevLog.kg) return null;
-  const prevWeight = parseFloat(prevLog.kg);
-  if (isNaN(prevWeight)) return null;
-  const increment = isLowerBody(exercise.tags) ? 5 : 2.5;
-  const phase = PH[currentWeek] || PH[1];
+  // l'ultima volta che l'hai fatto davvero: se salti una settimana il carico non si perde
+  const prima = ultimaVolta(allWorkouts || {}, currentWeek, dayId, exIdx, exercise);
+  if (!prima || prima.senza) return null;
+  if (prima.kg === 0) return '0'; // corpo libero: la zavorra la decidi tu
+  const due = x => String(Math.round(x * 100) / 100);
+  const phase = PH[currentWeek] || PH[1] || {};
   // Carico sale solo nelle settimane di "salita" (loadCue 'up'),
   // scende al deload, resta fermo nelle settimane di accumulo rep.
-  const cue = phase.loadCue || phase.load; // le fasi scrivono "load": prima si leggeva solo "loadCue"
-  if (cue === 'up') return (prevWeight + increment).toFixed(1);
-  if (cue === 'deload') return (Math.round(prevWeight * 0.85 / 2.5) * 2.5).toFixed(1);
-  return prevWeight.toFixed(1); // hold: aggiungi rep, non carico
+  const cue = phase.loadCue || phase.load;
+  if (cue === 'up') return due(prima.kg + (isLowerBody(exercise.tags || []) ? 5 : 2.5));
+  if (cue === 'deload') return due(Math.min(prima.kg, Math.max(2.5, Math.round(prima.kg * 0.85 / 2.5) * 2.5)));
+  return due(prima.kg); // fermo: aggiungi ripetizioni, non carico
 };
 const parseRestSeconds = restStr => {
   if (!restStr) return 90;
@@ -217,17 +213,14 @@ const scheduleSave = function (key, data) {
   _pendingSaves[key] = data;
   clearTimeout(_saveTimers[key]);
   _saveTimers[key] = setTimeout(() => {
-    if (key in _pendingSaves) {
-      storage.set(key, _pendingSaves[key]);
-      delete _pendingSaves[key];
-    }
+    // se la memoria non risponde il dato resta in attesa: si riprova al prossimo salvataggio
+    if (key in _pendingSaves && storage.set(key, _pendingSaves[key])) delete _pendingSaves[key];
   }, delay);
 };
 const flushSaves = () => {
   Object.keys(_pendingSaves).forEach(k => {
     clearTimeout(_saveTimers[k]);
-    storage.set(k, _pendingSaves[k]);
-    delete _pendingSaves[k];
+    if (storage.set(k, _pendingSaves[k])) delete _pendingSaves[k];
   });
 };
 window.addEventListener('pagehide', flushSaves);
@@ -235,13 +228,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flushSaves();
 });
 
-// ============= STYLES =============
-
-// ============= TEMA v5 "VETRO & VIOLA" =============
-// Card-vetro semitrasparenti (img2) che lasciano filtrare le sfere viola;
-// accento UI viola elettrico (img1). Colori-disco solo per i giorni.
-const APP_VERSION = 'v26.0';
-const APP_BUILD = '2026-11-15';
+// ============= VERSIONE =============
+const APP_VERSION = 'v27.0';
+const APP_BUILD = '2026-12-25';
 // DISCHI DI GARA — il colore qui significa un carico
 const DISC = [{
   kg: 25,
@@ -308,8 +297,4 @@ function verboConferma(titolo) {
   const rosso = /^(elimin|cancell|rimuov|sovrascriv|ripristin|azzer|svuot|ricominc)/i.test(v);
   return { verbo: v, rosso };
 }
-// ============= TIMER CONTEXT (persistente cross-screen) =============
-const TimerContext = createContext(null);
-function useTimer() {
-  return useContext(TimerContext);
-}
+

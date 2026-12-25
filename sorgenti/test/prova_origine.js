@@ -1,0 +1,21 @@
+// Sullo stesso indirizzo (…github.io) vivono altre app: i tasti dell'avviso, le copie e il "Scarica di nuovo" devono toccare solo questa
+const http = require('http'), fs = require('fs'), path = require('path'); const { chromium } = require('playwright'), { seed, vero, fine, SITO } = require('./comune'); const J = x => JSON.stringify(x), t = ms => new Promise(r => setTimeout(r, ms));
+const DIST = process.env.DIST || path.join(__dirname, '..', 'dist'), tipi = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
+(async () => {
+  const s = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p === '/altra/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<title>Altra app</title><script>window._msg=[];navigator.serviceWorker.addEventListener("message",e=>window._msg.push(e.data));navigator.serviceWorker.startMessages();navigator.serviceWorker.register("sw.js");caches.open("altra-v1").then(c=>c.put("x",new Response("dati")));</script>'); }
+    if (p === '/altra/sw.js') { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end('self.addEventListener("install",()=>self.skipWaiting());'); }
+    if (p.startsWith('/V82max/')) { p = p.slice(7); if (p === '/') p = '/index.html'; for (const d of [DIST, SITO]) { const f = path.join(d, p); if (fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { 'content-type': tipi[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); return fs.createReadStream(f).pipe(r); } } }
+    r.writeHead(404); r.end('no');
+  }).listen(0, '127.0.0.1'); await t(200); const U = 'http://localhost:' + s.address().port;
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: false, args: ['--no-sandbox'] }), ctx = await b.newContext({ viewport: { width: 390, height: 780 }, permissions: ['notifications'], serviceWorkers: 'allow' });
+  await ctx.addInitScript(d => { if (!location.pathname.startsWith('/V82max/') || localStorage.getItem('_s')) return; localStorage.setItem('_s', '1'); Object.entries(d.data).forEach(([k, v]) => localStorage.setItem(d.P + k, JSON.stringify(v))); }, seed({ extra: { avviso_recupero: true } }));
+  const altra = await ctx.newPage(); await altra.goto(U + '/altra/'); await t(800); const v8 = await ctx.newPage(); await v8.goto(U + '/V82max/'); await v8.waitForSelector('.dock-nav'); await t(2500);
+  let r = await altra.evaluate(() => caches.keys()); vero('installando questa app le copie dell\'altra restano', r.includes('altra-v1') && r.some(x => /^v8-shell-/.test(x)), r);
+  await v8.locator('.dock-azioni .b-pieno').click(); await t(300); await v8.locator('.dock-azioni .b-pieno').click(); await t(300); const sw = ctx.serviceWorkers().find(x => x.url().includes('/V82max/'));
+  await v8.evaluate(() => avvisi.manda('Recupero finito', 'prova', false)); await altra.bringToFront(); await altra.mouse.click(50, 50); await t(2000); await sw.evaluate(async () => { const n = (await self.registration.getNotifications())[0]; self.dispatchEvent(new NotificationEvent('notificationclick', { notification: n, action: 'fatta' })); }); await t(900);
+  r = [await v8.evaluate(() => viva.vista().serieFatte), await altra.evaluate(() => window._msg)]; vero('"Serie fatta" dall\'avviso arriva a questa app, non all\'altra', r[0] === 2 && r[1].length === 0, r);
+  await v8.bringToFront(); await v8.locator('.tasto', { hasText: 'Esci' }).click(); await t(300); await v8.locator('.dock-nav button.solo-icona').click(); await t(300); await v8.locator('.b', { hasText: 'Scarica di nuovo' }).click(); await t(2500); r = await altra.evaluate(async () => [(await navigator.serviceWorker.getRegistrations()).map(x => new URL(x.scope).pathname).sort(), await caches.keys()]); vero('"Scarica di nuovo l\'app" non tocca l\'altra', r[0].includes('/altra/') && r[1].includes('altra-v1'), r); vero('e questa si riapre coi suoi dati', await v8.locator('.dock-nav').count() === 1 && await v8.evaluate(() => viva.inCorso().serieFatte) === 2);
+  await b.close(); s.close(); fine('altre app sullo stesso indirizzo'); process.exit();
+})().catch(e => { console.error(e); process.exit(1); });

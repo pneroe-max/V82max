@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-tema="crema">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#18181C">
+<meta name="theme-color" content="#F2EDE5">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="V8 Tracker">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -15,6 +15,12 @@
 <style>
 /*CSS*/
 </style>
+<script>
+/* tema, dimensioni e animazioni prima di disegnare: niente lampo di un altro colore */
+(function(){var d=document.documentElement;function g(k){try{var v=localStorage.getItem('v8tracker_'+k);return v?JSON.parse(v):null}catch(e){return null}}
+if(g('tema')==='scura'){d.dataset.tema='scura';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',getComputedStyle(d).getPropertyValue('--corpo').trim())}
+d.dataset.fx=g('fx')===false?'no':'si';if(g('scala'))d.dataset.scala=g('scala')})();
+</script>
 </head>
 <body>
 <div id="tacca" aria-hidden="true"></div>

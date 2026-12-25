@@ -92,7 +92,7 @@ const rehydrateSchedule = v8w => {
     exercises[dayId] = (d.exercises || []).map((it, ei) => {
       const ex = resolveV8wExercise(it, localDb);
       if (!ex) return null;
-      if (!ex.id) ex.id = dayId + '_' + ei;
+      if (!ex.id) ex.id = 'n_' + String(ex.name || dayId + ei).toLowerCase().replace(/[^a-z0-9]+/g, '_'); // scritto a mano: lo riconosco dal nome, non dal posto
       if (!Array.isArray(ex.tags)) ex.tags = [];
       if (!Array.isArray(ex.badges)) ex.badges = [];
       if (ex.sets == null) ex.sets = 3;
@@ -114,6 +114,7 @@ const rehydrateSchedule = v8w => {
       reps: '',
       rir: ''
     }]).map(b => Object.assign({}, b, { color: tintaGiorno(b.color || '#A893EC') })),
+    propri: localDb,
     applyLogic: makeApplyLogic(phase),
     suggestWeight: getSuggestedWeight,
     storageKey: v8w.storageKey || 'sched_' + (v8w.id || 'custom'),

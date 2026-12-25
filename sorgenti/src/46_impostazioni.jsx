@@ -4,8 +4,39 @@
 // ============================================================
 const nomeFile = s => (s || 'file').replace(/[^\w\-]+/g, '_');
 
-// ---------- GENERALE: fase, dimensioni, versione ----------
-const SCALE = [{ id: 'piccola', nome: 'Piccole' }, { id: '', nome: 'Normali' }, { id: 'grande', nome: 'Grandi' }, { id: 'grandissima', nome: 'Molto grandi' }];
+// ---------- GENERALE: fase, aspetto, recupero e finestrella, versione ----------
+const SCALE = [{ id: 'piccola', nome: 'Piccole' }, { id: '', nome: 'Normali' }, { id: 'grande', nome: 'Grandi' }, { id: 'grandissima', nome: 'Enormi' }];
+const Interruttore = ({ nome, sotto, acceso, onClick }) => <Riga lunga nome={nome} sotto={sotto} freccia={false} onClick={onClick} stato={acceso ? <Stato tipo="ok">Acceso</Stato> : <Stato tipo="vuoto">Spento</Stato>} />;
+
+function ImpRecupero() {
+  const rinfresca = useRinfresca();
+  const [prova, setProva] = useState(null);
+  const p = avvisi.permesso(), acceso = avvisi.acceso(), suono = storage.get('soundEnabled') !== false, auto = storage.get('pip_auto') === true;
+  const video = !finestrella.haDocumento() && finestrella.haVideo();
+  return (
+    <React.Fragment>
+      <Sezione titolo="Recupero e finestrella">
+        <Celle>
+          {p !== 'manca' && <Interruttore nome="Avviso a fine recupero" acceso={acceso}
+            sotto={p === 'denied' ? 'bloccato dal telefono: riaccendi le notifiche del sito nelle impostazioni del browser' : 'vibra anche se sei su un\'altra app. Con la finestrella aperta arriva sempre; senza, il telefono può fermare l\'app'}
+            onClick={async () => { if (acceso) avvisi.spegni(); else { storage.set('avviso_chiesto', true); await avvisi.accendi(); } rinfresca(); }} />}
+          <Interruttore nome="Suono" acceso={suono} sotto="con l'app davanti; mai con la finestrella aperta, così la musica non si ferma" onClick={() => { storage.set('soundEnabled', !suono); if (!suono) avvisi.suona(); rinfresca(); }} />
+          {finestrella.puo() && <Interruttore nome="Finestrella da sola" acceso={auto} sotto="si stacca da sé quando segni una serie nella seduta" onClick={() => { storage.set('pip_auto', !auto); rinfresca(); }} />}
+        </Celle>
+        {acceso && <Bottone largo disabled={prova === 'attesa'} onClick={() => { setProva('attesa'); setTimeout(async () => { const ok = await avvisi.manda('Prova riuscita', 'Così ti avviso quando il recupero finisce', true); setProva(ok ? null : 'no'); }, 5000); }}>
+          {prova === 'attesa' ? 'Arriva tra 5 secondi: passa a un\'altra app' : prova === 'no' ? 'Non è arrivato: riprova' : 'Prova l\'avviso'}</Bottone>}
+      </Sezione>
+      {video && <Sezione titolo="I tre tasti della finestrella" lato="tocca la finestrella per vederli">
+        <div className="tasti legenda-tasti">
+          <div><Icona nome="ritorna" size={22} /><b>+30 s</b><span>allunga il recupero</span></div>
+          <div><Icona nome="pausa" size={22} /><b>Pausa</b><span>ferma e riprende</span></div>
+          <div><Icona nome="salta" size={22} /><b>Serie fatta</b><span>segna e fa ripartire</span></div>
+        </div>
+      </Sezione>}
+    </React.Fragment>
+  );
+}
+
 function ImpGenerale() {
   const rinfresca = useRinfresca();
   const fid = faseId();
@@ -13,31 +44,36 @@ function ImpGenerale() {
   const c = coppiaDiete();
   const auto = storage.get('dieta_auto') !== false;
   const u = storageUsage();
+  const aspetto = (k, v) => { storage.set(k, v); applicaAspetto(); rinfresca(); };
   return (
     <React.Fragment>
       <Testa etichetta="Fase del ciclo" valore={FASI[fid].label} misura="medio">
         <Confronto><span>ritmo atteso <b>{FASI[fid].testo}</b></span></Confronto>
       </Testa>
       <Scelte etichetta="Fase" voci={Object.keys(FASI).map(k => ({ id: k, nome: FASI[k].label }))} valore={fid} onChange={k => { storage.set('fase', k); rinfresca(); }} />
-      <Sezione titolo="In uso">
-        <Riga nome={att ? att.label : 'Nessuna scheda'} sotto="scheda di allenamento" />
-        {auto ? <React.Fragment>
-          <Riga nome={c.on ? c.on.name : '—'} sotto="dieta nei giorni di allenamento" />
-          <Riga nome={c.off ? c.off.name : '—'} sotto="dieta nei giorni di riposo" />
-        </React.Fragment> : <Riga nome={(dietaAttiva() || {}).name || '—'} sotto="dieta, sempre la stessa" />}
-      </Sezione>
-      <Sezione titolo="Dimensione delle scritte">
-        <div className="colonna"><Scelte etichetta="Dimensione" voci={SCALE} valore={storage.get('scala') || ''} onChange={v => { storage.set('scala', v); applicaScala(); rinfresca(); }} /></div>
-      </Sezione>
-      <Sezione titolo="App" lato={APP_VERSION}>
-        <Riga nome="Spazio usato" val={u.kb + ' KB'} sotto={u.voci + ' voci salvate'} />
-        <div className="colonna">
-          <Bottone onClick={async () => {
-            try { flushSaves(); if ('caches' in window) { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); } if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } } catch (e) {}
-            location.reload();
-          }}>Scarica di nuovo l'app</Bottone>
-          <p className="sotto">Usalo se l'app sembra ferma a una versione vecchia. I tuoi dati non si toccano.</p>
+      <Sezione titolo="Aspetto">
+        <div className="voci-imp">
+          <div><span>Grafica</span><Scelte etichetta="Grafica" voci={[{ id: 'crema', nome: 'Crema' }, { id: 'scura', nome: 'Scura' }]} valore={storage.get('tema') === 'scura' ? 'scura' : 'crema'} onChange={v => aspetto('tema', v)} /></div>
+          <div><span>Scritte</span><Scelte etichetta="Dimensione delle scritte" voci={SCALE} valore={storage.get('scala') || ''} onChange={v => aspetto('scala', v)} /></div>
+          <div><span>Animazioni</span><Scelte etichetta="Animazioni" voci={[{ id: 'si', nome: 'Accese' }, { id: 'no', nome: 'Spente' }]} valore={storage.get('fx') === false ? 'no' : 'si'} onChange={v => aspetto('fx', v !== 'no')} /></div>
         </div>
+      </Sezione>
+      <ImpRecupero />
+      <Sezione titolo="In uso">
+        <Celle>
+          <Riga nome={att ? att.label : 'Nessuna scheda'} sotto="scheda di allenamento" />
+          {auto ? <Riga nome={c.on ? c.on.name : '—'} sotto="dieta nei giorni di allenamento" /> : <Riga nome={(dietaAttiva() || {}).name || '—'} sotto="dieta, sempre la stessa" />}
+          {auto && <Riga nome={c.off ? c.off.name : '—'} sotto="dieta nei giorni di riposo" />}
+        </Celle>
+      </Sezione>
+      <Sezione titolo="App" lato={APP_VERSION + ' · ' + APP_BUILD.split('-').reverse().join('/')}>
+        <Celle><Riga nome="Spazio usato" val={<span className="mono">{u.kb} KB</span>} sotto={quanti(u.voci, 'voce salvata', 'voci salvate')} /></Celle>
+        <Bottone largo onClick={async () => {
+          // solo le copie e il service worker di questa app, non quelli delle altre sullo stesso indirizzo
+          try { flushSaves(); if ('caches' in window) { const k = (await caches.keys()).filter(x => /^v8-/.test(x)); await Promise.all(k.map(x => caches.delete(x))); } if (navigator.serviceWorker) { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); } } catch (e) {}
+          location.reload();
+        }}>Scarica di nuovo l'app</Bottone>
+        <p className="sotto">Usalo se l'app sembra ferma a una versione vecchia. I tuoi dati non si toccano.</p>
       </Sezione>
     </React.Fragment>
   );
@@ -56,7 +92,8 @@ function ImpSchede() {
     let o; try { o = JSON.parse(raw); } catch (e) { return 'Il testo non è un JSON valido: ' + e.message; }
     const err = validateV8w(o); if (err) return err;
     if (!o.id) o.id = uid('sched');
-    scrivi(proprie.filter(x => x.id !== o.id).concat([o])); return null;
+    if (!salvaSchede([o])) return 'Memoria del telefono piena: la scheda non è stata salvata.';
+    setFin(null); rinfresca(); return null;
   };
   const p = fin && fin.p, raw = p && proprie.find(x => x.id === p.id);
   return (
@@ -64,8 +101,8 @@ function ImpSchede() {
       <Testa etichetta="Scheda in uso" valore={(tutte.find(x => x.id === attId) || {}).label || '—'} misura="medio">
         <Confronto>{tutte.find(x => x.id === attId) && (() => { const c = tutte.find(x => x.id === attId).config; return <span><b>{(c.days || []).length}</b> giorni · <b>{(c.weeks || []).length}</b> settimane</span>; })()}</Confronto>
       </Testa>
-      <Sezione titolo="Schede" lato={tutte.length + ' salvate'}>
-        <Tab col="c-3" testa={['Scheda', { n: 'Giorni' }, { n: 'In uso' }]}>
+      <Sezione titolo="Schede" lato={quanti(tutte.length, 'salvata', 'salvate')}>
+        <Tab col="c-scheda3" testa={['Scheda', { n: 'Giorni' }, { n: 'In uso' }]}>
           {tutte.map(x => (
             <Tr key={x.id} onClick={() => setFin({ tipo: 'azioni', p: x })}>
               <span className="t"><span className="forte">{x.label}</span><span className="sotto" style={{ display: 'block' }}>{(x.config.weeks || []).length} settimane{x.sub ? ' · ' + x.sub : ''}</span></span>
@@ -86,7 +123,7 @@ function ImpSchede() {
             {raw && <Bottone largo icona="matita" onClick={() => { setFin(null); nav.apri({ tipo: 'editorScheda', scheda: raw }); }}>Apri e modifica</Bottone>}
             <Bottone largo icona="copia" onClick={() => { const k = raw ? JSON.parse(JSON.stringify(raw)) : configToV8w(p.config, p.label); k.id = uid('sched'); k.name = (raw ? raw.name : p.label) + ' (copia)'; delete k.storageKey; scrivi(proprie.concat([k])); }}>Duplica</Bottone>
             {raw && <Bottone largo icona="scarica" onClick={() => { downloadFile(nomeFile(raw.name) + '.v8w', JSON.stringify(raw, null, 2)); setFin(null); }}>Esporta il file .v8w</Bottone>}
-            {raw && <Bottone largo tipo="testo" onClick={() => { setFin(null); askConfirm('Eliminare la scheda ' + p.label + '?', 'Le sedute registrate restano salvate, ma la scheda sparisce.', () => scrivi(proprie.filter(x => x.id !== p.id))); }}>Elimina la scheda</Bottone>}
+            {raw && <Bottone largo tipo="testo" onClick={() => { setFin(null); askConfirm('Eliminare la scheda ' + p.label + '?', 'Le sedute registrate restano salvate, ma la scheda sparisce.', () => { const c = viva.corrente(); scrivi(proprie.filter(x => x.id !== p.id)); if (c && c.scheda === p.id) { tempo.ferma(); viva.dimentica(); } }); }}>Elimina la scheda</Bottone>}
           </div>
         </Finestra>
       )}
@@ -106,7 +143,7 @@ function FinestraEsercizioDB({ titolo, onPick, onChiudi }) {
       <Campo etichetta="Cerca"><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="panca, squat, curl…" /></Campo>
       <Scelte etichetta="Muscolo" voci={[{ id: '', nome: 'Tutti' }].concat(VOL_MUSCLES.map(m => ({ id: m, nome: NOMI_MUSCOLI[m] || m })))} valore={tag} onChange={setTag} />
       <p className="sotto">{lista.length} esercizi</p>
-      <div>{lista.slice(0, 80).map(e => <Riga key={e.id} prima={<Immagine ex={e} classe="miniatura" />} nome={e.name} sotto={[(e.tags || [])[0] && (NOMI_MUSCOLI[e.tags[0]] || e.tags[0]), e.equip].filter(Boolean).join(' · ')} onClick={() => onPick(e)} freccia={false} />)}</div>
+      <Celle>{lista.slice(0, 80).map(e => <Riga key={e.id} prima={<Immagine ex={e} classe="miniatura" />} nome={e.name} sotto={[(e.tags || [])[0] && (NOMI_MUSCOLI[e.tags[0]] || e.tags[0]), e.equip].filter(Boolean).join(' · ')} onClick={() => onPick(e)} freccia={false} />)}</Celle>
       {lista.length > 80 && <p className="sotto">Scrivi qualcosa per restringere: ne vedi 80 su {lista.length}.</p>}
       <Fila fine><Bottone tipo="pieno" onClick={onChiudi}>Chiudi</Bottone></Fila>
     </Finestra>
@@ -130,9 +167,7 @@ function EditorScheda({ scheda }) {
   const setGiorno = f => setS(p => { const days = p.days.slice(); days[g] = f({ ...days[g], exercises: (days[g].exercises || []).slice() }); return { ...p, days }; });
   const salva = () => {
     if (s.days.some(d => !(d.exercises || []).length)) { askConfirm('Ogni giorno deve avere almeno un esercizio', 'Aggiungi un esercizio o elimina il giorno vuoto.', () => {}, 'Ho capito'); return; }
-    const l = storage.get('custom_schedules') || [];
-    storage.set('custom_schedules', l.some(x => x.id === s.id) ? l.map(x => x.id === s.id ? s : x) : l.concat([s]));
-    nav.chiudi();
+    if (salvaSchede([s])) nav.chiudi(); // memoria piena: si resta qui con le modifiche, la striscia in alto lo dice
   };
   const settimane = Array.isArray(s.weeks) ? s.weeks.length : s.weeks || 3;
   const haFasi = s.phase && typeof s.phase === 'object' && Object.keys(s.phase).length;
@@ -265,8 +300,8 @@ function EsercizioCerca({ onPick }) {
       <Campo etichetta="Cerca"><input type="search" value={q} onChange={e => { setQ(e.target.value); setQuanti(40); }} placeholder="panca, squat, curl…" /></Campo>
       <Scelte etichetta="Muscolo" voci={[{ id: '', nome: 'Tutti' }].concat(VOL_MUSCLES.map(m => ({ id: m, nome: NOMI_MUSCOLI[m] || m })))} valore={tag} onChange={v => { setTag(v); setQuanti(40); }} />
       <Sezione titolo="Risultati" lato={lista.length + ' esercizi'}>
-        {lista.slice(0, quanti).map(e => <Riga key={e.id} prima={<Immagine ex={e} classe="miniatura" />} nome={e.name} sotto={[(e.tags || [])[0] && (NOMI_MUSCOLI[e.tags[0]] || e.tags[0]), e.equip].filter(Boolean).join(' · ')} onClick={() => onPick(e)} />)}
-        {lista.length > quanti && <Bottone tipo="testo" onClick={() => setQuanti(quanti + 60)}>Mostrane altri {Math.min(60, lista.length - quanti)}</Bottone>}
+        <Celle>{lista.slice(0, quanti).map(e => <Riga key={e.id} prima={<Immagine ex={e} classe="miniatura" />} nome={e.name} sotto={[(e.tags || [])[0] && (NOMI_MUSCOLI[e.tags[0]] || e.tags[0]), e.equip].filter(Boolean).join(' · ')} onClick={() => onPick(e)} />)}</Celle>
+        {lista.length > quanti && <Bottone largo onClick={() => setQuanti(quanti + 60)}>Mostrane altri {Math.min(60, lista.length - quanti)}</Bottone>}
       </Sezione>
     </React.Fragment>
   );
@@ -284,11 +319,11 @@ function ImpDischi() {
       </Testa>
       <Sezione titolo="Peso del bilanciere"><div className="colonna"><Scelte etichetta="Bilanciere" voci={[7.5, 10, 15, 20, 25].map(b => ({ id: b, nome: kg(b) + ' kg' }))} valore={cfg.barra} onChange={b => salva({ ...cfg, barra: Number(b) })} /></div></Sezione>
       <Sezione titolo="Dischi che hai" lato="tocca per togliere o aggiungere">
-        {DISC.map(d => {
+        <Celle>{DISC.map(d => {
           const c = cfg.disponibili.indexOf(d.kg) >= 0;
-          return <Riga key={d.kg} prima={<span className="punto" style={{ background: d.col, width: '1rem', height: '1rem' }} />} nome={kg(d.kg) + ' kg'} stato={c ? <Stato tipo="ok">Ce l'ho</Stato> : <Stato tipo="vuoto">No</Stato>} freccia={false}
-            onClick={() => salva({ ...cfg, disponibili: c ? cfg.disponibili.filter(x => x !== d.kg) : cfg.disponibili.concat([d.kg]) })} />;
-        })}
+          return <Riga key={d.kg} prima={<span className={'disco-campione d-' + String(d.kg).replace('.', '_')} />} nome={kg(d.kg) + ' kg'} stato={c ? <Stato tipo="ok">Ce l'ho</Stato> : <Stato tipo="vuoto">No</Stato>} freccia={false}
+            onClick={() => { const resta = cfg.disponibili.filter(x => x !== d.kg); if (c && !resta.length) return; salva({ ...cfg, disponibili: c ? resta : cfg.disponibili.concat([d.kg]) }); }} />;
+        })}</Celle>
       </Sezione>
       <Sezione titolo={'Prova con ' + kg(prova) + ' kg'}><div className="colonna"><Dischi peso={prova} /></div></Sezione>
     </React.Fragment>
@@ -305,7 +340,7 @@ function ImpTecniche() {
     <React.Fragment>
       <Testa etichetta="Tecniche della scheda" valore={String(voci.length)} unita="tecniche" misura="medio" />
       <Sezione titolo="Elenco" lato="tocca per i passaggi">
-        {voci.map(x => <Riga key={x.k} nome={x.nome} sotto={x.breve} onClick={() => setAp(x.k)} />)}
+        <Celle>{voci.map(x => <Riga key={x.k} nome={x.nome} sotto={x.breve} onClick={() => setAp(x.k)} />)}</Celle>
       </Sezione>
       {v && (
         <Finestra titolo={v.nome} onChiudi={() => setAp(null)}>
@@ -342,7 +377,7 @@ function ImpBackup() {
   };
   return (
     <React.Fragment>
-      <Testa etichetta="Ultimo backup" valore={giorni === null ? 'Mai' : giorni === 0 ? 'Oggi' : giorni + ' giorni fa'} misura="medio">
+      <Testa etichetta="Ultimo backup" valore={giorni === null ? 'Mai' : giorniFa(giorni)} misura="medio">
         <Confronto>
           {giorni === null ? <Stato tipo="per">Nessun backup</Stato> : giorni >= BACKUP_OGNI_GIORNI ? <Stato tipo="att">Da rifare</Stato> : <Stato tipo="ok">Recente</Stato>}
           <span>automatico {auto ? <b>ogni {BACKUP_OGNI_GIORNI} giorni</b> : <b>spento</b>}</span>
@@ -350,16 +385,16 @@ function ImpBackup() {
         <Secondari voci={[{ v: dati.sedute, e: 'sedute' }, { v: dati.pesate, e: 'pesate' }, { v: dati.schede, e: 'schede' }, { v: dati.diete, e: 'diete' }]} />
       </Testa>
       {msg && <div className="avviso" role="status"><Stato tipo={msg.t}>{msg.s}</Stato></div>}
-      <Sezione titolo="Protezione">
+      <Sezione titolo="Protezione"><Celle>
         <Riga nome="Backup automatico" sotto={'scarica un file all\'apertura ogni ' + BACKUP_OGNI_GIORNI + ' giorni'} stato={auto ? <Stato tipo="ok">Acceso</Stato> : <Stato tipo="vuoto">Spento</Stato>} freccia={false} onClick={() => { storage.set('backup_auto', !auto); rinfresca(); }} />
         <Riga nome="Memoria persistente" sotto={pers === true ? 'il browser non cancella i dati per fare spazio' : pers === false ? 'non concessa: installa l\'app sulla schermata home' : 'non disponibile in questo browser'} stato={pers === true ? <Stato tipo="ok">Attiva</Stato> : <Stato tipo="att">No</Stato>} freccia={false} />
-      </Sezione>
+      </Celle></Sezione>
       <Sezione titolo="Ripristino ed esportazioni">
         <input ref={file} type="file" accept="application/json,.json" className="nascosto" onChange={ripristina} />
-        <Riga nome="Ripristina da un backup" sotto="sostituisce tutti i dati del telefono" onClick={() => file.current && file.current.click()} />
+        <Celle><Riga nome="Ripristina da un backup" sotto="sostituisce tutti i dati del telefono" onClick={() => file.current && file.current.click()} />
         <Riga nome="CSV degli allenamenti" onClick={() => exportAllenamentiCSV()} />
         <Riga nome="CSV del peso" onClick={() => exportPesoCSV()} />
-        <Riga nome="CSV delle diete" onClick={() => exportDieteCSV()} />
+        <Riga nome="CSV delle diete" onClick={() => exportDieteCSV()} /></Celle>
       </Sezione>
       <p className="testo-lungo">Il file finisce nei Download: sopravvive se cancelli i dati del sito, <b>non se cambi telefono</b>. Ogni tanto mandatene una copia per mail o in chat.</p>
       <Azioni><Bottone tipo="pieno" cresce onClick={() => { setMsg(scaricaBackup(false) ? { t: 'ok', s: 'Backup scaricato nei Download.' } : { t: 'per', s: 'Scaricamento non riuscito.' }); }}>Scarica backup adesso</Bottone></Azioni>
@@ -372,15 +407,16 @@ function Impostazioni({ iniziale }) {
   const [s, setS] = useState(iniziale || 'generale');
   return (
     <div className="pagina">
-      <Scelte schede etichetta="Sezioni delle impostazioni" voci={SCHEDE_IMP} valore={s} onChange={setS} />
-      {s === 'generale' && <ImpGenerale />}
-      {s === 'schede' && <ImpSchede />}
-      {s === 'diete' && <ElencoDiete />}
-      {s === 'consegne' && <ImpConsegne />}
-      {s === 'esercizi' && <ImpEsercizi />}
-      {s === 'dischi' && <ImpDischi />}
-      {s === 'tecniche' && <ImpTecniche />}
-      {s === 'backup' && <ImpBackup />}
+      <TastiCtx.Provider value={<Scelte schede etichetta="Sezioni delle impostazioni" voci={SCHEDE_IMP} valore={s} onChange={setS} />}>
+        {s === 'generale' && <ImpGenerale />}
+        {s === 'schede' && <ImpSchede />}
+        {s === 'diete' && <ElencoDiete />}
+        {s === 'consegne' && <ImpConsegne />}
+        {s === 'esercizi' && <ImpEsercizi />}
+        {s === 'dischi' && <ImpDischi />}
+        {s === 'tecniche' && <ImpTecniche />}
+        {s === 'backup' && <ImpBackup />}
+      </TastiCtx.Provider>
     </div>
   );
 }

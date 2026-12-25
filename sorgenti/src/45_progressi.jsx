@@ -4,6 +4,8 @@
 const dataBreve = ts => { if (!ts) return '—'; const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(2); };
 const settimanaInCorso = cfg => { const s = sedutaDiOggi(); return s ? s.week : (cfg.weeks || [1])[0]; };
 
+const chiaveEs = e => e.giorno.id + '|' + e.idx + '|' + e.ex.name;
+
 // ---------- FORZA: massimale stimato dei multiarticolari ----------
 function ProgForza({ att }) {
   const [sel, setSel] = useState(null);
@@ -12,7 +14,7 @@ function ProgForza({ att }) {
     const s = e.sedute, primo = s[0].max1rm, ult = s[s.length - 1].max1rm, best = Math.max(...s.map(x => x.max1rm));
     return { e, primo, ult, best, d: ult - primo };
   }).sort((a, b) => b.best - a.best);
-  const scelto = righe.find(r => r.e.ex.name + r.e.giorno.id === sel) || righe[0];
+  const scelto = righe.find(r => chiaveEs(r.e) === sel) || righe[0];
   return (
     <React.Fragment>
       <Testa etichetta={scelto ? 'Massimale stimato · ' + scelto.e.ex.name : 'Massimale stimato'} valore={scelto ? num(scelto.ult, 1) : '—'} unita="kg">
@@ -20,13 +22,13 @@ function ProgForza({ att }) {
           {scelto ? scelto.e.sedute.length < 2 ? <span>una sola seduta: il confronto arriva dalla prossima</span> : <React.Fragment><span>dalla settimana {scelto.e.sedute[0].w}</span><Delta v={scelto.d} dec={1} unita="kg" />{scelto.d > 0 ? <Stato tipo="ok">Sale</Stato> : scelto.e.sedute.length > 1 ? <Stato tipo="att">Fermo</Stato> : null}</React.Fragment>
             : <span>Registra qualche seduta: qui vedi come salgono i multiarticolari.</span>}
         </Confronto>
+        {scelto && scelto.e.sedute.length > 1 && <Linea punti={scelto.e.sedute.map(x => x.max1rm)} altezza={88} riferimento={scelto.primo} />}
       </Testa>
-      {scelto && scelto.e.sedute.length > 1 && <Linea punti={scelto.e.sedute.map(x => x.max1rm)} altezza={96} riferimento={scelto.primo} />}
       <Sezione titolo="Multiarticolari" lato="kg × (1 + rep ÷ 30)">
         {righe.length === 0 ? <p className="vuoto">Nessun dato ancora.</p> : (
           <Tab col="c-4" testa={['Esercizio', { n: 'Inizio' }, { n: 'Variaz.' }, { n: 'Ora' }]}>
             {righe.map(r => (
-              <Tr key={r.e.ex.name + r.e.giorno.id} onClick={() => setSel(r.e.ex.name + r.e.giorno.id)} classe={r === scelto ? 'forte' : ''}>
+              <Tr key={chiaveEs(r.e)} onClick={() => setSel(chiaveEs(r.e))} classe={r === scelto ? 'scelta' : ''}>
                 <span className="t">{r.e.ex.name}<span className="sotto" style={{ display: 'block' }}>{r.e.giorno.label} · {r.e.sedute.length} sedute</span></span>
                 <span className="n s">{num(r.primo, 1)}</span>
                 <span className="n s">{conSegno(r.d, 1)}</span>
@@ -57,12 +59,12 @@ function ProgVolume({ att }) {
       </Testa>
       <Scelte etichetta="Settimana" voci={cfg.weeks.map(x => ({ id: x, nome: String(x) }))} valore={w} onChange={x => setW(Number(x))} />
       <Sezione titolo="Per muscolo" lato="obiettivo 10–20 serie">
-        {righe.length === 0 ? <p className="vuoto">Nessuna serie fatta in questa settimana.</p> : righe.map(x => (
+        {righe.length === 0 ? <p className="vuoto">Nessuna serie fatta in questa settimana.</p> : <Celle>{righe.map(x => (
           <div key={x.m} className="vol">
             <div className="fila"><span className="cresce">{NOMI_MUSCOLI[x.m] || x.m}</span><b>{num(x.v, x.v % 1 ? 1 : 0)}</b></div>
             <Barra v={x.v} max={max} tipo={x.v < VOL_RANGES.min ? 'att' : x.v > VOL_RANGES.max ? 'att' : 'evid'} />
           </div>
-        ))}
+        ))}</Celle>}
       </Sezione>
       <p className="testo-lungo">Una serie conta intera per il muscolo principale e mezza per i secondari.</p>
     </React.Fragment>
@@ -88,7 +90,7 @@ function ProgStalli({ att }) {
             {lista.map(x => {
               const [t, p] = PAROLA_STALLO[x.stato] || ['vuoto', x.stato];
               return (
-                <Tr key={x.ex.name + x.giorno.id} onClick={x.stato === 'fermo' ? () => setAlt(x.ex) : undefined}>
+                <Tr key={chiaveEs(x)} onClick={x.stato === 'fermo' ? () => setAlt(x.ex) : undefined}>
                   <span className="t">{x.ex.name}<span className="sotto" style={{ display: 'block' }}>{x.giorno.label} · {x.n} sedute</span></span>
                   <span className="n s">{x.guadagno != null ? conSegno(x.guadagno, 1) + ' %' : '—'}</span>
                   <span className="n"><Stato tipo={t}>{p}</Stato></span>
@@ -101,8 +103,8 @@ function ProgStalli({ att }) {
       {fermi > 0 && <p className="testo-lungo">Tocca un esercizio fermo per vedere le alternative. Prima di cambiarlo controlla sonno, calorie e RIR.</p>}
       {alt && (
         <Finestra titolo={'Alternative a ' + alt.name} onChiudi={() => setAlt(null)}>
-          {alternativePer(alt).slice(0, 8).map(e => <Riga key={e.id} nome={e.name} sotto={e.equip} />)}
-          <p className="sotto">Le cambi nella seduta con «Cambia esercizio».</p>
+          <Celle>{alternativePer(alt).slice(0, 8).map(e => <Riga key={e.id} nome={e.name} sotto={e.equip} />)}</Celle>
+          <p className="sotto">Lo cambi nella seduta, col tasto «Cambia».</p>
           <Fila fine><Bottone tipo="pieno" onClick={() => setAlt(null)}>Chiudi</Bottone></Fila>
         </Finestra>
       )}
@@ -119,8 +121,13 @@ function ProgStorico({ att }) {
   const ora = statsBlocco(cfg, log);
   const scrivi = l => { storage.set('archivio', l); rinfresca(); };
   const archivia = () => {
-    const voce = { id: 'blk_' + Date.now(), programma: att.label, storageKey: cfg.storageKey, progId: att.id, creato: Date.now(), dal: ora.primo, al: ora.ultimo, sessioni: ora.sessioni, serie: ora.serie, tonnellaggio: ora.tonnellaggio, vol: ora.vol, log };
-    storage.set('archivio', [voce].concat(archivio)); storage.set(cfg.storageKey, {}); rinfresca();
+    // si rilegge adesso: dopo aver aperto la pagina puoi aver segnato altre serie dalla card o dalla finestrella
+    flushSaves();
+    const fresco = storage.get(cfg.storageKey) || {}, st = statsBlocco(cfg, fresco);
+    const voce = { id: 'blk_' + Date.now(), programma: att.label, storageKey: cfg.storageKey, progId: att.id, creato: Date.now(), dal: st.primo, al: st.ultimo, sessioni: st.sessioni, serie: st.serie, tonnellaggio: st.tonnellaggio, vol: st.vol, log: fresco };
+    // memoria piena: il blocco non è entrato nello storico, quindi il registro non si svuota (lo dice la striscia in alto)
+    if (!storage.set('archivio', [voce].concat(storage.get('archivio') || []))) return;
+    storage.set(cfg.storageKey, {}); tempo.ferma(); viva.dimentica(); rinfresca();
   };
   const ultimo = archivio[0];
   return (
@@ -129,7 +136,7 @@ function ProgStorico({ att }) {
         <Confronto><span><b>{ora.sessioni}</b> sedute · <b>{ora.serie}</b> serie</span>{ultimo && <span>blocco prima <b>{intero(ultimo.tonnellaggio / 1000)} t</b></span>}</Confronto>
         {ora.primo && <Confronto><span>dal {dataBreve(ora.primo)} al {dataBreve(ora.ultimo)}</span></Confronto>}
       </Testa>
-      <Sezione titolo="Blocchi archiviati" lato={archivio.length ? archivio.length + ' blocchi' : null}>
+      <Sezione titolo="Blocchi archiviati" lato={archivio.length ? quanti(archivio.length, 'blocco', 'blocchi') : null}>
         {archivio.length === 0 ? <p className="vuoto">Nessun blocco archiviato. A fine mesociclo archivialo per ripartire dalla settimana 1.</p> : (
           <Tab col="c-4" testa={['Blocco', { n: 'Sedute' }, { n: 'Serie' }, { n: 'Tonn.' }]}>
             {archivio.map(a => (
@@ -149,7 +156,7 @@ function ProgStorico({ att }) {
         <Finestra titolo={apri.programma} onChiudi={() => setApri(null)}>
           <p className="sotto">{dataBreve(apri.dal)} → {dataBreve(apri.al)} · {apri.sessioni} sedute · {apri.serie} serie · {num((apri.tonnellaggio || 0) / 1000, 1)} t</p>
           <div className="colonna">
-            <Bottone largo onClick={() => { const a = apri; setApri(null); askConfirm('Rimettere in uso le sedute di ' + a.programma + '?', 'Sostituiscono quelle registrate adesso su quella scheda.', () => { storage.set(a.storageKey, a.log || {}); rinfresca(); }, 'Rimetti in uso'); }}>Rimetti in uso queste sedute</Bottone>
+            <Bottone largo onClick={() => { const a = apri; setApri(null); askConfirm('Rimettere in uso le sedute di ' + a.programma + '?', 'Sostituiscono quelle registrate adesso su quella scheda.', () => { rimettiInUso(a); rinfresca(); }, 'Rimetti in uso'); }}>Rimetti in uso queste sedute</Bottone>
             <Bottone largo tipo="testo" onClick={() => { const a = apri; setApri(null); askConfirm('Eliminare il blocco ' + a.programma + '?', 'Le sue sedute si perdono.', () => scrivi(archivio.filter(x => x.id !== a.id))); }}>Elimina il blocco</Bottone>
           </div>
           <Fila fine><Bottone tipo="pieno" onClick={() => setApri(null)}>Chiudi</Bottone></Fila>
@@ -165,13 +172,12 @@ function Progressi({ iniziale }) {
   const att = schedaAttiva();
   return (
     <div className="pagina">
-      <Scelte schede etichetta="Sezioni di Progressi" voci={SCHEDE_PROG} valore={s} onChange={setS} />
-      {!att ? <p className="testo-lungo">Nessuna scheda in uso.</p> : <React.Fragment>
+      {!att ? <p className="testo-lungo">Nessuna scheda in uso.</p> : <TastiCtx.Provider value={<Scelte schede etichetta="Sezioni di Progressi" voci={SCHEDE_PROG} valore={s} onChange={setS} />}>
         {s === 'forza' && <ProgForza att={att} />}
         {s === 'volume' && <ProgVolume att={att} />}
         {s === 'stalli' && <ProgStalli att={att} />}
         {s === 'storico' && <ProgStorico att={att} />}
-      </React.Fragment>}
+      </TastiCtx.Provider>}
     </div>
   );
 }

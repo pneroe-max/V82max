@@ -1,6 +1,6 @@
 // ============================================================
-// SEDUTA — un esercizio per volta: il carico grande in alto,
-// le serie in tabella, l'azione sempre in basso.
+// SEDUTA — lo schermo in alto, i tasti sotto, un arancio solo in basso.
+// I conti e le azioni stanno nel motore (16_seduta_viva): qui si disegna.
 // ============================================================
 
 // immagine dell'esercizio: prova gli indirizzi in ordine, se mancano non mostra niente
@@ -12,32 +12,13 @@ function Immagine({ ex, classe = 'immagine' }) {
   return <img className={classe} src={urls[i]} alt="" loading="lazy" onError={() => setI(i + 1)} />;
 }
 
-// dischi per lato: disegno piccolo + testo
-function Dischi({ peso }) {
-  const r = scomponi(parseFloat(peso) || 0);
-  if (r.err) return <div className="dischi-testo">{r.err}</div>;
-  return (
-    <div className="fila">
-      <div className="dischi" aria-hidden="true">
-        <span className="asta" />
-        {r.lista.map((x, i) => Array.from({ length: x.n }).map((_, j) => <span key={i + '-' + j} className="disco" style={{ height: Math.round(x.d.h * 0.4) + 'px', background: x.d.col }} />))}
-        <span className="asta" />
-      </div>
-      <div className="dischi-testo">
-        {r.lista.length === 0 ? <span>solo bilanciere · {kg(plateCfg().barra)} kg</span>
-          : <span>per lato: <b>{r.lista.map(x => (x.n > 1 ? x.n + '×' : '') + kg(x.d.kg)).join(' · ')}</b></span>}
-        {r.resto > 0.01 && <span> · restano {kg(r.resto)} kg per lato</span>}
-      </div>
-    </div>
-  );
-}
-
 // finestra: come si fa l'esercizio
-function FinestraEsercizio({ ex, onChiudi }) {
+function FinestraEsercizio({ ex, onChiudi, altri, scelto, onScegli }) {
   const tec = ex.tec && TECNICHE[ex.tec];
   const prof = ex.prof && PROFILI[ex.prof];
   return (
     <Finestra titolo={ex.name} onChiudi={onChiudi} larga>
+      {altri && <Scelte etichetta="Esercizio" voci={altri} valore={scelto} onChange={onScegli} />}
       <Immagine ex={ex} />
       <div className="etichette">{(ex.tags || []).map(t => <span key={t}>{NOMI_MUSCOLI[t] || t}</span>)}{ex.equip && <span>{ex.equip}</span>}</div>
       {ex.shortNote && <p className="testo-lungo">{ex.shortNote}</p>}
@@ -52,7 +33,7 @@ function FinestraEsercizio({ ex, onChiudi }) {
 }
 
 // finestra: cambia l'esercizio con un'alternativa sullo stesso muscolo
-function FinestraCambia({ exercise, hasSwap, onPick, onReset, onChiudi }) {
+function FinestraCambia({ exercise, hasSwap, vale, onPick, onReset, onChiudi, altri, scelto, onScegli }) {
   const [eq, setEq] = useState('');
   const primary = (exercise.tags || [])[0];
   const twinId = BUILTIN_TWIN[exercise.id];
@@ -72,12 +53,14 @@ function FinestraCambia({ exercise, hasSwap, onPick, onReset, onChiudi }) {
   }).sort((a, b) => a.s - b.s || a.e.name.localeCompare(b.e.name)).map(x => x.e), [exercise.id, eq]);
   return (
     <Finestra titolo={'Cambia ' + exercise.name} onChiudi={onChiudi} larga>
+      {altri && <Scelte etichetta="Quale esercizio" voci={altri} valore={scelto} onChange={onScegli} />}
+      <p className="testo-lungo">{vale}</p>
       <Scelte etichetta="Attrezzo" voci={[{ id: '', nome: 'Tutti' }].concat(SWAP_EQUIP.map(x => ({ id: x, nome: x })))} valore={eq} onChange={setEq} />
       <p className="sotto">{alts.length} alternative per {(NOMI_MUSCOLI[primary] || primary || 'questo gruppo').toLowerCase()}</p>
-      <div>
+      <Celle>
         {alts.slice(0, 60).map(e => <Riga key={e.id} onClick={() => onPick(e)} prima={<Immagine ex={e} classe="miniatura" />} nome={e.name} sotto={e.equip} freccia={false} />)}
-        {alts.length === 0 && <p className="vuoto sotto">Nessuna alternativa con questo attrezzo.</p>}
-      </div>
+      </Celle>
+      {alts.length === 0 && <p className="vuoto sotto">Nessuna alternativa con questo attrezzo.</p>}
       <Fila fine>
         {hasSwap && <Bottone onClick={onReset}>Torna all'originale</Bottone>}
         <Bottone tipo="pieno" onClick={onChiudi}>Chiudi</Bottone>
@@ -86,245 +69,177 @@ function FinestraCambia({ exercise, hasSwap, onPick, onReset, onChiudi }) {
   );
 }
 
-// un esercizio sulla pagina della seduta
-function EsercizioSeduta({ ex, idx, numero, totale, week, dayId, data, logic, suggerito, PHASE, aggiorna, spunta, apriInfo, apriCambia, compatto }) {
-  const rec = (((data[week] || {})[dayId] || {}).esercizi || {})[idx] || { kg: '', reps: [], rir: '', sets_done: [] };
-  const peso = rec.kg || '';
-  const mostrato = peso || suggerito || '';
-  const p = ultimaVolta(data, week, dayId, idx);
-  const passo = d => { const v = parseFloat(peso) || parseFloat(suggerito) || (p && p.kg) || (usaBilanciere(ex) ? plateCfg().barra : 0); aggiorna(idx, 'kg', String(Math.max(0, Math.round((v + (parseFloat(peso) || parseFloat(suggerito) || (p && p.kg) ? d : 0)) * 10) / 10))); };
-  const dKg = p && parseFloat(mostrato) > 0 ? Math.round((parseFloat(mostrato) - p.kg) * 10) / 10 : null;
-  const bersagli = parseRepRange(logic.reps);
-  const fatteRep = (rec.reps || []).map(r => parseInt(r, 10)).filter(r => !isNaN(r) && r > 0);
-  const obiettivo = !!suggerito && !!peso && fatteRep.length >= logic.sets && fatteRep.every(r => r >= bersagli.max);
-  const tec = ex.tec && TECNICHE[ex.tec];
-  const sale = ((PHASE[week] || {}).loadCue || (PHASE[week] || {}).load) === 'up';
+// finestra: tutti gli esercizi, per saltare o chiudere prima della fine
+function FinestraElenco({ v, onChiudi, onFine }) {
+  const mancano = v.seriePreviste - v.serieFatte;
   return (
-    <section>
-      <header className="testa">
-        <div className="etichetta">{ex.sup ? 'Superset ' + ex.sup + ' · ' : ''}Esercizio {numero} di {totale}{(ex.tags || [])[0] ? ' · ' + (NOMI_MUSCOLI[ex.tags[0]] || ex.tags[0]) : ''}</div>
-        <button type="button" className="titolo" onClick={apriInfo}>{ex.name}</button>
-        {ex._orig && <div className="sotto">al posto di {ex._orig}</div>}
-        <div className="carico">
-          <label className={cx('eroe', compatto && 'medio')}>
-            <span className="nascosto">Chili</span>
-            <input type="text" inputMode="decimal" value={String(peso).replace('.', ',')} placeholder={suggerito ? String(suggerito).replace('.', ',').replace(/,0$/, '') : '0'}
-              onChange={e => aggiorna(idx, 'kg', e.target.value.replace(',', '.').replace(/[^0-9.]/g, ''))} aria-label="Chili" />
-            <span>kg{!peso && suggerito ? ' proposti' : ''}</span>
-          </label>
-          <div className="fila">
-            <Bottone onClick={() => passo(-2.5)} etichetta="Togli 2,5 chili">−2,5</Bottone>
-            <Bottone onClick={() => passo(2.5)} etichetta="Aggiungi 2,5 chili">+2,5</Bottone>
-          </div>
-        </div>
-        <Confronto>
-          <b>{logic.sets} × {logic.reps}</b><span>RIR {logic.rir}</span><span>recupero {logic.rest}</span>{tec && <span>{tec.nome}</span>}
-        </Confronto>
-        {p && <Confronto>
-          <span>Settimana {p.week}: <b>{kg(p.kg)} kg × {p.reps.join(' · ')}</b></span>
-          {dKg != null && (dKg !== 0 ? <Delta v={dKg} dec={1} unita="kg" /> : <span>stesso carico: cerca una ripetizione in più</span>)}
-        </Confronto>}
-        {!p && suggerito && sale && <Confronto><span>questa settimana sale il carico</span></Confronto>}
-        {obiettivo && <Confronto><Stato tipo="ok">Obiettivo raggiunto: la prossima volta +{isLowerBody(ex.tags) ? '5' : '2,5'} kg</Stato></Confronto>}
-        {usaBilanciere(ex) && mostrato ? <Dischi peso={mostrato} /> : null}
-      </header>
-
-      <Tab col={ex.tec ? 'c-serie-tec' : 'c-serie'} testa={[ex.tec ? 'Fase' : 'Serie', { n: 'Rep' }, { n: 'RIR' }, { n: 'Fatta' }]}>
-        {Array.from({ length: logic.sets }).map((_, i) => {
-          const rep = (rec.reps || [])[i] || '';
-          const fatta = !!(rec.sets_done || [])[i];
-          const bersaglio = repFase(ex.tec, i, logic.sets, logic.reps);
-          const t = parseRepRange(bersaglio);
-          return (
-            <Tr key={i} classe={fatta ? 'fatta' : ''}>
-              <span className="t s">{ex.tec ? rigaSerie(ex.tec, i, logic.sets).toLowerCase() : i + 1}</span>
-              <span><input className="inp-cella" type="text" inputMode="numeric" value={rep} placeholder={String(bersaglio).indexOf('-') > 0 ? String(bersaglio) : String(t.max || bersaglio)}
-                onChange={e => aggiorna(idx, 'reps', e.target.value.replace(/[^0-9]/g, ''), i)} aria-label={'Ripetizioni serie ' + (i + 1)} /></span>
-              <span>{i === 0 ? <input className="inp-cella" type="text" inputMode="numeric" value={rec.rir || ''} placeholder={String(rirFase(ex.tec, i, logic.sets, logic.rir || '—'))}
-                onChange={e => aggiorna(idx, 'rir', e.target.value.replace(/[^0-9]/g, ''))} aria-label="RIR della prima serie" /> : <span className="n s" style={{ display: 'block' }}>{rirFase(ex.tec, i, logic.sets, '')}</span>}</span>
-              <span className="n"><button type="button" className={cx('spunta', fatta && 'fatta')} onClick={() => spunta(idx, i, !fatta, t.max, rep)} aria-label={fatta ? 'Annulla la serie ' + (i + 1) : 'Segna fatta la serie ' + (i + 1)} aria-pressed={fatta}>{fatta && <Icona nome="spunta" size={18} />}</button></span>
-            </Tr>
-          );
-        })}
+    <Finestra titolo={v.giorno.label + ' · ' + v.esercizi.length + ' esercizi'} onChiudi={onChiudi} larga>
+      <Tab col="c-esercizi" testa={['', 'Esercizio', { n: 'Serie' }, { n: 'Stato' }]}>
+        {v.blocchi.map(b => b.es.map(e => (
+          <Tr key={e.i} onClick={() => { viva.vai(b.n, true); onChiudi(); }} classe={b.n === v.cur ? 'scelta' : ''}>
+            <span className="s mono">{e.i + 1}</span>
+            <span className="t">{e.ex.name}</span>
+            <span className="n s mono">{e.tot} × {e.logic.reps}</span>
+            <span className="n">{e.fatte >= e.tot ? <Stato tipo="ok">Fatto</Stato> : e.fatte ? <Stato tipo="meta">{e.fatte} di {e.tot}</Stato> : <Stato tipo="vuoto">Da fare</Stato>}</span>
+          </Tr>
+        )))}
       </Tab>
-      <Fila>
-        <Bottone tipo="testo" onClick={apriInfo}>Come si fa</Bottone>
-        <Bottone tipo="testo" onClick={apriCambia}>{ex._orig ? 'Cambia ancora' : 'Cambia esercizio'}</Bottone>
+      <Fila fine>
+        {v.iniziata && !v.completata && <Bottone onClick={() => { onChiudi(); if (mancano > 0) askConfirm('Chiudere la seduta adesso?', (mancano === 1 ? 'Manca 1 serie: resta segnata come non fatta.' : 'Mancano ' + mancano + ' serie: restano segnate come non fatte.') + ' La riapri dal riepilogo.', onFine, 'Chiudi la seduta'); else onFine(); }}>Chiudi la seduta</Bottone>}
+        <Bottone tipo="pieno" onClick={onChiudi}>Torna alla seduta</Bottone>
       </Fila>
-    </section>
+    </Finestra>
   );
 }
 
-function Seduta({ giorno, week }) {
+// al posto dei tasti del recupero, quando ne è in corso un'altra
+// due sedute con lo stesso nome si distinguono per settimana (o per scheda)
+const nomeSeduta = (v, altra) => v.giorno.label + (!altra || altra.giorno.label !== v.giorno.label ? '' : altra.week !== v.week ? ' sett. ' + v.week : ' · ' + v.att.label);
+function AltraInCorso({ v, qui, torna }) {
+  const t = usaTempo(), attivo = t.stato === 'corre' || t.stato === 'pausa', nome = nomeSeduta(v, qui);
+  return (
+    <div className="tasti altra">
+      <p><b>Stai guardando {nomeSeduta(qui, v)}.</b> In corso c'è {nome}{attivo ? <React.Fragment>, recupero <span className="mono">{mmss(t.secondi)}</span></React.Fragment> : null}.</p>
+      <button type="button" className="tasto" onClick={torna}><Icona nome="sinistra" size={20} /><span>Torna a {nome}</span></button>
+    </div>
+  );
+}
+
+// la prima volta che parte un recupero: vuoi l'avviso anche fuori dall'app?
+function InvitoAvviso() {
+  const t = usaTempo();
+  const [esito, setEsito] = useState(null);
+  const chiuso = storage.get('avviso_chiesto') === true;
+  if (esito === 'no' || (chiuso && !esito)) return null;
+  if (!esito && (t.stato !== 'corre' || avvisi.permesso() !== 'default')) return null;
+  const rispondi = async si => {
+    storage.set('avviso_chiesto', true);
+    if (!si) { setEsito('no'); return; }
+    setEsito('attesa'); const p = await avvisi.accendi(); setEsito(p === 'granted' ? 'si' : p === 'denied' ? 'negato' : 'rimandato');
+  };
+  if (esito === 'si') return <div className="avviso" role="status"><Stato tipo="ok">Avviso acceso: arriva quando il recupero finisce e sei su un'altra app</Stato></div>;
+  if (esito === 'rimandato') return <div className="avviso" role="status"><Stato tipo="vuoto">Non hai risposto: lo accendi quando vuoi da Impostazioni › Generale</Stato></div>;
+  if (esito === 'negato') return <div className="avviso" role="status"><Stato tipo="att">Il telefono ha bloccato gli avvisi: si riaccendono dalle impostazioni del sito</Stato></div>;
+  return (
+    <div className="avviso">
+      <div className="cresce">
+        <b>Ti avviso quando il recupero finisce?</b>
+        <p>Vibra anche se sei su un'altra app, con «Serie fatta» già lì. Con la finestrella aperta arriva sempre; senza, dopo circa un minuto il telefono può fermare l'app.</p>
+        <Fila><Bottone onClick={() => rispondi(true)} disabled={esito === 'attesa'}>Accendi l'avviso</Bottone><Bottone tipo="testo" onClick={() => rispondi(false)}>No, grazie</Bottone></Fila>
+      </div>
+    </div>
+  );
+}
+
+// la seduta da mostrare l'ha già aperta la navigazione, nel motore
+function Seduta() {
   const nav = useNav();
-  const att = schedaAttiva();
-  const cfg = att.config;
-  const { exercises: EXS, days: DYS, phase: PHASE, applyLogic, suggestWeight, storageKey } = cfg;
-  const { startTimer } = useTimer();
-  const [data, setData] = useState(() => storage.get(storageKey) || {});
-  const [swaps, setSwaps] = useState(() => storage.get('swaps') || {});
-  const [cur, setCur] = useState(0);
   const [fin, setFin] = useState(null); // {tipo:'info'|'cambia'|'elenco', idx}
   const tocco = useRef(null);
-  const day = DYS.find(d => d.id === giorno) || { label: '', dayName: '' };
-  const swapKey = i => storageKey + '|' + giorno + '|' + i;
-
-  useEffect(() => () => flushSaves(), []);
-  // schermo acceso durante la seduta
-  useEffect(() => {
-    let lock = null, vivo = true;
-    const prendi = async () => { try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
-    prendi();
-    const vis = () => { if (vivo && document.visibilityState === 'visible') prendi(); };
-    document.addEventListener('visibilitychange', vis);
-    return () => { vivo = false; document.removeEventListener('visibilitychange', vis); try { if (lock) lock.release(); } catch (e) {} };
-  }, []);
-
-  const exercises = useMemo(() => (EXS[giorno] || []).map((ex, i) => {
-    const alt = EXERCISE_DB[swaps[swapKey(i)]];
-    return alt ? { ...alt, sets: ex.sets, reps: ex.reps, rir: ex.rir, rest: ex.rest, isCompound: ex.isCompound, tec: ex.tec, sup: ex.sup, _orig: ex.name } : ex;
-  }), [giorno, swaps]);
-  // un superset occupa una pagina sola
-  const blocchi = useMemo(() => {
-    const out = [], visti = {};
-    exercises.forEach((e, i) => {
-      if (e.sup) { if (visti[e.sup] != null) { out[visti[e.sup]].push(i); return; } visti[e.sup] = out.length; }
-      out.push([i]);
-    });
-    return out;
-  }, [exercises]);
-
-  // i dati si scrivono subito (non dentro l'aggiornamento di React): chiudendo la seduta non si perde niente
-  const dataRef = useRef(data);
-  const scrivi = (next, subito) => {
-    dataRef.current = next; setData(next);
-    if (subito) { clearTimeout(_saveTimers[storageKey]); delete _pendingSaves[storageKey]; storage.set(storageKey, next); }
-    else scheduleSave(storageKey, next);
+  const v = usaSeduta(true);
+  useSchermoAcceso(true);
+  useEffect(() => () => { flushSaves(); viva.lascia(); }, []);
+  if (!v || !v.blocco) return (
+    <div className="pagina">
+      <Testa etichetta="Seduta" valore="—" />
+      <p className="testo-lungo">Questo giorno non ha esercizi. Aggiungili da Impostazioni › Schede.</p>
+      <Azioni><Bottone tipo="pieno" cresce onClick={nav.chiudi}>Torna indietro</Bottone></Azioni>
+    </div>
+  );
+  // ne stai guardando un'altra mentre una è in corso: qui si legge e si corregge, ma per segnare serie si chiede
+  const altra = viva.guardata() ? viva.inCorso() : null;
+  const b = v.blocco, ultimo = v.cur >= v.blocchi.length - 1;
+  const poi = v.prossima ? v.prossima.b : null;
+  const restano = v.seriePreviste - v.serieFatte;
+  const vaiA = n => viva.vai(n, true);
+  const serie = () => {
+    if (altra) { askConfirm('Passare a ' + nomeSeduta(v, altra) + '?', nomeSeduta(altra, v) + ' resta salvata e la riprendi quando vuoi, ma il suo recupero si ferma.', () => viva.serieFatta(true), 'Passa a ' + nomeSeduta(v, altra)); return; }
+    // la finestrella può aprirsi da sola: serve un tocco, e questo lo è
+    if (viva.serieFatta(true) && storage.get('pip_auto') === true && !finestrella.modo() && finestrella.puo()) finestrella.apri();
   };
-  const aggiorna = (exIdx, campo, valore, setIdx) => {
-    const prev = dataRef.current;
-    const wk = prev[week] || {};
-    const dy = wk[giorno] || { esercizi: {}, completato: false };
-    const ex = (dy.esercizi || {})[exIdx] || { kg: '', reps: ['', '', '', ''], rir: '', sets_done: [] };
-    let nuovo;
-    if (campo === 'kg' || campo === 'rir') nuovo = { ...ex, [campo]: valore };
-    else if (campo === 'reps') { const reps = [...(ex.reps || [])]; reps[setIdx] = valore; nuovo = { ...ex, reps }; }
-    else { const sd = [...(ex.sets_done || [])]; sd[setIdx] = valore; nuovo = { ...ex, sets_done: sd }; }
-    const ora = Date.now();
-    scrivi({ ...prev, [week]: { ...wk, [giorno]: { ...dy, startedAt: dy.startedAt || ora, ts: ora, esercizi: { ...(dy.esercizi || {}), [exIdx]: nuovo } } } }, campo === 'sets_done');
-  };
-  const recDi = i => (((dataRef.current[week] || {})[giorno] || {}).esercizi || {})[i] || {};
-  const suggeritoDi = i => suggestWeight(exercises[i], week, giorno, data, i, PHASE);
-  // segna una serie: se mancano, mette le ripetizioni previste e il carico proposto
-  const segna = (i, setIdx, fatta, repMax, repOra) => {
-    if (fatta) {
-      if (!repOra) aggiorna(i, 'reps', String(repMax), setIdx);
-      if (!recDi(i).kg && suggeritoDi(i)) aggiorna(i, 'kg', String(suggeritoDi(i)));
-    }
-    aggiorna(i, 'sets_done', fatta, setIdx);
-  };
-  const vibra = () => { try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} };
-  const spuntaRiga = (i, setIdx, fatta, repMax, repOra) => {
-    segna(i, setIdx, fatta, repMax, repOra);
-    if (fatta) {
-      const ex = exercises[i], lg = applyLogic(ex, week);
-      startTimer(recuperoSerie(ex.tec, setIdx, parseRestSeconds(lg.rest)), ex.name);
-      vibra();
-    }
-  };
-  const completato = !!((data[week] || {})[giorno] || {}).completato;
-  const completa = () => {
-    const prev = dataRef.current;
-    const wk = prev[week] || {}; const dy = wk[giorno] || { esercizi: {}, completato: false }; const ora = Date.now();
-    scrivi({ ...prev, [week]: { ...wk, [giorno]: { ...dy, startedAt: dy.startedAt || ora, ts: ora, completato: !dy.completato } } }, true);
-  };
-
-  // ---- stato del blocco corrente, per il bottone in basso ----
-  const gruppo = blocchi[cur] || [];
-  const primo = exercises[gruppo[0]] || {};
-  const lg = applyLogic(primo, week);
-  const recPrimo = recDi(gruppo[0]);
-  const tot = lg.sets || 4;
-  const fatte = (recPrimo.sets_done || []).filter(Boolean).length;
-  const libera = Array.from({ length: tot }).findIndex((_, i) => !(recPrimo.sets_done || [])[i]);
-  const ultimo = cur >= blocchi.length - 1;
-  const prossimoEx = exercises[(blocchi[cur + 1] || [])[0]];
-  const serieFatta = () => {
-    const setIdx = libera;
-    gruppo.forEach(i => { const l = applyLogic(exercises[i], week); segna(i, setIdx, true, parseRepRange(l.reps).max, (recDi(i).reps || [])[setIdx]); });
-    const ultimaSerie = setIdx >= tot - 1;
-    const poi = ultimaSerie ? prossimoEx : null;
-    const secondi = poi ? parseRestSeconds(applyLogic(poi, week).rest) : recuperoSerie(primo.tec, setIdx, parseRestSeconds(lg.rest));
-    startTimer(secondi, poi ? 'poi ' + poi.name : ultimaSerie ? 'ultima serie fatta' : 'poi ' + (gruppo.length > 1 ? 'giro ' + (setIdx + 2) : primo.tec ? rigaSerie(primo.tec, setIdx + 1, tot).toLowerCase() : 'serie ' + (setIdx + 2)) + ' di ' + tot);
-    vibra();
-  };
-  const statoBlocco = b => {
-    const tutti = b.every(i => { const l = applyLogic(exercises[i], week); return ((recDi(i).sets_done || []).filter(Boolean).length) >= (l.sets || 1); });
-    const qualcuno = b.some(i => (recDi(i).sets_done || []).some(Boolean));
-    return tutti ? 'fatto' : qualcuno ? 'parte' : '';
-  };
+  const chiudi = () => { viva.completa(true, true); nav.sostituisci({ tipo: 'riepilogo', scheda: v.att.id, giorno: v.giorno.id, week: v.week }); };
   let principale;
-  if (libera >= 0) principale = <Bottone tipo="pieno" cresce onClick={serieFatta} sotto={fatte + ' di ' + tot + ' · recupero ' + (primo.tec && recuperoSerie(primo.tec, libera, 0) ? recuperoSerie(primo.tec, libera, 0) + ' s' : lg.rest)}>{gruppo.length > 1 ? 'Giro ' + (libera + 1) + ' fatto' : primo.tec ? 'Fatta: ' + rigaSerie(primo.tec, libera, tot).toLowerCase() : 'Serie ' + (libera + 1) + ' fatta'}</Bottone>;
-  else if (!ultimo) principale = <Bottone tipo="pieno" cresce onClick={() => setCur(cur + 1)} sotto={prossimoEx ? prossimoEx.name : ''}>Esercizio successivo</Bottone>;
-  else if (!completato) principale = <Bottone tipo="pieno" cresce onClick={() => { completa(); nav.chiudi(); }} sotto="salva e torna a Oggi">Chiudi la seduta</Bottone>;
-  else principale = <Bottone cresce onClick={completa} sotto="tocca per riaprirla">Seduta completata</Bottone>;
+  if (v.completata) principale = <Bottone cresce onClick={() => viva.completa(false, true)} sotto="tocca per riaprirla">Seduta chiusa</Bottone>;
+  else if (b.libera >= 0) principale = <Bottone tipo="pieno" cresce onClick={serie} sotto={numeriBlocco(b, b.libera)}>{dettoSerie(b, b.libera)}</Bottone>;
+  else if (poi && !(ultimo && poi.n < v.cur)) principale = <Bottone tipo="pieno" cresce onClick={() => vaiA(poi.n)} sotto={poi.es.map(e => e.ex.name).join(' + ')}>Esercizio successivo</Bottone>;
+  else principale = <Bottone tipo="pieno" cresce onClick={chiudi} sotto={restano > 0 ? quanti(restano, 'serie saltata', 'serie saltate') : 'e vedi il riepilogo'}>Chiudi la seduta</Bottone>;
 
   return (
-    <div className="pagina" onTouchStart={e => { tocco.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+    <div className="pagina seduta" onTouchStart={e => { tocco.current = e.target.closest && e.target.closest('.striscia-tasti, .scelte, .velo, input') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
       onTouchEnd={e => {
-        if (!tocco.current) return;
-        const dx = e.changedTouches[0].clientX - tocco.current.x, dy = e.changedTouches[0].clientY - tocco.current.y;
-        tocco.current = null;
-        if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)) return;
-        if (dx < 0 && cur < blocchi.length - 1) setCur(cur + 1);
-        if (dx > 0 && cur > 0) setCur(cur - 1);
+        const da = tocco.current; tocco.current = null; if (!da) return;
+        const dx = e.changedTouches[0].clientX - da.x, dy = e.changedTouches[0].clientY - da.y;
+        if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * .6) return;
+        if (dx < 0 && !ultimo) vaiA(v.cur + 1);
+        if (dx > 0 && v.cur > 0) vaiA(v.cur - 1);
       }}>
-      <div>
-        <div className="fila">
-          <span className="etichetta cresce">Settimana {week} · {day.dayName} · {day.label}</span>
-          <Bottone tipo="testo" onClick={() => setFin({ tipo: 'elenco' })}>Elenco</Bottone>
-          <Bottone tipo="testo" onClick={nav.chiudi}>Esci</Bottone>
-        </div>
-        <div className="passi" role="group" aria-label="Avanzamento della seduta">
-          {blocchi.map((b, i) => <button type="button" key={i} className={cx(statoBlocco(b) === 'fatto' && 'fatto', i === cur && 'ora')} onClick={() => setCur(i)} aria-label={'Vai all\'esercizio ' + (i + 1)} aria-current={i === cur}><i /></button>)}
-        </div>
+      <SchermoSeduta v={v} apriInfo={idx => setFin({ tipo: 'info', idx })} />
+      {altra ? <AltraInCorso v={altra} qui={v} torna={() => { const c = viva.corrente(); nav.sostituisci({ tipo: 'seduta', scheda: c.scheda, giorno: c.giorno, week: c.week }); }} />
+        : <TastiTempo v={v} pagina onTabellone={() => nav.tabellone(true)} />}
+      {b.es.map(e => <TastiEsercizio key={e.i} e={e} solo={b.es.length === 1} />)}
+      <InvitoAvviso />
+      <div className="tasti tasti-altri">
+        <Tasto icona="info" onClick={() => setFin({ tipo: 'info', idx: b.es[0].i })}>Come si fa</Tasto>
+        <Tasto icona="scambia" onClick={() => setFin({ tipo: 'cambia', idx: b.es[0].i })}>Cambia</Tasto>
+        <Tasto icona="elenco" onClick={() => setFin({ tipo: 'elenco' })}>Elenco</Tasto>
+        <Tasto icona="esci" onClick={nav.chiudi}>Esci</Tasto>
       </div>
 
-      {gruppo.map(i => (
-        <EsercizioSeduta key={i} ex={exercises[i]} idx={i} numero={i + 1} totale={exercises.length} week={week} dayId={giorno} data={data}
-          logic={applyLogic(exercises[i], week)} suggerito={suggeritoDi(i)} PHASE={PHASE} aggiorna={aggiorna} spunta={spuntaRiga}
-          apriInfo={() => setFin({ tipo: 'info', idx: i })} apriCambia={() => setFin({ tipo: 'cambia', idx: i })} compatto={gruppo.length > 1} />
-      ))}
-      {gruppo.length > 1 && <p className="testo-lungo">Una serie del primo, subito una del secondo, <b>poi recuperi</b>.</p>}
-
       <Azioni>
-        <Bottone alto icona="sinistra" disabled={cur === 0} onClick={() => setCur(cur - 1)} etichetta="Esercizio precedente" />
+        <Bottone alto icona="sinistra" disabled={v.cur === 0} onClick={() => vaiA(v.cur - 1)} etichetta="Esercizio precedente" />
         {principale}
-        <Bottone alto icona="destra" disabled={ultimo} onClick={() => setCur(cur + 1)} etichetta="Esercizio successivo" />
+        <Bottone alto icona="destra" disabled={ultimo} onClick={() => vaiA(v.cur + 1)} etichetta="Esercizio successivo" />
       </Azioni>
 
-      {fin && fin.tipo === 'info' && <FinestraEsercizio ex={exercises[fin.idx]} onChiudi={() => setFin(null)} />}
-      {fin && fin.tipo === 'cambia' && <FinestraCambia exercise={exercises[fin.idx]} hasSwap={!!exercises[fin.idx]._orig} onChiudi={() => setFin(null)}
-        onPick={alt => { const n = { ...swaps, [swapKey(fin.idx)]: alt.id }; setSwaps(n); storage.set('swaps', n); setFin(null); }}
-        onReset={() => { const n = { ...swaps }; delete n[swapKey(fin.idx)]; setSwaps(n); storage.set('swaps', n); setFin(null); }} />}
-      {fin && fin.tipo === 'elenco' && (
-        <Finestra titolo={day.label + ' · ' + exercises.length + ' esercizi'} onChiudi={() => setFin(null)} larga>
-          <Tab col="c-esercizi" testa={['', 'Esercizio', { n: 'Serie' }, { n: 'Stato' }]}>
-            {blocchi.map((b, bi) => b.map(i => {
-              const l = applyLogic(exercises[i], week), st = statoBlocco([i]);
-              return (
-                <Tr key={i} onClick={() => { setCur(bi); setFin(null); }} classe={bi === cur ? 'forte' : ''}>
-                  <span className="s">{i + 1}</span>
-                  <span className="t">{exercises[i].name}</span>
-                  <span className="n s">{l.sets} × {l.reps}</span>
-                  <span className="n">{st === 'fatto' ? <Stato tipo="ok">Fatto</Stato> : st === 'parte' ? <Stato tipo="info">In corso</Stato> : <Stato tipo="vuoto">Da fare</Stato>}</span>
-                </Tr>
-              );
-            }))}
-          </Tab>
-          <Fila fine><Bottone tipo="pieno" onClick={() => setFin(null)}>Chiudi</Bottone></Fila>
-        </Finestra>
-      )}
+      {fin && fin.tipo === 'info' && <FinestraEsercizio ex={v.esercizi[fin.idx].ex} onChiudi={() => setFin(null)} altri={b.es.length > 1 ? b.es.map(e => ({ id: e.i, nome: e.ex.name })) : null} scelto={fin.idx} onScegli={idx => setFin({ tipo: 'info', idx })} />}
+      {fin && fin.tipo === 'cambia' && <FinestraCambia key={fin.idx} exercise={v.esercizi[fin.idx].ex} hasSwap={!!v.esercizi[fin.idx].ex._orig} onChiudi={() => setFin(null)}
+        vale={viva.soloQui(fin.idx) ? "Corregge solo questa seduta: la scheda resta com'è." : v.esercizi[fin.idx].fatte ? 'Vale da oggi in avanti. Le serie già fatte passano a quello nuovo.' : "Vale da oggi in avanti, finché non torni all'originale."}
+        altri={b.es.length > 1 ? b.es.map(e => ({ id: e.i, nome: e.ex.name })) : null} scelto={fin.idx} onScegli={idx => setFin({ tipo: 'cambia', idx })}
+        onPick={alt => { viva.cambiaEsercizio(fin.idx, alt.id); setFin(null); }} onReset={() => { viva.cambiaEsercizio(fin.idx, null); setFin(null); }} />}
+      {fin && fin.tipo === 'elenco' && <FinestraElenco v={v} onChiudi={() => setFin(null)} onFine={chiudi} />}
+    </div>
+  );
+}
+
+// ---------- riepilogo di fine seduta ----------
+function Riepilogo({ scheda, giorno, week }) {
+  const nav = useNav();
+  React.useSyncExternalStore(viva.ascolta, viva.versione);
+  const v = vistaSeduta({ scheda, giorno, week, cur: 0, scelte: null });
+  const r = useMemo(() => riepilogoSeduta(v), [v]);
+  if (!r) return <div className="pagina"><Testa etichetta="Riepilogo" valore="—" /><Azioni><Bottone tipo="pieno" cresce onClick={nav.chiudi}>Torna indietro</Bottone></Azioni></div>;
+  const tonn = r.tonn >= 1000, p = r.prima, dT = p && p.tonn > 0 ? (r.tonn - p.tonn) / p.tonn * 100 : null;
+  const carico = x => x.kg > 0 ? kg(x.kg) + ' × ' + x.reps.join(' ') : x.reps.join(' ') + ' rep';
+  return (
+    <div className="pagina">
+      <Testa etichetta={v.giorno.label + ' · settimana ' + v.week} lato={v.completata ? 'chiusa' : 'in corso'} valore={r.tonn > 0 ? tonn ? num(r.tonn / 1000, 2) : intero(r.tonn) : r.serie + ' di ' + r.previste} unita={r.tonn > 0 ? tonn ? 'tonnellate' : 'chili' : 'serie'}>
+        <Confronto>{dT != null ? <React.Fragment><Delta v={dT} dec={1} unita="%" /><span>sulla settimana {p.week}: {num(p.tonn / 1000, 2)} t</span></React.Fragment> : <span>{p ? "la volta prima non c'erano carichi" : 'è la prima volta: il confronto arriva dalla prossima'}</span>}</Confronto>
+        <Secondari voci={[
+          { v: r.serie + '/' + r.previste, e: 'serie' + (p ? ', prima ' + p.serie : '') },
+          { v: r.minuti != null ? r.minuti + "'" : '—', e: 'minuti' + (p && p.minuti != null ? ', prima ' + p.minuti : '') },
+          { v: String(r.record.length), e: 'record' }
+        ]} />
+      </Testa>
+      {r.record.length > 0 && <Sezione titolo="Record" lato="massimale stimato">
+        <Celle>{r.record.map(x => <Riga key={x.i} nome={x.nome} sotto={kg(x.migliore.kg) + ' kg × ' + x.migliore.rep} val={<span className="mono">{num(x.e1rm, 1)} kg</span>} stato={<Delta v={x.guadagno} dec={1} />} />)}</Celle>
+      </Sezione>}
+      <Sezione titolo="Esercizio per esercizio" lato={p ? 'sotto, la volta prima' : null}>
+        {r.righe.length === 0 ? <p className="vuoto">Nessuna serie segnata.</p> : <Celle>{r.righe.map(x => {
+          const d = x.prima && x.kg != null ? x.kg - x.prima.kg : null;
+          const rep = x.prima ? x.reps.reduce((a, n) => a + (parseInt(n, 10) || 0), 0) - x.prima.reps.reduce((a, n) => a + n, 0) : null;
+          return (
+            <div key={x.i} className="riga riga-conf">
+              <span className="cresce"><span className="nome">{x.nome}</span><span className="conf mono">{carico(x)}</span>{x.prima && <span className="conf mono sotto">{carico(x.prima)}</span>}</span>
+              {x.prima ? d ? <Delta v={d} dec={decKg(d)} unita="kg" /> : rep ? <Delta v={rep} dec={0} unita="rep" /> : <Stato tipo="ok">uguale</Stato> : <span className="sotto">{x.tolto ? 'tolto dalla scheda' : 'prima volta'}</span>}
+            </div>
+          );
+        })}</Celle>}
+      </Sezione>
+      {r.tonn > 0 && <p className="sotto">Le tonnellate contano solo i chili che hai scritto: a corpo libero valgono zero.</p>}
+      <Azioni>
+        <Bottone alto onClick={() => { nav.sostituisci({ tipo: 'seduta', scheda, giorno, week }); }}>Rivedi le serie</Bottone>
+        <Bottone tipo="pieno" cresce onClick={() => nav.vai('oggi')}>Fine</Bottone>
+      </Azioni>
     </div>
   );
 }
