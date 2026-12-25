@@ -8,7 +8,7 @@ function BackStackProvider({ children }) {
   useEffect(() => {
     try { if (!window.history.state || !window.history.state.vbBase) window.history.replaceState({ vbBase: true }, ''); } catch (e) {}
     // niente da chiudere ma restano passi di finestre già chiuse col tocco: si saltano tutti in una volta
-    const onPop = e => { const cima = pila.current[pila.current.length - 1]; if (cima) cima.handler(); else if (e.state && e.state.vbStackId) window.history.back(); };
+    const onPop = e => { passaggio.subito(); const cima = pila.current[pila.current.length - 1]; if (cima) cima.handler(); else if (e.state && e.state.vbStackId) window.history.back(); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);

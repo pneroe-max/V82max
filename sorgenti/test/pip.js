@@ -11,8 +11,8 @@ const attesa = ms => new Promise(r => setTimeout(r, ms));
     })
   });
   const { page } = a;
-  await page.locator('.dock-azioni .b-pieno').click(); await attesa(200);
-  await page.locator('.dock-azioni .b-pieno').click(); await attesa(300);          // serie 1 fatta: parte il recupero
+  await page.locator('.dock-azioni .b-pieno').click({ position: { x: 26, y: 26 } }); await attesa(200);
+  await page.locator('.dock-azioni .b-pieno').click({ position: { x: 26, y: 26 } }); await attesa(300);          // serie 1 fatta: parte il recupero
   const stato = () => page.evaluate(() => { const v = finestrella._video(); return { modo: finestrella.modo(), pip: !!document.pictureInPictureElement, pausa: v && v.paused, tempo: tempo.leggi().stato, sec: tempo.leggi().secondi, tot: tempo.leggi().totale, muto: v && v.muted, audio: v && v.srcObject ? v.srcObject.getAudioTracks().length : null, errore: finestrella.errore() }; });
   await page.locator('.tasto', { hasText: 'Stacca' }).click(); await attesa(900);
   let s = await stato(); console.log(JSON.stringify(s));

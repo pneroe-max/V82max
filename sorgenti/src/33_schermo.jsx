@@ -48,16 +48,17 @@ function SchermoSeduta({ v, apriInfo }) {
   const obiettivo = b.es.length === 1 && primo.fatte >= primo.tot && primo.kg > 0 && primo.serie.every(s => parseInt(s.rep, 10) >= (parseRepRange(primo.ex.reps).max || s.max));
   const dischi = !tempoGrande && b.es.length === 1 && primo.kg > 0 && usaBilanciere(primo.ex) ? scomponi(primo.kg) : null;
   const larga = larghezzaCifre(q.grande);
+  const schermo = useRef(null); useSchermoVivo(schermo);
   const storia = !tempoGrande && !dischi && b.es.length === 1 && !(primo.ex.tec && TECNICHE[primo.ex.tec]) ? storiaBreve(v, primo, 4) : [];
   return (
-    <header className={cx('schermo', 'sch-seduta', 'f-' + q.fase, q.quasi && 'quasi')}>
+    <header ref={schermo} onClick={tornaSu} className={cx('schermo', 'vivo', 'sch-seduta', 'f-' + q.fase, q.quasi && 'quasi')}>
       <div className="sch-alto"><span>{v.giorno.label} · settimana {v.week}</span><span>{v.completata ? 'chiusa' : 'es. ' + (v.cur + 1) + ' di ' + v.blocchi.length}</span></div>
       <div className="passi" role="group" aria-label="Avanzamento della seduta">
         {v.blocchi.map((z, i) => <button type="button" key={i} className={cx(z.stato, i === v.cur && 'ora')} onClick={() => viva.vai(i, true)} aria-label={'Vai all\'esercizio ' + (i + 1) + ', ' + z.es[0].ex.name} aria-current={i === v.cur ? 'step' : undefined}><i /></button>)}
       </div>
       {b.es.map(e => <button type="button" key={e.i} className="sch-nome" onClick={() => apriInfo(e.i)}>{e.ex.name}{e.ex._orig && <small> al posto di {e.ex._orig}</small>}</button>)}
       <div className="sch-centro">
-        <div className={cx('cifra', fatto ? 'parola' : larga > 5.5 ? 'piccola' : larga > 3.2 ? 'media' : larga > 2.6 ? 'alta' : 'gigante')} role={tempoGrande ? 'timer' : undefined} aria-live="off"><b><Cifre t={q.grande} /></b>{q.unita && <span>{q.unita}</span>}</div>
+        <div className={cx('cifra', fatto ? 'parola' : larga > 5.5 ? 'piccola' : larga > 3.2 ? 'media' : larga > 2.6 ? 'alta' : 'gigante')} role={tempoGrande ? 'timer' : undefined} aria-live="off"><b><Cifre t={q.grande} /><i className="cif-base" /></b>{q.unita && <span>{q.unita}</span>}</div>
         <div className="sch-lato">
           {fatto ? (q0.fase === 'finita' ? <React.Fragment><span>tutte le serie</span></React.Fragment> : <React.Fragment><span>poi</span><em>{q0.nome}</em></React.Fragment>)
             : tempoGrande || q.fase === 'via' ? <React.Fragment><span>{q.fase === 'via' ? 'adesso' : 'poi'} {(b.libera < 0 ? q.serie : q.quale).toLowerCase()}</span>{b.libera < 0 ? <em>{q.nome}</em> : null}{q.carico.split(' + ').map((c, i) => <b key={i}>{c.replace('× ', '×\u00a0')}</b>)}</React.Fragment>
@@ -79,6 +80,10 @@ function SchermoSeduta({ v, apriInfo }) {
         {obiettivo ? <Stato tipo="ok">Massimo del range in tutte le serie: pronto a salire</Stato>
           : p ? <React.Fragment><span>{storia.length ? 'range ' + primo.ex.reps : 'Sett. ' + p.week + ': ' + (p.kg > 0 ? kg(p.kg) + ' kg × ' : '') + p.reps.join(' ') + (p.kg > 0 ? '' : ' rep')}</span>{d && !p.senza ? <Delta v={d} dec={decKg(d)} unita="kg" /> : <span>{p.kg > 0 ? 'stesso carico' : ''}</span>}</React.Fragment>
           : <span>{b.es.length > 1 ? 'Superset' : 'Prima volta: scegli tu il carico'}</span>}
+      </div>
+      <div className="sch-corto" aria-hidden="true">
+        {tempoGrande ? <div className="sc-righello"><Righello frazione={q.frazione} fermo={q.fase === 'pausa'} /></div> : <span className="sc-lato"><Tacche tot={b.tot} fatte={b.libera < 0 ? b.tot : b.libera} />{b.libera < 0 ? b.tot + ' di ' + b.tot : qualeSerie(b, k)}</span>}
+        <div className="sc-sotto"><span><b>{b.es.map(e => e.ex.name).join(' + ')}</b></span><span>{tempoGrande || q.fase === 'via' ? q.carico : q.unita === 'kg' ? '× ' + q.rep : ''}</span></div>
       </div>
     </header>
   );

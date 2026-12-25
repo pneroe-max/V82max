@@ -11,9 +11,9 @@ const { apri } = require('./comune');
   await a.pagina('Impostazioni'); if (vuole('imp')) await a.foto(n('05_impostazioni'), true);
   await a.pagina('Oggi');
   if (vuole('sed')) {
-    await page.locator('.dock-azioni .b-pieno').click(); await page.waitForTimeout(150);
+    await page.locator('.dock-azioni .b-pieno').click({ position: { x: 26, y: 26 } }); await page.waitForTimeout(150);
     await a.foto(n('06_seduta'));
-    await page.locator('.dock-azioni .b-pieno').click(); await page.waitForTimeout(500); await a.foto(n('07_seduta_recupero'));
+    await page.locator('.dock-azioni .b-pieno').click({ position: { x: 26, y: 26 } }); await page.waitForTimeout(500); await a.foto(n('07_seduta_recupero'));
   }
   if (a.errori.length) console.log(a.errori.join('\n')); else console.log('nessun errore');
   await a.chiudi();

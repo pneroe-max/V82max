@@ -37,6 +37,8 @@
   --cifre: 'Roboto Mono', 'Droid Sans Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace;
   --s1: .25rem; --s2: .5rem; --s3: 1rem; --s4: 1.5rem; --s5: 2rem; --r: 6px;
   --dock-h: 0px;
+  /* movimento: stessa curva del focus blur; la barra fa più strada, quindi qualche millesimo in più */
+  --td: .36s; --ease: cubic-bezier(.2,.8,.2,1); --tondo: 3.5rem;
   color-scheme: only light; /* crema anche col telefono in scuro: lo scuro è una scelta tua */
 }
 html[data-tema="scura"] {
@@ -52,14 +54,15 @@ html[data-tema="scura"] {
 }
 .f-via { --testo: var(--su-arancio); --testo2: var(--su-arancio); --sch-testo: var(--su-arancio); --sch-testo2: var(--su-arancio); --sch-linea: #C24A0C; }
 
-html { font-size: 16px; overflow-x: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; background: var(--corpo); }
+html { font-size: 16px; overflow-x: hidden; overscroll-behavior: none; scroll-padding: calc(env(safe-area-inset-top) + 7rem) 0 calc(var(--dock-h) + 1.5rem); -webkit-text-size-adjust: 100%; background: var(--corpo); }
 html[data-scala="piccola"] { font-size: 14.5px; }
 html[data-scala="grande"] { font-size: 18px; }
 html[data-scala="grandissima"] { font-size: 20px; }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--corpo); color: var(--testo); font-family: system-ui, -apple-system, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   font-size: .9375rem; line-height: 1.4; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
-#tacca { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--corpo); z-index: 50; pointer-events: none; }
+/* dietro lo schermo sospeso la pagina sfuma nel fondo: niente righe tagliate a metà */
+#tacca { position: fixed; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 1.75rem + var(--sch-h, 5rem)); background: linear-gradient(var(--corpo) calc(100% - 1.25rem), transparent); z-index: 20; pointer-events: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
 h1, h2, h3, p { margin: 0; }
@@ -68,11 +71,11 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 .mono { font-family: var(--cifre); letter-spacing: -.02em; }
 .nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .fin-nascosta { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; }
-html[data-fx="no"] *, html[data-fx="no"] *::before { animation: none !important; transition: none !important; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+html[data-fx="no"] *, html[data-fx="no"] *::before, html[data-fx="no"] *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- pagina ---------- */
-.pagina { max-width: 35rem; margin: 0 auto; padding: calc(.75rem + env(safe-area-inset-top)) .75rem calc(var(--dock-h) + var(--s4)); min-height: 100vh; }
+.pagina { max-width: 35rem; margin: 0 auto; padding: calc(.75rem + env(safe-area-inset-top)) .75rem calc(var(--dock-h) + var(--s4) + var(--coda, 0px)); min-height: 100vh; }
 .pagina > * + * { margin-top: var(--s4); }
 .pagina > .schermo + .scelte, .pagina > .schermo + .tasti { margin-top: var(--s2); }
 .sotto { font-size: .8125rem; color: var(--testo2); }
@@ -103,6 +106,24 @@ svg.linea { display: block; width: 100%; overflow: visible; margin-top: .75rem; 
 .linea-punto { stroke: var(--sch-testo); stroke-width: 8; stroke-linecap: square; }
 .linea-rif { stroke: var(--sch-testo2); stroke-width: 1; stroke-dasharray: 2 4; }
 .linea-tacca { stroke: var(--sch-linea); stroke-width: 1.5; }
+
+/* ---------- schermo vivo: sospeso in alto, si stringe con lo scorrimento (--p da 0 a 1) ---------- */
+.vivo { position: sticky; top: calc(.75rem + env(safe-area-inset-top)); z-index: 30; --p: 0; --giu: 0px; } .vivo.mosso { clip-path: inset(0 0 var(--giu) 0 round var(--r)); }
+.vivo .sch-alto { opacity: calc(1 - var(--p) * 3.2); transform: translateY(calc(var(--p) * -1.25rem)); }
+.cif-base { display: inline-block; width: 0; height: 0; }
+.vivo .cifra b { transform-origin: 0 var(--perno, 80%); transform: translateY(calc(var(--p) * var(--dy, 0px))) scale(calc(1 - var(--p) * (1 - var(--k, 1)))); will-change: transform; }
+.vivo .cifra > span { transform: translate(calc(var(--p) * var(--du, 0px)), calc(var(--p) * var(--dy, 0px))); will-change: transform; }
+.vivo .sch-riga, .vivo .macro-gruppo { opacity: calc(1 - var(--p) * 2.8); transform: translateY(calc(var(--p) * -2.5rem)); }
+.vivo.stretto > :not(.sch-corto) { pointer-events: none; } .vivo.stretto .passi, .vivo.stretto .sch-nome { visibility: hidden; } /* stretto è un tasto solo: torna in cima */
+.vivo .sch-piede { opacity: calc(1.7 - var(--p) * 2.6); transform: translateY(calc(-1 * var(--giu))); }
+.linea-posto { visibility: hidden; }
+.sch-corto { position: absolute; inset: 0; pointer-events: none; }
+.sc-linea { --q: calc(1 - var(--p)); position: absolute; right: var(--s3); width: calc(var(--q) * var(--lw, 7rem) + var(--p) * min(7.5rem, 27vw)); top: calc(var(--q) * (var(--ly, 0px) + .75rem) + var(--p) * .875rem); height: calc(var(--q) * (var(--lh, 0px) - .75rem) + var(--p) * 1.75rem); }
+.sc-linea svg.linea { margin: 0; width: 100%; height: 100%; }
+.sc-lato { position: absolute; right: var(--s3); top: 1.375rem; max-width: var(--lato, 45%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--cifre); font-size: .75rem; letter-spacing: -.02em; color: var(--testo2); opacity: calc((var(--p) - .55) * 3); }
+.sc-testo { display: none; } .a-capo .sc-testo { display: block; position: absolute; left: var(--s3); right: var(--s3); top: .8125rem; font-size: 1.25rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--testo); opacity: calc((var(--p) - .5) * 3); } .vivo.a-capo .cifra b { transform: none; opacity: calc(1 - var(--p) * 2.8); } .a-capo .sc-lato { display: none; }
+.sc-sotto { position: absolute; left: var(--s3); right: var(--s3); top: 0; height: 1.25rem; display: flex; gap: var(--s3); align-items: baseline; font-size: .8125rem; color: var(--testo2); white-space: nowrap; overflow: hidden; transform: translateY(calc(var(--H, 0px) - var(--giu) - 1.875rem)); opacity: calc((var(--p) - .52) * 2.8); filter: blur(calc((1 - var(--p)) * 8px)); }
+.sc-sotto b { font-family: var(--cifre); font-weight: 400; letter-spacing: -.03em; color: var(--testo); } .sc-sotto span { overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- stato: quadratino + parola ---------- */
 .stato { display: inline-flex; align-items: center; gap: .375rem; font-size: .8125rem; font-weight: 550; color: var(--testo); white-space: nowrap; }
@@ -205,18 +226,45 @@ button.riga:active, button.tr:active, .tasto:active:not(:disabled), .scelte butt
 .vol { padding: var(--s2) .75rem .75rem; background: var(--tasto); } .vol .fila { margin-bottom: var(--s1); } .vol b { font-family: var(--cifre); font-weight: 400; }
 .dieta-giorni { padding: .75rem 0 0; } .dieta-giorni .scelte { margin-top: var(--s2); }
 
-/* ---------- barra scura in basso ---------- */
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none; }
-.dock-in { --testo: var(--sch-testo); --testo2: var(--sch-testo2); --tasto: var(--sch-tasto); --tasto2: var(--sch-tasto2); --fessura: transparent; --bordo: #8C887E; color: var(--sch-testo);
-  position: relative; pointer-events: auto; background: var(--schermo); padding: var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom)); }
-.dock-azioni, .dock-nav { max-width: 34rem; margin: 0 auto; display: flex; gap: var(--s2); }
+/* ---------- barra in basso: sospesa; scorrendo si raccoglie a sinistra in due tondi ---------- */
+.dock { position: fixed; left: var(--s2); right: var(--s2); bottom: calc(var(--s2) + env(safe-area-inset-bottom)); max-width: 34rem; margin: 0 auto; z-index: 40; pointer-events: none; }
+.dock::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--dock-h) + 2.5rem); background: linear-gradient(transparent, var(--corpo) 2rem); transition: opacity var(--td) var(--ease); }
+.dock-in { --testo: var(--sch-testo); --testo2: var(--sch-testo2); --tasto: var(--sch-tasto); --tasto2: var(--sch-tasto2); --fessura: transparent; --bordo: #8C887E; color: var(--sch-testo); position: relative; padding: var(--s2); }
+.dock-fondo { position: absolute; inset: 0; background: var(--schermo); pointer-events: auto; clip-path: inset(0 0 0 0 round 1rem); transition: clip-path var(--td) var(--ease); }
+.dock-azioni, .dock-nav { position: relative; display: flex; gap: var(--s2); }
 .dock-azioni:empty { display: none; } .dock-azioni:not(:empty) + .dock-nav { margin-top: var(--s2); }
-.dock-azioni .b { min-height: 3.25rem; } .dock-azioni .b-icona { width: 3rem; }
+.dock-in::before { content: ''; position: absolute; inset: -3px; background: var(--corpo); clip-path: inset(0 0 0 0 round 1.125rem); transition: clip-path var(--td) var(--ease); }
+.dock-in::after { content: ''; position: absolute; left: -3px; bottom: calc(var(--tondo) + .625rem - 3px); width: calc(var(--tondo) + 6px); height: calc(var(--tondo) + 6px); border-radius: 50%; background: var(--corpo); opacity: 0; transition: opacity .12s; }
+.dock-azioni { z-index: 1; }
+.dock-azioni .b { position: relative; min-height: 3.25rem; pointer-events: auto; border-radius: 10px; clip-path: inset(0 0 0 0 round 10px); transition: clip-path var(--td) var(--ease), transform var(--td) var(--ease), opacity .24s, filter .24s, visibility 0s; } .dock-azioni .b-icona { width: 3rem; }
+.dock-azioni .b-pieno { transform-origin: 0 0; }
+.dock-azioni .b-pieno > span, .dock-azioni .b-pieno > small { transition: opacity .2s .08s, filter .24s .06s, transform var(--td) var(--ease); }
+.b-corto { display: none; } .dock-azioni .b-corto { position: absolute; left: 0; top: 0; bottom: 0; width: 3.25rem; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: .75rem; font-weight: 700; letter-spacing: -.025em; opacity: 0; filter: blur(5px); transition: opacity .16s, filter .2s; } .dock-azioni .b-corto.lunga { font-size: .6563rem; }
 html[data-card] .dock-azioni .b-pieno { background: var(--sch-tasto); color: var(--sch-testo); }
-.dock-nav { gap: 2px; }
-.dock-nav button { flex: 1; min-width: 0; min-height: 3rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 999px; color: var(--sch-testo2); font-size: .6875rem; font-weight: 550; letter-spacing: -.01em; }
-.dock-nav button.solo-icona { flex: none; width: 3rem; } .dock-nav button.solo-icona span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.dock-nav { gap: 2px; clip-path: inset(0 0 0 0); transition: clip-path var(--td) var(--ease); }
+.dock-nav button { flex: 1; min-width: 0; min-height: 3rem; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 999px; color: var(--sch-testo2); font-size: min(.6875rem, 2.75vw); font-weight: 550; letter-spacing: -.01em; transition: transform var(--td) var(--ease), opacity .2s, filter .24s, visibility 0s; }
+.dock-nav button.solo-icona { flex: none; width: 3rem; } .dock-nav button.solo-icona span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .dock-nav button.solo-icona svg { visibility: hidden; }
 .dock-nav button[aria-current="page"] { background: #F4F0E7; color: #191713; }
+/* l'ingranaggio è uno solo: sta in fondo alla barra e, quando si raccoglie, rotola nel tondo a sinistra */
+.dock-apri { position: absolute; left: 0; bottom: 0; width: var(--tondo); height: var(--tondo); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--sch-testo); pointer-events: none; }
+.dock-apri svg { transition: transform var(--td) var(--ease), color .2s; color: var(--sch-testo2); transform: translate(var(--corsa, 20rem), -.25rem) rotate(0deg); }
+.dock-apri.qui svg { color: #191713; }
+
+.raccolta::before { opacity: 0; }
+.raccolta .dock-in::before { clip-path: inset(calc(100% - var(--tondo) - 6px) calc(100% - var(--tondo) - 6px) 0 0 round calc(var(--tondo) / 2 + 3px)); } .dock.raccolta .dock-in:has(.dock-azioni .b-pieno)::after { opacity: 1; transition: opacity .16s .18s; }
+.raccolta .dock-nav { clip-path: inset(0 var(--largo, 21rem) 0 0); }
+.raccolta .dock-fondo { clip-path: inset(calc(100% - var(--tondo)) calc(100% - var(--tondo)) 0 0 round calc(var(--tondo) / 2)); }
+.raccolta .dock-azioni .b:not(.b-pieno) { clip-path: inset(0 var(--largo, 21rem) 0 0 round 10px); filter: blur(4px); visibility: hidden; pointer-events: none; transition: clip-path var(--td) var(--ease), filter .2s, visibility 0s .24s; }
+.raccolta .dock-azioni .b-pieno { clip-path: inset(0 calc(100% - 3.25rem) 0 0 round 1.625rem); transform: translate(calc(-1 * var(--s2)), calc(-1 * var(--s2) + .125rem)) scale(1.0769); }
+.raccolta .dock-azioni .b-pieno > span, .raccolta .dock-azioni .b-pieno > small { opacity: 0; filter: blur(5px); transform: translateX(-30%); transition: opacity .12s, filter .2s, transform var(--td) var(--ease); }
+.raccolta .b-corto { opacity: 1; filter: blur(0); transition: opacity .22s .1s, filter .26s .1s; }
+.raccolta .dock-nav button { opacity: 0; filter: blur(5px); visibility: hidden; pointer-events: none; transition: transform var(--td) var(--ease), opacity .16s, filter .2s, visibility 0s .24s; }
+.raccolta .dock-nav .n0 { transform: translateX(0); } .raccolta .dock-nav .n1 { transform: translateX(-60%); } .raccolta .dock-nav .n2 { transform: translateX(-130%); } .raccolta .dock-nav .n3 { transform: translateX(-200%); }
+.raccolta .dock-apri { pointer-events: auto; } .raccolta .dock-apri svg { color: var(--sch-testo); transform: translate(0, 0) rotate(-300deg) scale(1.2); }
+
+/* cambio di pagina: lo schermo e la barra restano al loro posto, il resto sfuma */
+.vivo { view-transition-name: schermo; } .dock { view-transition-name: barra; }
+::view-transition { pointer-events: none; } ::view-transition-group(*) { animation-duration: .3s; animation-timing-function: cubic-bezier(.2,.8,.2,1); } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
 
 /* ---------- finestra (centrata) ---------- */
 .velo { position: fixed; inset: 0; z-index: 90; background: rgba(20,18,14,.6); display: flex; align-items: center; justify-content: center; padding: .75rem; }
@@ -257,6 +305,8 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 .passi { display: flex; gap: 3px; margin: 2px 0; } .passi button { flex: 1; height: 1.375rem; display: flex; align-items: center; } .passi i { display: block; width: 100%; height: 4px; background: var(--sch-linea); }
 .passi .parte i { background: linear-gradient(90deg, var(--sch-testo2) 50%, var(--sch-linea) 50%); } .passi .fatto i { background: var(--sch-testo2); } .passi .ora i { height: 8px; box-shadow: inset 0 0 0 1.5px var(--sch-testo); } .passi .ora.fatto i { background: var(--sch-testo); }
 .sch-nome { display: block; width: 100%; min-height: 2.25rem; text-align: left; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; } .sch-nome small { font-size: .75rem; font-weight: 450; color: var(--testo2); }
+.sc-righello { position: absolute; right: var(--s3); top: 1.25rem; width: 46%; opacity: calc((var(--p) - .5) * 3); } .sc-righello .righello { height: 1rem; } .sch-seduta .sch-corto { --s3: .875rem; }
+.vivo .passi { opacity: calc(1 - var(--p) * 3.2); } .vivo .sch-nome { opacity: calc(1 - var(--p) * 3.2); } .vivo .sch-lato, .vivo .sch-fascia, .vivo .sch-basso { opacity: calc(1 - var(--p) * 2.4); }
 .sch-centro { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto); align-items: end; gap: .75rem; min-height: min(6.25rem, 26vw); }
 .sch-centro .cifra { margin-top: 0; } .sch-centro .cifra.alta b { font-size: min(5rem, 20.5vw); } .sch-centro .cifra.parola b { font-size: min(3.25rem, 13.5vw); } .sch-centro .cifra.piccola b { font-size: min(1.75rem, 7vw); } .sch-centro .cifra > span { font-size: .875rem; }
 .sch-lato { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 1px; padding-bottom: .5rem; font-size: .8125rem; color: var(--testo2); max-width: 8.5rem; }
@@ -300,7 +350,8 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 }
 
 /* ---------- pillola e card ---------- */
-.viva-posto { position: relative; height: 3rem; margin: 0 var(--s2) var(--s2); }
+.viva-posto { position: relative; height: 3rem; margin: 0 0 var(--s2); transition: transform var(--td) var(--ease), margin-left var(--td) var(--ease); }
+.raccolta .viva-posto { margin-left: calc(var(--tondo) + .625rem); transform: translateY(calc(var(--barra-h, 7.75rem) + var(--s2) - .25rem)); }
 .viva-fuori { position: fixed; inset: 0; pointer-events: auto; }
 .viva { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: auto; background: var(--schermo); overflow: hidden; }
 .viva-pillola { border-radius: 24px; height: 3rem; width: min(100%, 26rem); } .viva-card { border-radius: 16px; width: min(100%, 26rem); }
@@ -1863,7 +1914,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ============= VERSIONE =============
-const APP_VERSION = 'v27.0';
+const APP_VERSION = 'v28.0';
 const APP_BUILD = '2026-12-25';
 // DISCHI DI GARA — il colore qui significa un carico
 const DISC = [{
@@ -16185,8 +16236,8 @@ function chiediPersistenza(cb) {
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persisted().then(function (gia) {
         if (gia) { if (cb) cb(true); return; }
-        navigator.storage.persist().then(function (ok) { if (cb) cb(ok); });
-      });
+        navigator.storage.persist().then(function (ok) { if (cb) cb(ok); }).catch(function () {});
+      }).catch(function () {});
     } else if (cb) cb(null);
   } catch (e) { if (cb) cb(null); }
 }
@@ -17480,11 +17531,134 @@ function Delta({ v, dec = 1, unita = "" }) {
   const zero = Number(Math.abs(v).toFixed(dec)) === 0;
   return /* @__PURE__ */ React.createElement("b", { className: "delta" }, zero ? "=" : v > 0 ? "▲" : "▼", " ", zero ? num(0, dec) : conSegno(v, dec), unita ? " " + unita : "");
 }
+const scorri = (() => {
+  let raf = 0;
+  const chi = /* @__PURE__ */ new Set();
+  const passo = () => {
+    raf = 0;
+    const y = window.scrollY;
+    chi.forEach((f) => f(y));
+  };
+  window.addEventListener("scroll", () => {
+    if (!raf) raf = requestAnimationFrame(passo);
+  }, { passive: true });
+  const fermi = /* @__PURE__ */ new Set(), vv = window.visualViewport;
+  let dopo = 0;
+  const scrive = () => {
+    const a = document.activeElement;
+    return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !!vv && vv.height * vv.scale < window.innerHeight - 120;
+  };
+  const basta = () => {
+    if (!scrive()) fermi.forEach((f) => f(window.scrollY));
+  }, traPoco = () => {
+    clearTimeout(dopo);
+    dopo = setTimeout(basta, 400);
+  };
+  if ("onscrollend" in window) {
+    window.addEventListener("scrollend", basta, { passive: true });
+    document.addEventListener("focusout", traPoco);
+    if (vv) vv.addEventListener("resize", traPoco);
+  }
+  return { segui: (f) => {
+    chi.add(f);
+    return () => {
+      chi.delete(f);
+    };
+  }, allaFine: (f) => {
+    fermi.add(f);
+    return () => {
+      fermi.delete(f);
+    };
+  }, adesso: passo };
+})();
+const STRETTO = 5, STRETTO_SOLO = 3.625, CIFRA_STRETTA = 2.125;
+let eraStretto = false;
+function useSchermoVivo(el) {
+  const misuraOra = useRef(null);
+  useLayoutEffect(() => {
+    const s = el.current, pagina = s.parentElement;
+    let corsa = 0, base = 0, ultimo = -1, vista = 0;
+    const passo = (y) => {
+      vista = y;
+      const q = y - base, p = corsa > 0 && q > 0 ? q > corsa - 0.5 ? 1 : q / corsa : 0;
+      if (p === ultimo) return;
+      const dpr = window.devicePixelRatio || 1;
+      ultimo = p;
+      eraStretto = p === 1;
+      s.style.setProperty("--p", p.toFixed(4));
+      s.style.setProperty("--giu", (Math.round(p * corsa * dpr) / dpr).toFixed(3) + "px");
+      s.classList.toggle("stretto", p > 0.6);
+      s.classList.toggle("mosso", p > 0);
+    };
+    const assesta = (y) => {
+      const q = y - base;
+      if (corsa > 0 && q > 2 && q < corsa - 2) window.scrollTo({ top: base + (q < corsa / 2 ? 0 : corsa), behavior: fxAcceso() ? "smooth" : "auto" });
+    };
+    const misura = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, px = (k, v) => s.style.setProperty(k, v.toFixed(2) + "px"), stretto = eraStretto, prima = corsa ? base + corsa : null;
+      const H = s.offsetHeight, h = Math.min(H, (s.querySelector(".sc-sotto") ? STRETTO : STRETTO_SOLO) * rem), b = s.querySelector(".cifra b"), zero = b && b.querySelector(".cif-base"), linea = s.querySelector(".linea-posto");
+      base = pagina ? pagina.offsetTop : 0;
+      const extra = parseFloat(pagina.style.getPropertyValue("--coda")) || 0, avanza = document.documentElement.scrollHeight - extra - window.innerHeight - base;
+      corsa = H - h < 12 || avanza < 4 ? 0 : H - h;
+      const coda = corsa ? Math.max(0, Math.ceil(corsa - avanza)) : 0;
+      if (coda !== extra) pagina.style.setProperty("--coda", coda + "px");
+      px("--H", H);
+      px("--h", corsa ? h : H);
+      const radice = document.documentElement.style, alta = h.toFixed(1) + "px";
+      if (radice.getPropertyValue("--sch-h") !== alta) radice.setProperty("--sch-h", alta);
+      if (b) {
+        const fz = parseFloat(getComputedStyle(b).fontSize), k = Math.min(1, CIFRA_STRETTA * rem / fz), riga = b.offsetTop + (zero ? zero.offsetTop : fz * 0.82);
+        s.style.setProperty("--k", k.toFixed(4));
+        px("--perno", riga - b.offsetTop);
+        px("--dy", 0.75 * rem + fz * k * 0.84 - riga);
+        px("--du", -b.offsetWidth * (1 - k));
+        s.classList.toggle("a-capo", b.classList.contains("testo") && b.offsetHeight > fz * 1.8);
+        const unita = b.nextElementSibling;
+        px("--lato", Math.max(0, s.clientWidth - b.offsetLeft - b.offsetWidth * k - (unita ? unita.offsetWidth + 0.375 * rem : 0) - 2 * rem));
+      }
+      if (linea) {
+        px("--ly", linea.offsetTop);
+        px("--lh", linea.offsetHeight);
+        px("--lw", linea.offsetWidth);
+      }
+      if (stretto && corsa) {
+        const ora = base + corsa, y = window.scrollY, giu = Math.abs(y - vista) < 0.5 && prima != null ? ora - prima : 0, dove = prima == null ? Math.ceil(ora - 0.01) : Math.max(ora, y + giu);
+        if (Math.abs(dove - y) >= 0.5) window.scrollTo(0, dove);
+      }
+      ultimo = -1;
+      passo(window.scrollY);
+    };
+    misuraOra.current = misura;
+    const via = scorri.segui(passo), via2 = scorri.allaFine(assesta), ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(misura);
+    if (ro) {
+      ro.observe(s);
+      ro.observe(pagina);
+    }
+    window.addEventListener("resize", misura);
+    return () => {
+      via();
+      via2();
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", misura);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    misuraOra.current();
+  });
+}
+const inCima = () => window.scrollTo({ top: 0, behavior: fxAcceso() ? "smooth" : "auto" });
+const tornaSu = (e) => {
+  if (e.currentTarget.classList.contains("stretto")) inCima();
+};
 const TastiCtx = createContext(null);
-function Testa({ etichetta, lato, valore, unita, misura, children }) {
-  const tasti = useContext(TastiCtx);
+const parolaCorta = (x) => x.c != null ? x.c : String(x.e || "").split(/[,·(]/)[0].trim().split(" ").slice(0, 2).join(" ");
+function Testa({ etichetta, breve, lato, valore, unita, misura, children, corto }) {
+  const tasti = useContext(TastiCtx), el = useRef(null);
+  useSchermoVivo(el);
   const lungo = String(valore == null ? "" : valore).length;
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("header", { className: "schermo" }, /* @__PURE__ */ React.createElement("div", { className: "sch-alto" }, /* @__PURE__ */ React.createElement("span", null, etichetta), lato != null && /* @__PURE__ */ React.createElement("span", null, lato)), valore != null && (valore === "—" ? /* @__PURE__ */ React.createElement("div", { className: "cifra media" }, /* @__PURE__ */ React.createElement("b", { className: "testo" }, "Nessun dato")) : /* @__PURE__ */ React.createElement("div", { className: cx("cifra", misura === "medio" ? "media" : lungo > 7 ? "media" : lungo > 5 && "alta") }, /* @__PURE__ */ React.createElement("b", { className: /^[\d.,:%\s−+–/-]+$/.test(String(valore)) ? void 0 : "testo" }, /* @__PURE__ */ React.createElement(Cifre, { t: valore })), unita && /* @__PURE__ */ React.createElement("span", null, unita))), children), tasti);
+  const figli = React.Children.toArray(children), linea = figli.find((c) => c.type === Linea), sec = figli.find((c) => c.type === Secondari);
+  const voci = corto || (sec ? (sec.props.voci || []).filter(Boolean) : []);
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("header", { className: "schermo vivo", ref: el, onClick: tornaSu }, /* @__PURE__ */ React.createElement("div", { className: "sch-alto" }, /* @__PURE__ */ React.createElement("span", null, etichetta), lato != null && /* @__PURE__ */ React.createElement("span", null, lato)), valore != null && (valore === "—" ? /* @__PURE__ */ React.createElement("div", { className: "cifra media" }, /* @__PURE__ */ React.createElement("b", { className: "testo" }, "Nessun dato")) : /* @__PURE__ */ React.createElement("div", { className: cx("cifra", misura === "medio" ? "media" : lungo > 7 ? "media" : lungo > 5 && "alta") }, /* @__PURE__ */ React.createElement("b", { className: /^[\d.,:%\s−+–/-]+$/.test(String(valore)) ? void 0 : "testo" }, /* @__PURE__ */ React.createElement(Cifre, { t: valore }), /* @__PURE__ */ React.createElement("i", { className: "cif-base" })), unita && /* @__PURE__ */ React.createElement("span", null, unita))), figli.map((c) => c.type === Linea ? /* @__PURE__ */ React.createElement("div", { key: "linea", className: "linea-posto" }, c) : c), /* @__PURE__ */ React.createElement("div", { className: "sch-corto", "aria-hidden": "true" }, typeof valore === "string" && /[a-z]/i.test(valore) && /* @__PURE__ */ React.createElement("b", { className: "sc-testo" }, valore), linea ? /* @__PURE__ */ React.createElement("div", { className: "sc-linea" }, linea) : /* @__PURE__ */ React.createElement("span", { className: "sc-lato" }, breve || etichetta), voci.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sc-sotto" }, voci.map((x, i) => /* @__PURE__ */ React.createElement("span", { key: i }, /* @__PURE__ */ React.createElement("b", null, x.v), parolaCorta(x) ? " " + parolaCorta(x) : ""))))), tasti);
 }
 const Confronto = ({ children }) => /* @__PURE__ */ React.createElement("div", { className: "sch-riga" }, children);
 function Secondari({ voci }) {
@@ -17507,8 +17681,9 @@ function Tr({ col, onClick, classe, children, etichetta }) {
   const T = onClick ? "button" : "div";
   return /* @__PURE__ */ React.createElement(T, { className: cx("tr", col, classe), onClick, role: "row", "aria-label": etichetta }, children);
 }
-function Bottone({ tipo = "neutro", icona, children, onClick, disabled, largo, alto, sotto, etichetta, cresce }) {
-  return /* @__PURE__ */ React.createElement("button", { type: "button", className: cx("b", "b-" + tipo, !children && "b-icona", largo && "b-largo", (alto || sotto) && "b-alto", cresce && "cresce"), onClick, disabled, "aria-label": etichetta }, sotto ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, children), /* @__PURE__ */ React.createElement("small", null, sotto)) : /* @__PURE__ */ React.createElement(React.Fragment, null, icona && /* @__PURE__ */ React.createElement(Icona, { nome: icona, size: 18 }), children));
+function Bottone({ tipo = "neutro", icona, children, onClick, disabled, largo, alto, sotto, etichetta, cresce, corto }) {
+  const breve = tipo === "pieno" ? corto || React.Children.toArray(children).filter((x) => typeof x !== "object").join("").split(" ")[0] || null : null;
+  return /* @__PURE__ */ React.createElement("button", { type: "button", className: cx("b", "b-" + tipo, !children && "b-icona", largo && "b-largo", (alto || sotto) && "b-alto", cresce && "cresce"), onClick, disabled, "aria-label": etichetta }, sotto ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, children), /* @__PURE__ */ React.createElement("small", null, sotto)) : /* @__PURE__ */ React.createElement(React.Fragment, null, icona && /* @__PURE__ */ React.createElement(Icona, { nome: icona, size: 18 }), breve ? /* @__PURE__ */ React.createElement("span", null, children) : children), breve && /* @__PURE__ */ React.createElement("em", { className: cx("b-corto", breve.length > 7 && "lunga"), "aria-hidden": "true" }, breve));
 }
 const Fila = ({ children, fine }) => /* @__PURE__ */ React.createElement("div", { className: cx("fila", fine && "fine") }, children);
 function Tasto({ icona, children, onClick, disabled, etichetta, acceso }) {
@@ -17549,6 +17724,96 @@ function Linea({ punti, altezza = 72, riferimento }) {
   const x = (i) => m + i * (W - 2 * m) / (p.length - 1), y = (v) => H - m - (v - min) / d * (H - 2 * m);
   return /* @__PURE__ */ React.createElement("svg", { className: "linea", viewBox: `0 0 ${W} ${H}`, height: H, preserveAspectRatio: "none", role: "img", "aria-label": "andamento: da " + num(p[0], 1) + " a " + num(p[p.length - 1], 1) }, p.length <= 40 && p.map((v, i) => /* @__PURE__ */ React.createElement("line", { key: i, className: "linea-tacca", x1: x(i), x2: x(i), y1: H, y2: H - 4, vectorEffect: "non-scaling-stroke" })), riferimento != null && /* @__PURE__ */ React.createElement("line", { className: "linea-rif", x1: m, x2: W - m, y1: y(riferimento), y2: y(riferimento), vectorEffect: "non-scaling-stroke" }), /* @__PURE__ */ React.createElement("polyline", { className: "linea-serie", points: p.map((v, i) => x(i) + "," + y(v)).join(" "), vectorEffect: "non-scaling-stroke" }), /* @__PURE__ */ React.createElement("line", { className: "linea-punto", x1: x(p.length - 1), x2: x(p.length - 1), y1: y(p[p.length - 1]), y2: y(p[p.length - 1]), vectorEffect: "non-scaling-stroke" }));
 }
+const barra = (() => {
+  let el = null, aperta = false, fissa = false, y0 = 0, cima = 0;
+  const metti = (si) => {
+    if (!el) return;
+    si = si && !!el.querySelector(".dock-nav");
+    if (el.classList.contains("raccolta") === si) return;
+    el.classList.toggle("raccolta", si);
+    const b = el.querySelector(".dock-apri");
+    if (b) {
+      b.setAttribute("aria-expanded", String(!si));
+      b.tabIndex = si ? 0 : -1;
+    }
+  };
+  const passo = (yy) => {
+    const y = yy - cima;
+    if (fissa) metti(false);
+    else if (y < 12) {
+      aperta = false;
+      metti(false);
+    } else if (aperta) {
+      if (Math.abs(y - y0) > 24) {
+        aperta = false;
+        metti(true);
+      }
+    } else if (y > 40) metti(true);
+  };
+  scorri.segui(passo);
+  document.addEventListener("pointerdown", (e) => {
+    if (aperta && el && !el.contains(e.target)) {
+      aperta = false;
+      metti(window.scrollY - cima > 40);
+    }
+  });
+  return { collega: (n) => {
+    el = n;
+  }, tieni: (si) => {
+    fissa = si;
+    aperta = false;
+    passo(window.scrollY);
+  }, apri: () => {
+    aperta = true;
+    y0 = window.scrollY - cima;
+    metti(false);
+  }, controlla: () => {
+    const p = document.querySelector(".pagina");
+    cima = p ? p.offsetTop : 0;
+    passo(window.scrollY);
+  } };
+})();
+const passaggio = /* @__PURE__ */ (() => {
+  let attesa = null;
+  const zitto = () => {
+  };
+  const subito = () => {
+    if (attesa) attesa();
+  };
+  const vai = (f) => {
+    subito();
+    if (!document.startViewTransition || !fxAcceso() || document.visibilityState !== "visible") {
+      f();
+      return;
+    }
+    let t = 0;
+    const fai = () => {
+      if (attesa !== fai) return;
+      attesa = null;
+      clearTimeout(t);
+      ReactDOM.flushSync(f);
+    };
+    attesa = fai;
+    t = setTimeout(fai, 800);
+    const v = document.startViewTransition(fai);
+    v.ready.catch(zitto);
+    v.finished.catch(zitto);
+  };
+  return { vai, subito };
+})();
+(() => {
+  let prima = null;
+  document.addEventListener("click", (e) => {
+    if (!e.detail) return;
+    const l = e.target.closest("label"), chi = l && l.control || e.target.closest("button, a, input, select, textarea") || e.target;
+    if (prima && prima.chi !== chi && e.timeStamp - prima.t < 400 && Math.abs(e.clientX - prima.x) < 24 && Math.abs(e.clientY - prima.y) < 24) {
+      e.stopPropagation();
+      e.preventDefault();
+      return;
+    }
+    prima = { chi, x: e.clientX, y: e.clientY, t: e.timeStamp };
+  }, true);
+})();
 const DockCtx = createContext(null);
 function Azioni({ children }) {
   const nodo = useContext(DockCtx);
@@ -17611,6 +17876,7 @@ function BackStackProvider({ children }) {
     } catch (e) {
     }
     const onPop = (e) => {
+      passaggio.subito();
       const cima = pila.current[pila.current.length - 1];
       if (cima) cima.handler();
       else if (e.state && e.state.vbStackId) window.history.back();
@@ -17765,8 +18031,10 @@ function SchermoSeduta({ v, apriInfo }) {
   const obiettivo = b.es.length === 1 && primo.fatte >= primo.tot && primo.kg > 0 && primo.serie.every((s) => parseInt(s.rep, 10) >= (parseRepRange(primo.ex.reps).max || s.max));
   const dischi = !tempoGrande && b.es.length === 1 && primo.kg > 0 && usaBilanciere(primo.ex) ? scomponi(primo.kg) : null;
   const larga = larghezzaCifre(q.grande);
+  const schermo = useRef(null);
+  useSchermoVivo(schermo);
   const storia = !tempoGrande && !dischi && b.es.length === 1 && !(primo.ex.tec && TECNICHE[primo.ex.tec]) ? storiaBreve(v, primo, 4) : [];
-  return /* @__PURE__ */ React.createElement("header", { className: cx("schermo", "sch-seduta", "f-" + q.fase, q.quasi && "quasi") }, /* @__PURE__ */ React.createElement("div", { className: "sch-alto" }, /* @__PURE__ */ React.createElement("span", null, v.giorno.label, " · settimana ", v.week), /* @__PURE__ */ React.createElement("span", null, v.completata ? "chiusa" : "es. " + (v.cur + 1) + " di " + v.blocchi.length)), /* @__PURE__ */ React.createElement("div", { className: "passi", role: "group", "aria-label": "Avanzamento della seduta" }, v.blocchi.map((z, i) => /* @__PURE__ */ React.createElement("button", { type: "button", key: i, className: cx(z.stato, i === v.cur && "ora"), onClick: () => viva.vai(i, true), "aria-label": "Vai all'esercizio " + (i + 1) + ", " + z.es[0].ex.name, "aria-current": i === v.cur ? "step" : void 0 }, /* @__PURE__ */ React.createElement("i", null)))), b.es.map((e) => /* @__PURE__ */ React.createElement("button", { type: "button", key: e.i, className: "sch-nome", onClick: () => apriInfo(e.i) }, e.ex.name, e.ex._orig && /* @__PURE__ */ React.createElement("small", null, " al posto di ", e.ex._orig))), /* @__PURE__ */ React.createElement("div", { className: "sch-centro" }, /* @__PURE__ */ React.createElement("div", { className: cx("cifra", fatto ? "parola" : larga > 5.5 ? "piccola" : larga > 3.2 ? "media" : larga > 2.6 ? "alta" : "gigante"), role: tempoGrande ? "timer" : void 0, "aria-live": "off" }, /* @__PURE__ */ React.createElement("b", null, /* @__PURE__ */ React.createElement(Cifre, { t: q.grande })), q.unita && /* @__PURE__ */ React.createElement("span", null, q.unita)), /* @__PURE__ */ React.createElement("div", { className: "sch-lato" }, fatto ? q0.fase === "finita" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "tutte le serie")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "poi"), /* @__PURE__ */ React.createElement("em", null, q0.nome)) : tempoGrande || q.fase === "via" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, q.fase === "via" ? "adesso" : "poi", " ", (b.libera < 0 ? q.serie : q.quale).toLowerCase()), b.libera < 0 ? /* @__PURE__ */ React.createElement("em", null, q.nome) : null, q.carico.split(" + ").map((c, i) => /* @__PURE__ */ React.createElement("b", { key: i }, c.replace("× ", "× ")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, q.unita === "kg" && /* @__PURE__ */ React.createElement("b", { className: "mono" }, "× ", q.rep), /* @__PURE__ */ React.createElement("span", null, "RIR ", x.rir)))), /* @__PURE__ */ React.createElement("div", { className: "sch-fascia" }, tempoGrande ? /* @__PURE__ */ React.createElement(Righello, { frazione: q.frazione, fermo: q.fase === "pausa" }) : dischi && !dischi.err ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Bilanciere, { r: dischi }), /* @__PURE__ */ React.createElement("p", null, testoDischi(dischi))) : dischi ? /* @__PURE__ */ React.createElement("p", null, testoDischi(dischi)) : storia.length ? /* @__PURE__ */ React.createElement(Storia, { voci: storia }) : /* @__PURE__ */ React.createElement("p", null, primo.ex.tec && TECNICHE[primo.ex.tec] ? TECNICHE[primo.ex.tec].breve : b.es.length > 2 ? "Una serie di ognuno, una dopo l'altra, poi recuperi." : b.es.length > 1 ? "Una serie del primo, subito una del secondo, poi recuperi." : primo.ex.equip || "")), /* @__PURE__ */ React.createElement("div", { className: "sch-basso" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(Tacche, { tot: b.tot, fatte: b.libera < 0 ? b.tot : b.libera }), b.libera < 0 ? b.tot + " di " + b.tot : qualeSerie(b, k)), /* @__PURE__ */ React.createElement("span", null, q.fase === "pausa" ? "in pausa" : tempoGrande ? "su " + mmss(t.totale) : orologio.stato === "finito" && !fatto && !viva.guardata() && t.daFine >= VIA_SECONDI ? "recupero finito da " + mmss(t.daFine) : "recupero " + primo.logic.rest)), /* @__PURE__ */ React.createElement("div", { className: "sch-basso" }, obiettivo ? /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Massimo del range in tutte le serie: pronto a salire") : p ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, storia.length ? "range " + primo.ex.reps : "Sett. " + p.week + ": " + (p.kg > 0 ? kg(p.kg) + " kg × " : "") + p.reps.join(" ") + (p.kg > 0 ? "" : " rep")), d && !p.senza ? /* @__PURE__ */ React.createElement(Delta, { v: d, dec: decKg(d), unita: "kg" }) : /* @__PURE__ */ React.createElement("span", null, p.kg > 0 ? "stesso carico" : "")) : /* @__PURE__ */ React.createElement("span", null, b.es.length > 1 ? "Superset" : "Prima volta: scegli tu il carico")));
+  return /* @__PURE__ */ React.createElement("header", { ref: schermo, onClick: tornaSu, className: cx("schermo", "vivo", "sch-seduta", "f-" + q.fase, q.quasi && "quasi") }, /* @__PURE__ */ React.createElement("div", { className: "sch-alto" }, /* @__PURE__ */ React.createElement("span", null, v.giorno.label, " · settimana ", v.week), /* @__PURE__ */ React.createElement("span", null, v.completata ? "chiusa" : "es. " + (v.cur + 1) + " di " + v.blocchi.length)), /* @__PURE__ */ React.createElement("div", { className: "passi", role: "group", "aria-label": "Avanzamento della seduta" }, v.blocchi.map((z, i) => /* @__PURE__ */ React.createElement("button", { type: "button", key: i, className: cx(z.stato, i === v.cur && "ora"), onClick: () => viva.vai(i, true), "aria-label": "Vai all'esercizio " + (i + 1) + ", " + z.es[0].ex.name, "aria-current": i === v.cur ? "step" : void 0 }, /* @__PURE__ */ React.createElement("i", null)))), b.es.map((e) => /* @__PURE__ */ React.createElement("button", { type: "button", key: e.i, className: "sch-nome", onClick: () => apriInfo(e.i) }, e.ex.name, e.ex._orig && /* @__PURE__ */ React.createElement("small", null, " al posto di ", e.ex._orig))), /* @__PURE__ */ React.createElement("div", { className: "sch-centro" }, /* @__PURE__ */ React.createElement("div", { className: cx("cifra", fatto ? "parola" : larga > 5.5 ? "piccola" : larga > 3.2 ? "media" : larga > 2.6 ? "alta" : "gigante"), role: tempoGrande ? "timer" : void 0, "aria-live": "off" }, /* @__PURE__ */ React.createElement("b", null, /* @__PURE__ */ React.createElement(Cifre, { t: q.grande }), /* @__PURE__ */ React.createElement("i", { className: "cif-base" })), q.unita && /* @__PURE__ */ React.createElement("span", null, q.unita)), /* @__PURE__ */ React.createElement("div", { className: "sch-lato" }, fatto ? q0.fase === "finita" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "tutte le serie")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "poi"), /* @__PURE__ */ React.createElement("em", null, q0.nome)) : tempoGrande || q.fase === "via" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, q.fase === "via" ? "adesso" : "poi", " ", (b.libera < 0 ? q.serie : q.quale).toLowerCase()), b.libera < 0 ? /* @__PURE__ */ React.createElement("em", null, q.nome) : null, q.carico.split(" + ").map((c, i) => /* @__PURE__ */ React.createElement("b", { key: i }, c.replace("× ", "× ")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, q.unita === "kg" && /* @__PURE__ */ React.createElement("b", { className: "mono" }, "× ", q.rep), /* @__PURE__ */ React.createElement("span", null, "RIR ", x.rir)))), /* @__PURE__ */ React.createElement("div", { className: "sch-fascia" }, tempoGrande ? /* @__PURE__ */ React.createElement(Righello, { frazione: q.frazione, fermo: q.fase === "pausa" }) : dischi && !dischi.err ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Bilanciere, { r: dischi }), /* @__PURE__ */ React.createElement("p", null, testoDischi(dischi))) : dischi ? /* @__PURE__ */ React.createElement("p", null, testoDischi(dischi)) : storia.length ? /* @__PURE__ */ React.createElement(Storia, { voci: storia }) : /* @__PURE__ */ React.createElement("p", null, primo.ex.tec && TECNICHE[primo.ex.tec] ? TECNICHE[primo.ex.tec].breve : b.es.length > 2 ? "Una serie di ognuno, una dopo l'altra, poi recuperi." : b.es.length > 1 ? "Una serie del primo, subito una del secondo, poi recuperi." : primo.ex.equip || "")), /* @__PURE__ */ React.createElement("div", { className: "sch-basso" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(Tacche, { tot: b.tot, fatte: b.libera < 0 ? b.tot : b.libera }), b.libera < 0 ? b.tot + " di " + b.tot : qualeSerie(b, k)), /* @__PURE__ */ React.createElement("span", null, q.fase === "pausa" ? "in pausa" : tempoGrande ? "su " + mmss(t.totale) : orologio.stato === "finito" && !fatto && !viva.guardata() && t.daFine >= VIA_SECONDI ? "recupero finito da " + mmss(t.daFine) : "recupero " + primo.logic.rest)), /* @__PURE__ */ React.createElement("div", { className: "sch-basso" }, obiettivo ? /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Massimo del range in tutte le serie: pronto a salire") : p ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, storia.length ? "range " + primo.ex.reps : "Sett. " + p.week + ": " + (p.kg > 0 ? kg(p.kg) + " kg × " : "") + p.reps.join(" ") + (p.kg > 0 ? "" : " rep")), d && !p.senza ? /* @__PURE__ */ React.createElement(Delta, { v: d, dec: decKg(d), unita: "kg" }) : /* @__PURE__ */ React.createElement("span", null, p.kg > 0 ? "stesso carico" : "")) : /* @__PURE__ */ React.createElement("span", null, b.es.length > 1 ? "Superset" : "Prima volta: scegli tu il carico")), /* @__PURE__ */ React.createElement("div", { className: "sch-corto", "aria-hidden": "true" }, tempoGrande ? /* @__PURE__ */ React.createElement("div", { className: "sc-righello" }, /* @__PURE__ */ React.createElement(Righello, { frazione: q.frazione, fermo: q.fase === "pausa" })) : /* @__PURE__ */ React.createElement("span", { className: "sc-lato" }, /* @__PURE__ */ React.createElement(Tacche, { tot: b.tot, fatte: b.libera < 0 ? b.tot : b.libera }), b.libera < 0 ? b.tot + " di " + b.tot : qualeSerie(b, k)), /* @__PURE__ */ React.createElement("div", { className: "sc-sotto" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, b.es.map((e) => e.ex.name).join(" + "))), /* @__PURE__ */ React.createElement("span", null, tempoGrande || q.fase === "via" ? q.carico : q.unita === "kg" ? "× " + q.rep : ""))));
 }
 function TastiTempo({ v, pagina, onTabellone, onFuori }) {
   const t = usaTempo(), modo = usaFinestrella();
@@ -17864,23 +18132,29 @@ function SedutaViva({ apriSeduta, onTabellone }) {
     if (!v && aperta) setAperta(false);
   }, [!v]);
   useLayoutEffect(() => {
+    if (!aperta || !v) return void 0;
     const d = document.documentElement;
-    if (aperta && v) d.dataset.card = "si";
-    else delete d.dataset.card;
+    d.dataset.card = "si";
+    barra.tieni(true);
     return () => {
       delete d.dataset.card;
+      barra.tieni(false);
     };
   }, [aperta, !v]);
   useLayoutEffect(() => {
     const el = forma.current, r0 = prima.current;
     prima.current = null;
     if (!el || !r0 || !fxAcceso() || !el.animate) return;
-    const r1 = el.getBoundingClientRect(), dentro = el.firstElementChild;
+    const posto = el.parentElement, dentro = el.firstElementChild;
+    el.getAnimations().forEach((a) => a.cancel());
+    posto.style.transition = "none";
+    const r1 = el.getBoundingClientRect(), dx = r0.left + r0.width / 2 - r1.left - r1.width / 2;
     dentro.style.width = r1.width + "px";
-    const an = el.animate([{ width: r0.width + "px", height: r0.height + "px" }, { width: r1.width + "px", height: r1.height + "px" }], { duration: FX_MS, easing: FX_EASE });
+    const an = el.animate([{ width: r0.width + "px", height: r0.height + "px", transform: "translate(calc(-50% + " + dx + "px), " + (r0.bottom - r1.bottom) + "px)" }, { width: r1.width + "px", height: r1.height + "px", transform: "translate(-50%, 0)" }], { duration: FX_MS, easing: FX_EASE });
     fxFuoco([dentro]);
     const fine = () => {
       dentro.style.width = "";
+      posto.style.transition = "";
     };
     an.onfinish = fine;
     an.oncancel = fine;
@@ -18093,9 +18367,9 @@ function Oggi() {
   const apriSeduta = () => s && s.giorno && apri(s.giorno.id, s.week);
   const stato = s && s.giorno ? statoGiorno(s.cfg, logDi(s.cfg.storageKey), s.week, s.giorno, s) : null;
   return /* @__PURE__ */ React.createElement("div", { className: "pagina" }, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Peso medio · settimana " + settimanaCorrente(), lato: NOMI_GIORNI[oggi].toLowerCase() + " " + adesso.getDate() + " " + MESI[adesso.getMonth()], valore: a.ult ? num(a.ult, 1) : "—", unita: "kg" }, /* @__PURE__ */ React.createElement(Confronto, null, a.ritmo != null ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Delta, { v: a.ritmo, dec: 2, unita: "kg a settimana" }), /* @__PURE__ */ React.createElement(StatoRitmo, { stato: a.stato })) : /* @__PURE__ */ React.createElement("span", null, "Segna il peso per qualche settimana e vedrai il ritmo.")), a.punti.length > 1 && /* @__PURE__ */ React.createElement(Linea, { punti: a.punti, altezza: 48 }), /* @__PURE__ */ React.createElement(Secondari, { voci: [
-    { v: a.f.label, e: "fase" },
+    { v: a.f.label, e: "fase", c: "" },
     s && { v: s.totGiorni - s.restaSett + "/" + s.totGiorni, e: "sedute, sett. " + s.week },
-    tot && { v: intero(tot.kcal), e: "kcal oggi" }
+    tot && { v: intero(tot.kcal), e: "kcal oggi", c: "kcal" }
   ] })), /* @__PURE__ */ React.createElement(AvvisoBackup, null), /* @__PURE__ */ React.createElement(AvvisoCalorie, { onFatto: rinfresca }), /* @__PURE__ */ React.createElement(Sezione, { titolo: s ? "Settimana " + s.week + " di " + s.cfg.weeks.length : "Allenamento", lato: s ? s.att.label : null }, s && s.giorno ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Settimana, { s, apri }), /* @__PURE__ */ React.createElement(Celle, null, /* @__PURE__ */ React.createElement(
     Riga,
     {
@@ -18149,10 +18423,10 @@ function Allenamento() {
   const fase = (cfg.phase || {})[w] || {};
   const apri = () => nav.apri({ tipo: "seduta", scheda: att.id, giorno: qui.giorno, week: w });
   return /* @__PURE__ */ React.createElement("div", { className: "pagina" }, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Settimana " + w + " di " + cfg.weeks.length, lato: att.label, valore: fatte + "/" + giorni.length, unita: "sedute" }, /* @__PURE__ */ React.createElement(Confronto, null, fase.variable ? /* @__PURE__ */ React.createElement("span", null, fase.variable) : fase.name ? /* @__PURE__ */ React.createElement("span", null, fase.name) : null), /* @__PURE__ */ React.createElement(Secondari, { voci: [
-    { v: intero(somma(w, serieDi)), e: "serie fatte" },
-    { v: num(tonn, 1), e: "tonnellate" },
-    tonnPrima != null && { v: num(tonnPrima, 1), e: "la settimana prima" }
-  ] })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Il blocco", lato: "tocca una seduta" }, /* @__PURE__ */ React.createElement(MappaBlocco, { cfg, log, sel: qui, prossima, onSel: setSel }), /* @__PURE__ */ React.createElement("div", { className: "legenda" }, /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "fatta, tonnellate"), /* @__PURE__ */ React.createElement(Stato, { tipo: "meta" }, "in corso"), /* @__PURE__ */ React.createElement(Stato, { tipo: "ora" }, "prossima"), /* @__PURE__ */ React.createElement(Stato, { tipo: "vuoto" }, "da fare, serie"))), /* @__PURE__ */ React.createElement(Sezione, { titolo: v.giorno.label + " · settimana " + w, lato: /* @__PURE__ */ React.createElement(StatoGiorno, { stato: st }) }, /* @__PURE__ */ React.createElement(Celle, null, v.esercizi.map((e) => /* @__PURE__ */ React.createElement("div", { key: e.i, className: "riga" }, /* @__PURE__ */ React.createElement("span", { className: "cresce" }, /* @__PURE__ */ React.createElement("span", { className: "nome" }, e.ex.name), /* @__PURE__ */ React.createElement("span", { className: "sotto" }, e.tot, " × ", e.logic.reps, " · RIR ", e.logic.rir, e.ex.sup ? " · superset " + e.ex.sup : "", e.ex.tec && TECNICHE[e.ex.tec] ? " · " + TECNICHE[e.ex.tec].nome.toLowerCase() : "")), /* @__PURE__ */ React.createElement("span", { className: "val mono" }, e.fatte ? (e.kg > 0 ? kg(e.kg) + " × " : "") + e.serie.filter((x) => x.fatta).map((x) => x.rep || "—").join(" ") : e.kg > 0 ? kg(e.kg) + " kg" : ""))))), /* @__PURE__ */ React.createElement(Azioni, null, /* @__PURE__ */ React.createElement(Bottone, { tipo: "pieno", cresce: true, onClick: () => st === "fatta" ? nav.apri({ tipo: "riepilogo", scheda: att.id, giorno: qui.giorno, week: w }) : apri(), sotto: "settimana " + w + (v.giorno.dayName ? " · " + v.giorno.dayName.toLowerCase() : "") }, (st === "fatta" ? "Riepilogo " : st === "corso" ? "Riprendi " : "Inizia ") + v.giorno.label), /* @__PURE__ */ React.createElement(Bottone, { alto: true, onClick: () => nav.vai("impostazioni", "schede") }, "Cambia scheda")));
+    { v: intero(somma(w, serieDi)), e: "serie fatte", c: "serie" },
+    { v: num(tonn, 1), e: "tonnellate", c: "t" },
+    tonnPrima != null && { v: num(tonnPrima, 1), e: "la settimana prima", c: "t prima" }
+  ] })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Il blocco", lato: "tocca una seduta" }, /* @__PURE__ */ React.createElement(MappaBlocco, { cfg, log, sel: qui, prossima, onSel: setSel }), /* @__PURE__ */ React.createElement("div", { className: "legenda" }, /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "fatta, tonnellate"), /* @__PURE__ */ React.createElement(Stato, { tipo: "meta" }, "in corso"), /* @__PURE__ */ React.createElement(Stato, { tipo: "ora" }, "prossima"), /* @__PURE__ */ React.createElement(Stato, { tipo: "vuoto" }, "da fare, serie"))), /* @__PURE__ */ React.createElement(Sezione, { titolo: v.giorno.label + " · settimana " + w, lato: /* @__PURE__ */ React.createElement(StatoGiorno, { stato: st }) }, /* @__PURE__ */ React.createElement(Celle, null, v.esercizi.map((e) => /* @__PURE__ */ React.createElement("div", { key: e.i, className: "riga" }, /* @__PURE__ */ React.createElement("span", { className: "cresce" }, /* @__PURE__ */ React.createElement("span", { className: "nome" }, e.ex.name), /* @__PURE__ */ React.createElement("span", { className: "sotto" }, e.tot, " × ", e.logic.reps, " · RIR ", e.logic.rir, e.ex.sup ? " · superset " + e.ex.sup : "", e.ex.tec && TECNICHE[e.ex.tec] ? " · " + TECNICHE[e.ex.tec].nome.toLowerCase() : "")), /* @__PURE__ */ React.createElement("span", { className: "val mono" }, e.fatte ? (e.kg > 0 ? kg(e.kg) + " × " : "") + e.serie.filter((x) => x.fatta).map((x) => x.rep || "—").join(" ") : e.kg > 0 ? kg(e.kg) + " kg" : ""))))), /* @__PURE__ */ React.createElement(Azioni, null, /* @__PURE__ */ React.createElement(Bottone, { tipo: "pieno", cresce: true, corto: st === "fatta" ? "Vedi" : null, onClick: () => st === "fatta" ? nav.apri({ tipo: "riepilogo", scheda: att.id, giorno: qui.giorno, week: w }) : apri(), sotto: "settimana " + w + (v.giorno.dayName ? " · " + v.giorno.dayName.toLowerCase() : "") }, (st === "fatta" ? "Riepilogo " : st === "corso" ? "Riprendi " : "Inizia ") + v.giorno.label), /* @__PURE__ */ React.createElement(Bottone, { alto: true, onClick: () => nav.vai("impostazioni", "schede") }, "Cambia scheda")));
 }
 
 // ===== 42_seduta.jsx =====
@@ -18319,8 +18593,8 @@ function Riepilogo({ scheda, giorno, week }) {
   const tonn = r.tonn >= 1e3, p = r.prima, dT = p && p.tonn > 0 ? (r.tonn - p.tonn) / p.tonn * 100 : null;
   const carico = (x) => x.kg > 0 ? kg(x.kg) + " × " + x.reps.join(" ") : x.reps.join(" ") + " rep";
   return /* @__PURE__ */ React.createElement("div", { className: "pagina" }, /* @__PURE__ */ React.createElement(Testa, { etichetta: v.giorno.label + " · settimana " + v.week, lato: v.completata ? "chiusa" : "in corso", valore: r.tonn > 0 ? tonn ? num(r.tonn / 1e3, 2) : intero(r.tonn) : r.serie + " di " + r.previste, unita: r.tonn > 0 ? tonn ? "tonnellate" : "chili" : "serie" }, /* @__PURE__ */ React.createElement(Confronto, null, dT != null ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Delta, { v: dT, dec: 1, unita: "%" }), /* @__PURE__ */ React.createElement("span", null, "sulla settimana ", p.week, ": ", num(p.tonn / 1e3, 2), " t")) : /* @__PURE__ */ React.createElement("span", null, p ? "la volta prima non c'erano carichi" : "è la prima volta: il confronto arriva dalla prossima")), /* @__PURE__ */ React.createElement(Secondari, { voci: [
-    { v: r.serie + "/" + r.previste, e: "serie" + (p ? ", prima " + p.serie : "") },
-    { v: r.minuti != null ? r.minuti + "'" : "—", e: "minuti" + (p && p.minuti != null ? ", prima " + p.minuti : "") },
+    { v: r.serie + "/" + r.previste, e: "serie" + (p ? ", prima " + p.serie : ""), c: "serie" },
+    { v: r.minuti != null ? r.minuti + "'" : "—", e: "minuti" + (p && p.minuti != null ? ", prima " + p.minuti : ""), c: "" },
     { v: String(r.record.length), e: "record" }
   ] })), r.record.length > 0 && /* @__PURE__ */ React.createElement(Sezione, { titolo: "Record", lato: "massimale stimato" }, /* @__PURE__ */ React.createElement(Celle, null, r.record.map((x) => /* @__PURE__ */ React.createElement(Riga, { key: x.i, nome: x.nome, sotto: kg(x.migliore.kg) + " kg × " + x.migliore.rep, val: /* @__PURE__ */ React.createElement("span", { className: "mono" }, num(x.e1rm, 1), " kg"), stato: /* @__PURE__ */ React.createElement(Delta, { v: x.guadagno, dec: 1 }) })))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Esercizio per esercizio", lato: p ? "sotto, la volta prima" : null }, r.righe.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessuna serie segnata.") : /* @__PURE__ */ React.createElement(Celle, null, r.righe.map((x) => {
     const d = x.prima && x.kg != null ? x.kg - x.prima.kg : null;
@@ -18344,6 +18618,7 @@ function Macro({ nome, v, obiettivo }) {
   const o = parseFloat(obiettivo) || 0;
   return /* @__PURE__ */ React.createElement("div", { className: "macro" }, /* @__PURE__ */ React.createElement("div", { className: "fila" }, /* @__PURE__ */ React.createElement("span", { className: "cresce" }, nome), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, intero(v)), o ? " di " + intero(o) : "", " g")), /* @__PURE__ */ React.createElement(Barra, { v, max: o || v || 1, tipo: o && Math.abs(v - o) / o <= 0.07 ? "ok" : "evid" }));
 }
+const macroCorti = (t) => [{ v: "P " + intero(t.p), c: "" }, { v: "C " + intero(t.c), c: "" }, { v: "G " + intero(t.f), c: "g" }];
 function TreMacro({ tot, target }) {
   const t = target || {};
   return /* @__PURE__ */ React.createElement("div", { className: "macro-gruppo" }, /* @__PURE__ */ React.createElement(Macro, { nome: "Proteine", v: tot.p, obiettivo: t.p }), /* @__PURE__ */ React.createElement(Macro, { nome: "Carboidrati", v: tot.c, obiettivo: t.c }), /* @__PURE__ */ React.createElement(Macro, { nome: "Grassi", v: tot.f, obiettivo: t.f }));
@@ -18400,7 +18675,7 @@ function DietaOggi() {
     salvaDieta(n);
     rinfresca();
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "pagina" }, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Dieta · giorno di " + o.tipo, valore: intero(tot.kcal), unita: "kcal" }, /* @__PURE__ */ React.createElement(Confronto, null, /* @__PURE__ */ React.createElement("span", null, d.name), obiettivo ? /* @__PURE__ */ React.createElement("span", null, "obiettivo ", /* @__PURE__ */ React.createElement("b", null, intero(obiettivo))) : null, obiettivo ? /* @__PURE__ */ React.createElement(Delta, { v: Math.round(tot.kcal - obiettivo), dec: 0, unita: "kcal" }) : null), /* @__PURE__ */ React.createElement(TreMacro, { tot, target: d.target })), !o.manuale && /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "pagina" }, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Dieta · " + o.tipo, corto: macroCorti(tot), valore: intero(tot.kcal), unita: "kcal" }, /* @__PURE__ */ React.createElement(Confronto, null, /* @__PURE__ */ React.createElement("span", null, d.name), obiettivo ? /* @__PURE__ */ React.createElement("span", null, "obiettivo ", /* @__PURE__ */ React.createElement("b", null, intero(obiettivo))) : null, obiettivo ? /* @__PURE__ */ React.createElement(Delta, { v: Math.round(tot.kcal - obiettivo), dec: 0, unita: "kcal" }) : null), /* @__PURE__ */ React.createElement(TreMacro, { tot, target: d.target })), !o.manuale && /* @__PURE__ */ React.createElement(
     Scelte,
     {
       etichetta: "Tipo di giorno",
@@ -18428,7 +18703,7 @@ function EditorDieta({ dieta }) {
   });
   const tot = dietTotals(d), tgt = d.target || {}, obiettivo = kcalObiettivo(d);
   const numero = (v) => v.replace(/[^0-9.,]/g, "").replace(",", ".");
-  return /* @__PURE__ */ React.createElement("div", { className: "pagina" }, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Modifica dieta", valore: intero(tot.kcal), unita: "kcal" }, /* @__PURE__ */ React.createElement(Confronto, null, obiettivo ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "obiettivo ", /* @__PURE__ */ React.createElement("b", null, intero(obiettivo))), /* @__PURE__ */ React.createElement(Delta, { v: Math.round(tot.kcal - obiettivo), dec: 0, unita: "kcal" })) : /* @__PURE__ */ React.createElement("span", null, "scrivi l'obiettivo qui sotto")), /* @__PURE__ */ React.createElement(TreMacro, { tot, target: tgt })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Nome e tipo" }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(Campo, { etichetta: "Nome" }, /* @__PURE__ */ React.createElement("input", { value: d.name || "", onChange: (e) => setD({ ...d, name: e.target.value }) })), /* @__PURE__ */ React.createElement(Campo, { etichetta: "Nota" }, /* @__PURE__ */ React.createElement("input", { value: d.subtitle || "", onChange: (e) => setD({ ...d, subtitle: e.target.value }) })), /* @__PURE__ */ React.createElement(Scelte, { etichetta: "Tipo di giorno", voci: DIET_TYPES.map((t) => ({ id: t.id, nome: t.label })), valore: d.dayType, onChange: (v) => setD({ ...d, dayType: v }) }))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Obiettivo del giorno", lato: obiettivo ? /* @__PURE__ */ React.createElement("b", null, intero(obiettivo), " kcal") : null }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement("div", { className: "griglia3" }, [["p", "Proteine g"], ["c", "Carboidrati g"], ["f", "Grassi g"]].map(([k, e]) => /* @__PURE__ */ React.createElement(Campo, { key: k, etichetta: e }, /* @__PURE__ */ React.createElement("input", { type: "text", inputMode: "decimal", value: tgt[k] == null ? "" : tgt[k], onChange: (ev) => setD({ ...d, target: { ...tgt, [k]: numero(ev.target.value) } }) })))))), d.meals.map((m, mi) => /* @__PURE__ */ React.createElement(Sezione, { key: m.id || mi, titolo: "Pasto " + (mi + 1), lato: /* @__PURE__ */ React.createElement("b", null, intero(sumMacros(m.items || []).kcal), " kcal") }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement("div", { className: "griglia-pasto" }, /* @__PURE__ */ React.createElement(Campo, { etichetta: "Nome" }, /* @__PURE__ */ React.createElement("input", { value: m.name || "", onChange: (e) => pasti((ms) => {
+  return /* @__PURE__ */ React.createElement("div", { className: "pagina" }, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Modifica dieta", corto: macroCorti(tot), valore: intero(tot.kcal), unita: "kcal" }, /* @__PURE__ */ React.createElement(Confronto, null, obiettivo ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "obiettivo ", /* @__PURE__ */ React.createElement("b", null, intero(obiettivo))), /* @__PURE__ */ React.createElement(Delta, { v: Math.round(tot.kcal - obiettivo), dec: 0, unita: "kcal" })) : /* @__PURE__ */ React.createElement("span", null, "scrivi l'obiettivo qui sotto")), /* @__PURE__ */ React.createElement(TreMacro, { tot, target: tgt })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Nome e tipo" }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(Campo, { etichetta: "Nome" }, /* @__PURE__ */ React.createElement("input", { value: d.name || "", onChange: (e) => setD({ ...d, name: e.target.value }) })), /* @__PURE__ */ React.createElement(Campo, { etichetta: "Nota" }, /* @__PURE__ */ React.createElement("input", { value: d.subtitle || "", onChange: (e) => setD({ ...d, subtitle: e.target.value }) })), /* @__PURE__ */ React.createElement(Scelte, { etichetta: "Tipo di giorno", voci: DIET_TYPES.map((t) => ({ id: t.id, nome: t.label })), valore: d.dayType, onChange: (v) => setD({ ...d, dayType: v }) }))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Obiettivo del giorno", lato: obiettivo ? /* @__PURE__ */ React.createElement("b", null, intero(obiettivo), " kcal") : null }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement("div", { className: "griglia3" }, [["p", "Proteine g"], ["c", "Carboidrati g"], ["f", "Grassi g"]].map(([k, e]) => /* @__PURE__ */ React.createElement(Campo, { key: k, etichetta: e }, /* @__PURE__ */ React.createElement("input", { type: "text", inputMode: "decimal", value: tgt[k] == null ? "" : tgt[k], onChange: (ev) => setD({ ...d, target: { ...tgt, [k]: numero(ev.target.value) } }) })))))), d.meals.map((m, mi) => /* @__PURE__ */ React.createElement(Sezione, { key: m.id || mi, titolo: "Pasto " + (mi + 1), lato: /* @__PURE__ */ React.createElement("b", null, intero(sumMacros(m.items || []).kcal), " kcal") }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement("div", { className: "griglia-pasto" }, /* @__PURE__ */ React.createElement(Campo, { etichetta: "Nome" }, /* @__PURE__ */ React.createElement("input", { value: m.name || "", onChange: (e) => pasti((ms) => {
     ms[mi].name = e.target.value;
     return ms;
   }) })), /* @__PURE__ */ React.createElement(Campo, { etichetta: "Ora" }, /* @__PURE__ */ React.createElement("input", { value: m.time || "", placeholder: "13:00", onChange: (e) => pasti((ms) => {
@@ -18509,7 +18784,7 @@ function ElencoDiete() {
     return null;
   };
   const d = fin && fin.d, oggi = dietaDiOggi(), kOggi = oggi.dieta ? dietTotals(oggi.dieta).kcal : null;
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Dieta di oggi", lato: oggi.tipo ? "giorno di " + oggi.tipo : null, valore: kOggi != null ? intero(kOggi) : "—", unita: "kcal" }, /* @__PURE__ */ React.createElement(Confronto, null, /* @__PURE__ */ React.createElement("span", null, oggi.dieta ? oggi.dieta.name : "Creane una o importa un file .v8d.")), auto && c.on && c.off && /* @__PURE__ */ React.createElement(Secondari, { voci: [{ v: intero(dietTotals(c.on).kcal), e: "giorni di allenamento" }, { v: intero(dietTotals(c.off).kcal), e: "giorni di riposo" }] })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Diete", lato: lista.length + (lista.length === 1 ? " salvata" : " salvate") }, lista.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessuna dieta. Creane una o importa un file .v8d.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-dieta3", testa: ["Dieta", { n: "kcal" }, { n: "In uso" }] }, lista.map((x) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Dieta di oggi", lato: oggi.tipo ? "giorno di " + oggi.tipo : null, valore: kOggi != null ? intero(kOggi) : "—", unita: "kcal" }, /* @__PURE__ */ React.createElement(Confronto, null, /* @__PURE__ */ React.createElement("span", null, oggi.dieta ? oggi.dieta.name : "Creane una o importa un file .v8d.")), auto && c.on && c.off && /* @__PURE__ */ React.createElement(Secondari, { voci: [{ v: intero(dietTotals(c.on).kcal), e: "giorni di allenamento", c: "allenamento" }, { v: intero(dietTotals(c.off).kcal), e: "giorni di riposo", c: "riposo" }] })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Diete", lato: lista.length + (lista.length === 1 ? " salvata" : " salvate") }, lista.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessuna dieta. Creane una o importa un file .v8d.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-dieta3", testa: ["Dieta", { n: "kcal" }, { n: "In uso" }] }, lista.map((x) => {
     const t = dietTotals(x), u = uso(x);
     return /* @__PURE__ */ React.createElement(Tr, { key: x.id, onClick: () => setFin({ tipo: "azioni", d: x }) }, /* @__PURE__ */ React.createElement("span", { className: "t" }, /* @__PURE__ */ React.createElement("span", { className: "forte" }, x.name), /* @__PURE__ */ React.createElement("span", { className: "sotto", style: { display: "block" } }, "P ", intero(t.p), " · C ", intero(t.c), " · G ", intero(t.f), " · ", (x.meals || []).length, " pasti")), /* @__PURE__ */ React.createElement("span", { className: "n forte" }, intero(t.kcal)), /* @__PURE__ */ React.createElement("span", { className: "n" }, u ? /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, u) : /* @__PURE__ */ React.createElement(Stato, { tipo: "vuoto" }, "No")));
   })), /* @__PURE__ */ React.createElement(Fila, null, /* @__PURE__ */ React.createElement(Bottone, { tipo: "pieno", icona: "piu", onClick: () => setFin({ tipo: "nuova" }) }, "Nuova dieta"), /* @__PURE__ */ React.createElement(Bottone, { icona: "carica", onClick: () => setFin({ tipo: "importa" }) }, "Importa"))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Dieta automatica", lato: auto ? /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Accesa") : /* @__PURE__ */ React.createElement(Stato, { tipo: "vuoto" }, "Spenta") }, /* @__PURE__ */ React.createElement("p", { className: "testo-lungo vuoto" }, auto ? "Nei giorni con la seduta usa la dieta di allenamento, negli altri quella di riposo." : "Usa sempre la stessa dieta, quella segnata in uso."), /* @__PURE__ */ React.createElement(Bottone, { onClick: () => metti("dieta_auto", !auto) }, auto ? "Spegni: usa sempre la stessa" : "Accendi la dieta automatica")), fin && fin.tipo === "azioni" && /* @__PURE__ */ React.createElement(Finestra, { titolo: d.name, onChiudi: () => setFin(null) }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(Bottone, { tipo: "pieno", largo: true, icona: "matita", onClick: () => {
@@ -18556,9 +18831,9 @@ function CorpoPeso() {
   };
   const medie = a.sett.slice().reverse();
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Peso · media settimana " + sett, valore: a.ult ? num(a.ult, 1) : "—", unita: "kg" }, /* @__PURE__ */ React.createElement(Confronto, null, a.ritmo != null ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Delta, { v: a.ritmo, dec: 2, unita: "kg a settimana" }), /* @__PURE__ */ React.createElement(StatoRitmo, { stato: a.stato })) : /* @__PURE__ */ React.createElement("span", null, "Servono due settimane per vedere il ritmo.")), a.sett.length > 1 && /* @__PURE__ */ React.createElement(Linea, { punti: a.sett.map((w) => a.peso[w].media), altezza: 88 }), /* @__PURE__ */ React.createElement(Secondari, { voci: [
-    { v: questa[oggi] ? num(questa[oggi], 1) : "—", e: "kg oggi" },
-    { v: ORDINE_GIORNI.filter((g) => parseFloat(questa[g]) > 0).length + " di 7", e: "pesate questa settimana" },
-    { v: a.f.label, e: a.f.testo }
+    { v: questa[oggi] ? num(questa[oggi], 1) : "—", e: "kg oggi", c: "oggi" },
+    { v: ORDINE_GIORNI.filter((g) => parseFloat(questa[g]) > 0).length + " di 7", e: "pesate questa settimana", c: "pesate" },
+    { v: a.f.label, e: a.f.testo, c: "" }
   ] })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Settimana " + sett, lato: "tocca un giorno e scrivi i chili" }, /* @__PURE__ */ React.createElement("div", { className: "tasti pesi" }, ORDINE_GIORNI.map((g) => /* @__PURE__ */ React.createElement("label", { key: g, className: cx("peso", g === oggi && "oggi", parseFloat(questa[g]) > 0 && "piena") }, /* @__PURE__ */ React.createElement("small", null, NOMI_GIORNI[g]), /* @__PURE__ */ React.createElement("input", { className: "mono", type: "text", inputMode: "decimal", value: String(questa[g] || "").replace(".", ","), placeholder: "—", onChange: (e) => scrivi(g, soloNumero(e.target.value)), "aria-label": "Peso di " + NOMI_GIORNI[g] }))))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Medie settimanali", lato: quanti(medie.length, "settimana", "settimane") }, medie.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Ancora nessuna pesata.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-4", testa: ["Settimana", { n: "Pesate" }, { n: "Variaz." }, { n: "Media" }] }, (tutte ? medie : medie.slice(0, 8)).map((w, i) => {
     const prima = medie[i + 1];
     const d = prima != null ? a.peso[w].media - a.peso[prima].media : null;
@@ -18596,7 +18871,7 @@ function CorpoMisure() {
     const d = /* @__PURE__ */ new Date();
     return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
   };
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Grasso stimato" + (date.length ? " · " + date[date.length - 1] : ""), valore: comp ? num(comp.bf, 1) : "—", unita: "%" }, /* @__PURE__ */ React.createElement(Confronto, null, comp ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Stato, { tipo: "info" }, gB.t), bmi > 27 && /* @__PURE__ */ React.createElement(Stato, { tipo: "att" }, "Probabile ", num(comp.bf + 2.5, 1), "–", num(comp.bf + 4.5, 1), " %")) : /* @__PURE__ */ React.createElement("span", null, "Servono altezza, vita e collo.")), comp && /* @__PURE__ */ React.createElement(Secondari, { voci: [{ v: num(comp.ffmi, 1), e: "FFMI · " + gF.t }, { v: num(comp.ffm, 1), e: "kg di massa magra" }, { v: h ? intero(h) : "—", e: "cm di altezza" }] })), comp && /* @__PURE__ */ React.createElement("p", { className: "testo-lungo" }, "Stima Navy da vita, collo e altezza: sbaglia di ", /* @__PURE__ */ React.createElement("b", null, "3–4 punti"), bmi > 27 ? " e con molto muscolo legge basso" : "", ". Guarda come si muove nel tempo."), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Ultima rilevazione", lato: date.length > 1 ? "rispetto al " + date[0] : null }, date.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessuna rilevazione. Bastano vita e collo per la stima del grasso.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-3", testa: ["Punto", { n: "Variazione" }, { n: "cm" }] }, PUNTI.map((p) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Grasso stimato" + (date.length ? " · " + date[date.length - 1] : ""), valore: comp ? num(comp.bf, 1) : "—", unita: "%" }, /* @__PURE__ */ React.createElement(Confronto, null, comp ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Stato, { tipo: "info" }, gB.t), bmi > 27 && /* @__PURE__ */ React.createElement(Stato, { tipo: "att" }, "Probabile ", num(comp.bf + 2.5, 1), "–", num(comp.bf + 4.5, 1), " %")) : /* @__PURE__ */ React.createElement("span", null, "Servono altezza, vita e collo.")), comp && /* @__PURE__ */ React.createElement(Secondari, { voci: [{ v: num(comp.ffmi, 1), e: "FFMI · " + gF.t, c: "FFMI" }, { v: num(comp.ffm, 1), e: "kg di massa magra", c: "kg magri" }, { v: h ? intero(h) : "—", e: "cm di altezza", c: "cm" }] })), comp && /* @__PURE__ */ React.createElement("p", { className: "testo-lungo" }, "Stima Navy da vita, collo e altezza: sbaglia di ", /* @__PURE__ */ React.createElement("b", null, "3–4 punti"), bmi > 27 ? " e con molto muscolo legge basso" : "", ". Guarda come si muove nel tempo."), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Ultima rilevazione", lato: date.length > 1 ? "rispetto al " + date[0] : null }, date.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessuna rilevazione. Bastano vita e collo per la stima del grasso.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-3", testa: ["Punto", { n: "Variazione" }, { n: "cm" }] }, PUNTI.map((p) => {
     const b = parseFloat(ultimo[p]);
     if (isNaN(b)) return null;
     const x = parseFloat(primo[p]);
@@ -18638,7 +18913,7 @@ function CorpoCalorie() {
   const kgS = settimane > 0 ? (ultimo.kg - primo.kg) / settimane : 0;
   const tdee = intake > 0 && settimane > 0 ? Math.round(intake - kgS * KCAL_PER_KG / 7) : 0;
   const ok = settimane >= 2 && intake > 0;
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Mantenimento stimato · al giorno", valore: ok ? intero(tdee) : "—", unita: "kcal" }, /* @__PURE__ */ React.createElement(Confronto, null, ok ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "mangi in media ", /* @__PURE__ */ React.createElement("b", null, intero(intake))), /* @__PURE__ */ React.createElement(Delta, { v: Math.round(intake - tdee), dec: 0, unita: "kcal" })) : /* @__PURE__ */ React.createElement("span", null, "Servono 2 settimane di peso e le calorie qui sotto. Hai ", n, " ", n === 1 ? "settimana" : "settimane", ".")), ok && /* @__PURE__ */ React.createElement(Secondari, { voci: [{ v: conSegno(kgS, 2), e: "kg a settimana" }, { v: settimane, e: "settimane lette (" + primo.w + "→" + ultimo.w + ")" }] })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Verifica calorie", lato: "fase " + a.f.label.toLowerCase() }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(AvvisoCalorie, { sempre: true, onFatto: rinfresca }))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Giorni a settimana per dieta", lato: gTot ? gTot + " di 7" : null }, diete.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(Campo, { etichetta: "Nessuna dieta: scrivi le calorie medie al giorno" }, /* @__PURE__ */ React.createElement("input", { type: "text", inputMode: "numeric", value: manuale, placeholder: "3000", onChange: (e) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Mantenimento stimato · al giorno", breve: "Mantenimento", valore: ok ? intero(tdee) : "—", unita: "kcal" }, /* @__PURE__ */ React.createElement(Confronto, null, ok ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "mangi in media ", /* @__PURE__ */ React.createElement("b", null, intero(intake))), /* @__PURE__ */ React.createElement(Delta, { v: Math.round(intake - tdee), dec: 0, unita: "kcal" })) : /* @__PURE__ */ React.createElement("span", null, "Servono 2 settimane di peso e le calorie qui sotto. Hai ", n, " ", n === 1 ? "settimana" : "settimane", ".")), ok && /* @__PURE__ */ React.createElement(Secondari, { voci: [{ v: conSegno(kgS, 2), e: "kg a settimana", c: "kg a sett." }, { v: settimane, e: "settimane lette (" + primo.w + "→" + ultimo.w + ")", c: "settimane" }] })), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Verifica calorie", lato: "fase " + a.f.label.toLowerCase() }, /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(AvvisoCalorie, { sempre: true, onFatto: rinfresca }))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Giorni a settimana per dieta", lato: gTot ? gTot + " di 7" : null }, diete.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(Campo, { etichetta: "Nessuna dieta: scrivi le calorie medie al giorno" }, /* @__PURE__ */ React.createElement("input", { type: "text", inputMode: "numeric", value: manuale, placeholder: "3000", onChange: (e) => {
     storage.set("tdee_manuale", soloNumero(e.target.value));
     rinfresca();
   } }))), diete.filter((d) => tutteD || parseFloat(giorni[d.id]) > 0).map((d) => /* @__PURE__ */ React.createElement("div", { key: d.id, className: "dieta-giorni" }, /* @__PURE__ */ React.createElement("div", { className: "fila" }, /* @__PURE__ */ React.createElement("span", { className: "cresce forte" }, d.name), /* @__PURE__ */ React.createElement("span", { className: "sotto" }, intero(dietTotals(d).kcal), " kcal")), /* @__PURE__ */ React.createElement(Scelte, { etichetta: "Giorni con " + d.name, voci: [0, 1, 2, 3, 4, 5, 6, 7].map((x) => ({ id: x, nome: String(x) })), valore: parseFloat(giorni[d.id]) || 0, onChange: (v) => {
@@ -18668,7 +18943,7 @@ function CorpoRecupero() {
   const piene = settimane.filter((w) => dati[w] && parseFloat(dati[w].sonno) > 0);
   const ult = piene.length ? dati[piene[piene.length - 1]] : null, prima = piene.length > 1 ? dati[piene[piene.length - 2]] : null;
   const ora = s ? s.week : settimane[0];
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Sonno · media per notte" + (ult ? " · settimana " + piene[piene.length - 1] : ""), valore: ult ? num(ult.sonno, 1) : "—", unita: "ore" }, /* @__PURE__ */ React.createElement(Confronto, null, ult ? /* @__PURE__ */ React.createElement(React.Fragment, null, prima && /* @__PURE__ */ React.createElement(Delta, { v: parseFloat(ult.sonno) - parseFloat(prima.sonno), dec: 1, unita: "ore" }), recAllarme(ult) ? /* @__PURE__ */ React.createElement(Stato, { tipo: "att" }, parseFloat(ult.sonno) < 7 ? "Sonno sotto 7 ore" : "Energia sotto 5") : /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Recupero a posto")) : /* @__PURE__ */ React.createElement("span", null, "Compila una volta a settimana.")), ult && /* @__PURE__ */ React.createElement(Secondari, { voci: [{ v: ult.energia || "—", e: "energia su 10" }, { v: ult.recupero || "—", e: "recupero su 10" }, { v: ult.stress || "—", e: "stress su 10" }] })), ult && recAllarme(ult) && prima && recAllarme(prima) && /* @__PURE__ */ React.createElement("p", { className: "testo-lungo" }, /* @__PURE__ */ React.createElement("b", null, "Due settimane di fila sotto soglia:"), " riduci lo stimolo oppure aggiungi 100 kcal di carboidrati."), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Settimane", lato: "tocca per compilare" }, /* @__PURE__ */ React.createElement(Tab, { col: "c-rec", testa: ["Sett.", { n: "Sonno" }, { n: "Energia" }, { n: "Recup." }, { n: "Stress" }] }, settimane.map((w) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Sonno · media per notte" + (ult ? " · settimana " + piene[piene.length - 1] : ""), valore: ult ? num(ult.sonno, 1) : "—", unita: "ore" }, /* @__PURE__ */ React.createElement(Confronto, null, ult ? /* @__PURE__ */ React.createElement(React.Fragment, null, prima && /* @__PURE__ */ React.createElement(Delta, { v: parseFloat(ult.sonno) - parseFloat(prima.sonno), dec: 1, unita: "ore" }), recAllarme(ult) ? /* @__PURE__ */ React.createElement(Stato, { tipo: "att" }, parseFloat(ult.sonno) < 7 ? "Sonno sotto 7 ore" : "Energia sotto 5") : /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Recupero a posto")) : /* @__PURE__ */ React.createElement("span", null, "Compila una volta a settimana.")), ult && /* @__PURE__ */ React.createElement(Secondari, { voci: [{ v: ult.energia || "—", e: "energia su 10", c: "energia" }, { v: ult.recupero || "—", e: "recupero su 10", c: "recupero" }, { v: ult.stress || "—", e: "stress su 10", c: "stress" }] })), ult && recAllarme(ult) && prima && recAllarme(prima) && /* @__PURE__ */ React.createElement("p", { className: "testo-lungo" }, /* @__PURE__ */ React.createElement("b", null, "Due settimane di fila sotto soglia:"), " riduci lo stimolo oppure aggiungi 100 kcal di carboidrati."), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Settimane", lato: "tocca per compilare" }, /* @__PURE__ */ React.createElement(Tab, { col: "c-rec", testa: ["Sett.", { n: "Sonno" }, { n: "Energia" }, { n: "Recup." }, { n: "Stress" }] }, settimane.map((w) => {
     const r = dati[w] || {};
     return /* @__PURE__ */ React.createElement(Tr, { key: w, onClick: () => setApri(w), classe: w === ora ? "forte" : "", etichetta: "Settimana " + w }, /* @__PURE__ */ React.createElement("span", { className: "t" }, w, recAllarme(r) ? " · bassa" : ""), /* @__PURE__ */ React.createElement("span", { className: "n" }, r.sonno ? num(r.sonno, 1) : "—"), /* @__PURE__ */ React.createElement("span", { className: "n" }, r.energia || "—"), /* @__PURE__ */ React.createElement("span", { className: "n" }, r.recupero || "—"), /* @__PURE__ */ React.createElement("span", { className: "n" }, r.stress || "—"));
   }))), /* @__PURE__ */ React.createElement(Azioni, null, /* @__PURE__ */ React.createElement(Bottone, { tipo: "pieno", cresce: true, onClick: () => setApri(ora) }, "Compila la settimana ", ora)), apri != null && /* @__PURE__ */ React.createElement(FinestraRecupero, { week: apri, onChiudi: () => {
@@ -18712,7 +18987,7 @@ function ProgVolume({ att }) {
   const righe = VOL_MUSCLES.map((m) => ({ m, v: vol[m] })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
   const sotto = righe.filter((x) => x.v < VOL_RANGES.min).length;
   const max = Math.max(VOL_RANGES.max, ...righe.map((x) => x.v));
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Serie allenanti · settimana " + w, valore: num(tot, tot % 1 ? 1 : 0), unita: "serie" }, /* @__PURE__ */ React.createElement(Confronto, null, totPrima != null && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "settimana prima ", /* @__PURE__ */ React.createElement("b", null, num(totPrima, totPrima % 1 ? 1 : 0))), /* @__PURE__ */ React.createElement(Delta, { v: tot - totPrima, dec: 0 })), righe.length > 0 && /* @__PURE__ */ React.createElement(Stato, { tipo: sotto ? "att" : "ok" }, sotto ? sotto + " muscoli sotto 10" : "Tutti tra 10 e 20"))), /* @__PURE__ */ React.createElement(Scelte, { etichetta: "Settimana", voci: cfg.weeks.map((x) => ({ id: x, nome: String(x) })), valore: w, onChange: (x) => setW(Number(x)) }), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Per muscolo", lato: "obiettivo 10–20 serie" }, righe.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessuna serie fatta in questa settimana.") : /* @__PURE__ */ React.createElement(Celle, null, righe.map((x) => /* @__PURE__ */ React.createElement("div", { key: x.m, className: "vol" }, /* @__PURE__ */ React.createElement("div", { className: "fila" }, /* @__PURE__ */ React.createElement("span", { className: "cresce" }, NOMI_MUSCOLI[x.m] || x.m), /* @__PURE__ */ React.createElement("b", null, num(x.v, x.v % 1 ? 1 : 0))), /* @__PURE__ */ React.createElement(Barra, { v: x.v, max, tipo: x.v < VOL_RANGES.min ? "att" : x.v > VOL_RANGES.max ? "att" : "evid" }))))), /* @__PURE__ */ React.createElement("p", { className: "testo-lungo" }, "Una serie conta intera per il muscolo principale e mezza per i secondari."));
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Serie allenanti · settimana " + w, breve: "settimana " + w, valore: num(tot, tot % 1 ? 1 : 0), unita: "serie" }, /* @__PURE__ */ React.createElement(Confronto, null, totPrima != null && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "settimana prima ", /* @__PURE__ */ React.createElement("b", null, num(totPrima, totPrima % 1 ? 1 : 0))), /* @__PURE__ */ React.createElement(Delta, { v: tot - totPrima, dec: 0 })), righe.length > 0 && /* @__PURE__ */ React.createElement(Stato, { tipo: sotto ? "att" : "ok" }, sotto ? sotto + " muscoli sotto 10" : "Tutti tra 10 e 20"))), /* @__PURE__ */ React.createElement(Scelte, { etichetta: "Settimana", voci: cfg.weeks.map((x) => ({ id: x, nome: String(x) })), valore: w, onChange: (x) => setW(Number(x)) }), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Per muscolo", lato: "obiettivo 10–20 serie" }, righe.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessuna serie fatta in questa settimana.") : /* @__PURE__ */ React.createElement(Celle, null, righe.map((x) => /* @__PURE__ */ React.createElement("div", { key: x.m, className: "vol" }, /* @__PURE__ */ React.createElement("div", { className: "fila" }, /* @__PURE__ */ React.createElement("span", { className: "cresce" }, NOMI_MUSCOLI[x.m] || x.m), /* @__PURE__ */ React.createElement("b", null, num(x.v, x.v % 1 ? 1 : 0))), /* @__PURE__ */ React.createElement(Barra, { v: x.v, max, tipo: x.v < VOL_RANGES.min ? "att" : x.v > VOL_RANGES.max ? "att" : "evid" }))))), /* @__PURE__ */ React.createElement("p", { className: "testo-lungo" }, "Una serie conta intera per il muscolo principale e mezza per i secondari."));
 }
 const PAROLA_STALLO = { fermo: ["per", "Fermo"], rallentato: ["att", "Rallenta"], "in progressione": ["ok", "Sale"], "pochi dati": ["vuoto", "Pochi dati"] };
 function ProgStalli({ att }) {
@@ -18721,7 +18996,7 @@ function ProgStalli({ att }) {
   const ordine = { fermo: 0, rallentato: 1, "in progressione": 2, "pochi dati": 3 };
   lista.sort((a, b) => ordine[a.stato] - ordine[b.stato]);
   const fermi = lista.filter((x) => x.stato === "fermo").length, lenti = lista.filter((x) => x.stato === "rallentato").length;
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Esercizi fermi · ultime 3 sedute", valore: String(fermi), unita: "di " + lista.length }, /* @__PURE__ */ React.createElement(Confronto, null, lenti > 0 && /* @__PURE__ */ React.createElement(Stato, { tipo: "att" }, lenti, " rallentano"), fermi === 0 && lista.length > 0 && /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Nessuno fermo"))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Esercizi", lato: "massimale stimato, ultime 3 contro prima" }, lista.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Servono almeno 4 sedute per esercizio.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-3", testa: ["Esercizio", { n: "Variaz." }, { n: "Stato" }] }, lista.map((x) => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Esercizi fermi · ultime 3 sedute", breve: "esercizi fermi", valore: String(fermi), unita: "di " + lista.length }, /* @__PURE__ */ React.createElement(Confronto, null, lenti > 0 && /* @__PURE__ */ React.createElement(Stato, { tipo: "att" }, lenti, " rallentano"), fermi === 0 && lista.length > 0 && /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Nessuno fermo"))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Esercizi", lato: "massimale stimato, ultime 3 contro prima" }, lista.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Servono almeno 4 sedute per esercizio.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-3", testa: ["Esercizio", { n: "Variaz." }, { n: "Stato" }] }, lista.map((x) => {
     const [t, p] = PAROLA_STALLO[x.stato] || ["vuoto", x.stato];
     return /* @__PURE__ */ React.createElement(Tr, { key: chiaveEs(x), onClick: x.stato === "fermo" ? () => setAlt(x.ex) : void 0 }, /* @__PURE__ */ React.createElement("span", { className: "t" }, x.ex.name, /* @__PURE__ */ React.createElement("span", { className: "sotto", style: { display: "block" } }, x.giorno.label, " · ", x.n, " sedute")), /* @__PURE__ */ React.createElement("span", { className: "n s" }, x.guadagno != null ? conSegno(x.guadagno, 1) + " %" : "—"), /* @__PURE__ */ React.createElement("span", { className: "n" }, /* @__PURE__ */ React.createElement(Stato, { tipo: t }, p)));
   }))), fermi > 0 && /* @__PURE__ */ React.createElement("p", { className: "testo-lungo" }, "Tocca un esercizio fermo per vedere le alternative. Prima di cambiarlo controlla sonno, calorie e RIR."), alt && /* @__PURE__ */ React.createElement(Finestra, { titolo: "Alternative a " + alt.name, onChiudi: () => setAlt(null) }, /* @__PURE__ */ React.createElement(Celle, null, alternativePer(alt).slice(0, 8).map((e) => /* @__PURE__ */ React.createElement(Riga, { key: e.id, nome: e.name, sotto: e.equip }))), /* @__PURE__ */ React.createElement("p", { className: "sotto" }, "Lo cambi nella seduta, col tasto «Cambia»."), /* @__PURE__ */ React.createElement(Fila, { fine: true }, /* @__PURE__ */ React.createElement(Bottone, { tipo: "pieno", onClick: () => setAlt(null) }, "Chiudi"))));
@@ -18747,7 +19022,7 @@ function ProgStorico({ att }) {
     rinfresca();
   };
   const ultimo = archivio[0];
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Blocco in corso · " + att.label, valore: intero(ora.tonnellaggio / 1e3), unita: "tonnellate" }, /* @__PURE__ */ React.createElement(Confronto, null, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, ora.sessioni), " sedute · ", /* @__PURE__ */ React.createElement("b", null, ora.serie), " serie"), ultimo && /* @__PURE__ */ React.createElement("span", null, "blocco prima ", /* @__PURE__ */ React.createElement("b", null, intero(ultimo.tonnellaggio / 1e3), " t"))), ora.primo && /* @__PURE__ */ React.createElement(Confronto, null, /* @__PURE__ */ React.createElement("span", null, "dal ", dataBreve(ora.primo), " al ", dataBreve(ora.ultimo)))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Blocchi archiviati", lato: archivio.length ? quanti(archivio.length, "blocco", "blocchi") : null }, archivio.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessun blocco archiviato. A fine mesociclo archivialo per ripartire dalla settimana 1.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-4", testa: ["Blocco", { n: "Sedute" }, { n: "Serie" }, { n: "Tonn." }] }, archivio.map((a) => /* @__PURE__ */ React.createElement(Tr, { key: a.id, onClick: () => setApri(a) }, /* @__PURE__ */ React.createElement("span", { className: "t" }, a.programma, /* @__PURE__ */ React.createElement("span", { className: "sotto", style: { display: "block" } }, dataBreve(a.dal), " → ", dataBreve(a.al))), /* @__PURE__ */ React.createElement("span", { className: "n s" }, a.sessioni), /* @__PURE__ */ React.createElement("span", { className: "n s" }, a.serie), /* @__PURE__ */ React.createElement("span", { className: "n forte" }, num((a.tonnellaggio || 0) / 1e3, 1)))))), /* @__PURE__ */ React.createElement(Azioni, null, /* @__PURE__ */ React.createElement(Bottone, { tipo: "pieno", cresce: true, disabled: ora.sessioni === 0, onClick: () => askConfirm("Archiviare il blocco " + att.label + "?", "Le sedute vanno nello storico e la scheda riparte dalla settimana 1.", archivia, "Archivia") }, "Archivia il blocco"), /* @__PURE__ */ React.createElement(Bottone, { alto: true, onClick: () => exportAllenamentiCSV() }, "Scarica CSV")), apri && /* @__PURE__ */ React.createElement(Finestra, { titolo: apri.programma, onChiudi: () => setApri(null) }, /* @__PURE__ */ React.createElement("p", { className: "sotto" }, dataBreve(apri.dal), " → ", dataBreve(apri.al), " · ", apri.sessioni, " sedute · ", apri.serie, " serie · ", num((apri.tonnellaggio || 0) / 1e3, 1), " t"), /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(Bottone, { largo: true, onClick: () => {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Testa, { etichetta: "Blocco in corso · " + att.label, breve: "blocco in corso", valore: intero(ora.tonnellaggio / 1e3), unita: "tonnellate" }, /* @__PURE__ */ React.createElement(Confronto, null, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, ora.sessioni), " sedute · ", /* @__PURE__ */ React.createElement("b", null, ora.serie), " serie"), ultimo && /* @__PURE__ */ React.createElement("span", null, "blocco prima ", /* @__PURE__ */ React.createElement("b", null, intero(ultimo.tonnellaggio / 1e3), " t"))), ora.primo && /* @__PURE__ */ React.createElement(Confronto, null, /* @__PURE__ */ React.createElement("span", null, "dal ", dataBreve(ora.primo), " al ", dataBreve(ora.ultimo)))), /* @__PURE__ */ React.createElement(Sezione, { titolo: "Blocchi archiviati", lato: archivio.length ? quanti(archivio.length, "blocco", "blocchi") : null }, archivio.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "vuoto" }, "Nessun blocco archiviato. A fine mesociclo archivialo per ripartire dalla settimana 1.") : /* @__PURE__ */ React.createElement(Tab, { col: "c-4", testa: ["Blocco", { n: "Sedute" }, { n: "Serie" }, { n: "Tonn." }] }, archivio.map((a) => /* @__PURE__ */ React.createElement(Tr, { key: a.id, onClick: () => setApri(a) }, /* @__PURE__ */ React.createElement("span", { className: "t" }, a.programma, /* @__PURE__ */ React.createElement("span", { className: "sotto", style: { display: "block" } }, dataBreve(a.dal), " → ", dataBreve(a.al))), /* @__PURE__ */ React.createElement("span", { className: "n s" }, a.sessioni), /* @__PURE__ */ React.createElement("span", { className: "n s" }, a.serie), /* @__PURE__ */ React.createElement("span", { className: "n forte" }, num((a.tonnellaggio || 0) / 1e3, 1)))))), /* @__PURE__ */ React.createElement(Azioni, null, /* @__PURE__ */ React.createElement(Bottone, { tipo: "pieno", cresce: true, disabled: ora.sessioni === 0, onClick: () => askConfirm("Archiviare il blocco " + att.label + "?", "Le sedute vanno nello storico e la scheda riparte dalla settimana 1.", archivia, "Archivia") }, "Archivia il blocco"), /* @__PURE__ */ React.createElement(Bottone, { alto: true, onClick: () => exportAllenamentiCSV() }, "Scarica CSV")), apri && /* @__PURE__ */ React.createElement(Finestra, { titolo: apri.programma, onChiudi: () => setApri(null) }, /* @__PURE__ */ React.createElement("p", { className: "sotto" }, dataBreve(apri.dal), " → ", dataBreve(apri.al), " · ", apri.sessioni, " sedute · ", apri.serie, " serie · ", num((apri.tonnellaggio || 0) / 1e3, 1), " t"), /* @__PURE__ */ React.createElement("div", { className: "colonna" }, /* @__PURE__ */ React.createElement(Bottone, { largo: true, onClick: () => {
     const a = apri;
     setApri(null);
     askConfirm("Rimettere in uso le sedute di " + a.programma + "?", "Sostituiscono quelle registrate adesso su quella scheda.", () => {
@@ -19139,48 +19414,63 @@ function App() {
   const [pila, setPila] = useState([]);
   const [tabellone, setTabellone] = useState(false);
   const [nodoAzioni, setNodoAzioni] = useState(null);
-  const dock = useRef(null);
+  const dock = useRef(null), sopra = useRef(null);
+  sopra.current = pila.length ? pila[pila.length - 1].tipo : null;
   usaSeduta();
-  const chiudi = useCallback(() => setPila((p) => p.slice(0, -1)), []);
+  const chiudi = useCallback(() => passaggio.vai(() => setPila((p) => p.slice(0, -1))), []);
   const nav = useMemo(() => {
     const prepara = (s) => {
       if (s.tipo === "seduta") viva.apri(s.scheda || schedaAttiva().id, s.giorno, s.week);
       return s;
     };
     return {
-      apri: (s) => {
+      apri: (s) => passaggio.vai(() => {
+        if (sopra.current === s.tipo) return;
         prepara(s);
         setPila((p) => p.concat([s]));
-      },
-      sostituisci: (s) => {
+      }),
+      // già aperta da un tocco di troppo
+      sostituisci: (s) => passaggio.vai(() => {
         prepara(s);
         setPila((p) => p.slice(0, -1).concat([s]));
-      },
+      }),
       chiudi,
       tabellone: setTabellone,
-      vai: (t, sez) => {
+      vai: (t, sez) => passaggio.vai(() => {
         setPila([]);
         setSezione(sez || null);
         setTab(t);
-      }
+      })
     };
   }, [chiudi]);
-  useAndroidBack(() => setTab("oggi"), tab !== "oggi" && pila.length === 0);
+  useAndroidBack(() => passaggio.vai(() => setTab("oggi")), tab !== "oggi" && pila.length === 0);
   const cima = pila[pila.length - 1];
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
+    scorri.adesso();
+    barra.controlla();
   }, [tab, pila.length, cima && cima.tipo]);
+  useLayoutEffect(() => {
+    barra.collega(dock.current);
+    return () => barra.collega(null);
+  }, []);
   useEffect(() => nodoAzioni ? fxGuarda(nodoAzioni) : void 0, [nodoAzioni]);
   useLayoutEffect(() => {
     const el = dock.current;
     if (!el) return;
-    const misura = () => document.documentElement.style.setProperty("--dock-h", el.offsetHeight + "px");
+    const misura = () => {
+      document.documentElement.style.setProperty("--dock-h", el.offsetHeight + "px");
+      const d = el.querySelector(".dock-in"), g = el.querySelector(".solo-icona");
+      el.style.setProperty("--barra-h", d.offsetHeight + "px");
+      if (g) el.style.setProperty("--largo", d.offsetWidth - el.querySelector(".dock-apri").offsetWidth + "px");
+      if (g) el.style.setProperty("--corsa", d.offsetWidth - parseFloat(getComputedStyle(d).paddingRight) - g.offsetWidth / 2 - el.querySelector(".dock-apri").offsetWidth / 2 + "px");
+    };
     misura();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(misura);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [!cima]);
   const apriViva = () => {
     const vai = () => {
       const c = viva.corrente();
@@ -19202,10 +19492,13 @@ function App() {
   else if (tab === "progressi") corpo = /* @__PURE__ */ React.createElement(Progressi, { iniziale: sezione });
   else if (tab === "impostazioni") corpo = /* @__PURE__ */ React.createElement(Impostazioni, { key: sezione || "i", iniziale: sezione });
   else corpo = /* @__PURE__ */ React.createElement(Oggi, null);
-  return /* @__PURE__ */ React.createElement(NavCtx.Provider, { value: nav }, /* @__PURE__ */ React.createElement(DockCtx.Provider, { value: nodoAzioni }, corpo, /* @__PURE__ */ React.createElement("div", { className: "dock", ref: dock }, !(cima && cima.tipo === "seduta") && !tabellone && /* @__PURE__ */ React.createElement(SedutaViva, { apriSeduta: apriViva, onTabellone: () => setTabellone(true) }), /* @__PURE__ */ React.createElement("div", { className: "dock-in" }, /* @__PURE__ */ React.createElement("div", { className: "dock-azioni", ref: setNodoAzioni }), !cima && /* @__PURE__ */ React.createElement("nav", { className: "dock-nav", "aria-label": "Pagine" }, PAGINE.map((p) => /* @__PURE__ */ React.createElement("button", { type: "button", key: p.id, className: p.id === "impostazioni" ? "solo-icona" : void 0, "aria-current": tab === p.id ? "page" : void 0, onClick: () => {
-    setSezione(null);
-    setTab(p.id);
-  } }, /* @__PURE__ */ React.createElement(Icona, { nome: p.icona, size: 20 }), /* @__PURE__ */ React.createElement("span", null, p.nome)))))), tabellone && /* @__PURE__ */ React.createElement(Tabellone, { onChiudi: () => setTabellone(false) }), /* @__PURE__ */ React.createElement(FinestrellaDocumento, null), /* @__PURE__ */ React.createElement(ConfermaHost, null), /* @__PURE__ */ React.createElement(AvvisoFinestrella, null), /* @__PURE__ */ React.createElement(AvvisoMemoria, null), /* @__PURE__ */ React.createElement(AvvisoVersione, null)));
+  return /* @__PURE__ */ React.createElement(NavCtx.Provider, { value: nav }, /* @__PURE__ */ React.createElement(DockCtx.Provider, { value: nodoAzioni }, corpo, /* @__PURE__ */ React.createElement("div", { className: "dock", ref: dock }, !(cima && cima.tipo === "seduta") && !tabellone && /* @__PURE__ */ React.createElement(SedutaViva, { apriSeduta: apriViva, onTabellone: () => setTabellone(true) }), /* @__PURE__ */ React.createElement("div", { className: "dock-in" }, /* @__PURE__ */ React.createElement("div", { className: "dock-fondo" }), /* @__PURE__ */ React.createElement("div", { className: "dock-azioni", ref: setNodoAzioni }), !cima && /* @__PURE__ */ React.createElement("nav", { className: "dock-nav", "aria-label": "Pagine" }, PAGINE.map((p, i) => /* @__PURE__ */ React.createElement("button", { type: "button", key: p.id, className: cx("n" + i, p.id === "impostazioni" && "solo-icona"), "aria-current": tab === p.id ? "page" : void 0, onClick: () => {
+    if (tab === p.id) inCima();
+    else passaggio.vai(() => {
+      setSezione(null);
+      setTab(p.id);
+    });
+  } }, /* @__PURE__ */ React.createElement(Icona, { nome: p.icona, size: 20 }), /* @__PURE__ */ React.createElement("span", null, p.nome)))), !cima && /* @__PURE__ */ React.createElement("button", { type: "button", className: cx("dock-apri", tab === "impostazioni" && "qui"), onClick: barra.apri, "aria-label": "Apri la barra con tutte le pagine", "aria-expanded": "true", tabIndex: -1 }, /* @__PURE__ */ React.createElement(Icona, { nome: "ingranaggio", size: 20 })))), tabellone && /* @__PURE__ */ React.createElement(Tabellone, { onChiudi: () => setTabellone(false) }), /* @__PURE__ */ React.createElement(FinestrellaDocumento, null), /* @__PURE__ */ React.createElement(ConfermaHost, null), /* @__PURE__ */ React.createElement(AvvisoFinestrella, null), /* @__PURE__ */ React.createElement(AvvisoMemoria, null), /* @__PURE__ */ React.createElement(AvvisoVersione, null)));
 }
 ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(ErrorBoundary, null, /* @__PURE__ */ React.createElement(BackStackProvider, null, /* @__PURE__ */ React.createElement(App, null))));
 if ("serviceWorker" in navigator) window.addEventListener("load", () => {

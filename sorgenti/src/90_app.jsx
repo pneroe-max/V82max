@@ -33,32 +33,33 @@ function App() {
   const [pila, setPila] = useState([]);
   const [tabellone, setTabellone] = useState(false);
   const [nodoAzioni, setNodoAzioni] = useState(null);
-  const dock = useRef(null);
+  const dock = useRef(null), sopra = useRef(null); sopra.current = pila.length ? pila[pila.length - 1].tipo : null;
   usaSeduta(); // le serie segnate dalla card, dalla finestrella o dall'avviso aggiornano la pagina che c'è sotto
-  const chiudi = useCallback(() => setPila(p => p.slice(0, -1)), []);
+  const chiudi = useCallback(() => passaggio.vai(() => setPila(p => p.slice(0, -1))), []);
   const nav = useMemo(() => {
     // la seduta si apre nel motore prima di disegnare la pagina
     const prepara = s => { if (s.tipo === 'seduta') viva.apri(s.scheda || schedaAttiva().id, s.giorno, s.week); return s; };
     return {
-      apri: s => { prepara(s); setPila(p => p.concat([s])); },
-      sostituisci: s => { prepara(s); setPila(p => p.slice(0, -1).concat([s])); },
+      apri: s => passaggio.vai(() => { if (sopra.current === s.tipo) return; prepara(s); setPila(p => p.concat([s])); }), // già aperta da un tocco di troppo
+      sostituisci: s => passaggio.vai(() => { prepara(s); setPila(p => p.slice(0, -1).concat([s])); }),
       chiudi, tabellone: setTabellone,
-      vai: (t, sez) => { setPila([]); setSezione(sez || null); setTab(t); }
+      vai: (t, sez) => passaggio.vai(() => { setPila([]); setSezione(sez || null); setTab(t); })
     };
   }, [chiudi]);
-  useAndroidBack(() => setTab('oggi'), tab !== 'oggi' && pila.length === 0);
+  useAndroidBack(() => passaggio.vai(() => setTab('oggi')), tab !== 'oggi' && pila.length === 0);
   const cima = pila[pila.length - 1];
-  useEffect(() => { window.scrollTo(0, 0); }, [tab, pila.length, cima && cima.tipo]);
+  useLayoutEffect(() => { window.scrollTo(0, 0); scorri.adesso(); barra.controlla(); }, [tab, pila.length, cima && cima.tipo]);
+  useLayoutEffect(() => { barra.collega(dock.current); return () => barra.collega(null); }, []);
   useEffect(() => nodoAzioni ? fxGuarda(nodoAzioni) : undefined, [nodoAzioni]);
   // l'altezza della barra decide quanto spazio lasciare in fondo alla pagina
   useLayoutEffect(() => {
     const el = dock.current; if (!el) return;
-    const misura = () => document.documentElement.style.setProperty('--dock-h', el.offsetHeight + 'px');
+    const misura = () => { document.documentElement.style.setProperty('--dock-h', el.offsetHeight + 'px'); const d = el.querySelector('.dock-in'), g = el.querySelector('.solo-icona'); el.style.setProperty('--barra-h', d.offsetHeight + 'px'); if (g) el.style.setProperty('--largo', (d.offsetWidth - el.querySelector('.dock-apri').offsetWidth) + 'px'); if (g) el.style.setProperty('--corsa', (d.offsetWidth - parseFloat(getComputedStyle(d).paddingRight) - g.offsetWidth / 2 - el.querySelector('.dock-apri').offsetWidth / 2) + 'px'); };
     misura();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(misura); ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [!cima]);
   const apriViva = () => {
     const vai = () => { const c = viva.corrente(); if (c) nav.apri({ tipo: 'seduta', scheda: c.scheda, giorno: c.giorno, week: c.week }); };
     if (cima && /^editor/.test(cima.tipo)) askConfirm('Lasciare quello che stai modificando?', 'Le modifiche non salvate si perdono.', vai, 'Apri la seduta'); else vai();
@@ -85,12 +86,14 @@ function App() {
         <div className="dock" ref={dock}>
           {!(cima && cima.tipo === 'seduta') && !tabellone && <SedutaViva apriSeduta={apriViva} onTabellone={() => setTabellone(true)} />}
           <div className="dock-in">
+            <div className="dock-fondo" />
             <div className="dock-azioni" ref={setNodoAzioni} />
             {!cima && (
               <nav className="dock-nav" aria-label="Pagine">
-                {PAGINE.map(p => <button type="button" key={p.id} className={p.id === 'impostazioni' ? 'solo-icona' : undefined} aria-current={tab === p.id ? 'page' : undefined} onClick={() => { setSezione(null); setTab(p.id); }}><Icona nome={p.icona} size={20} /><span>{p.nome}</span></button>)}
+                {PAGINE.map((p, i) => <button type="button" key={p.id} className={cx('n' + i, p.id === 'impostazioni' && 'solo-icona')} aria-current={tab === p.id ? 'page' : undefined} onClick={() => { if (tab === p.id) inCima(); else passaggio.vai(() => { setSezione(null); setTab(p.id); }); }}><Icona nome={p.icona} size={20} /><span>{p.nome}</span></button>)}
               </nav>
             )}
+            {!cima && <button type="button" className={cx('dock-apri', tab === 'impostazioni' && 'qui')} onClick={barra.apri} aria-label="Apri la barra con tutte le pagine" aria-expanded="true" tabIndex={-1}><Icona nome="ingranaggio" size={20} /></button>}
           </div>
         </div>
         {tabellone && <Tabellone onChiudi={() => setTabellone(false)} />}

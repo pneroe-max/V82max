@@ -36,17 +36,18 @@ function SedutaViva({ apriSeduta, onTabellone }) {
   const muta = si => { prima.current = forma.current ? forma.current.getBoundingClientRect() : null; setAperta(si); };
   const chiudi = useCallback(() => muta(false), []);
   useEffect(() => { if (!v && aperta) setAperta(false); }, [!v]);
-  // con la card aperta l'arancio è il suo: quello della barra si spegne
-  useLayoutEffect(() => { const d = document.documentElement; if (aperta && v) d.dataset.card = 'si'; else delete d.dataset.card; return () => { delete d.dataset.card; }; }, [aperta, !v]);
-  // la misura scorre dalla pillola alla card, le scritte si mettono a fuoco
+  // con la card aperta l'arancio è il suo (quello della barra si spegne) e la barra resta intera
+  useLayoutEffect(() => { if (!aperta || !v) return undefined; const d = document.documentElement; d.dataset.card = 'si'; barra.tieni(true); return () => { delete d.dataset.card; barra.tieni(false); }; }, [aperta, !v]);
+  // posto e misura scorrono dalla pillola alla card, le scritte si mettono a fuoco
   useLayoutEffect(() => {
     const el = forma.current, r0 = prima.current; prima.current = null;
     if (!el || !r0 || !fxAcceso() || !el.animate) return;
-    const r1 = el.getBoundingClientRect(), dentro = el.firstElementChild;
-    dentro.style.width = r1.width + 'px';
-    const an = el.animate([{ width: r0.width + 'px', height: r0.height + 'px' }, { width: r1.width + 'px', height: r1.height + 'px' }], { duration: FX_MS, easing: FX_EASE });
+    // si misura dove arriva, senza aspettare che la barra finisca di aprirsi o di raccogliersi
+    const posto = el.parentElement, dentro = el.firstElementChild; el.getAnimations().forEach(a => a.cancel()); posto.style.transition = 'none';
+    const r1 = el.getBoundingClientRect(), dx = r0.left + r0.width / 2 - r1.left - r1.width / 2; dentro.style.width = r1.width + 'px';
+    const an = el.animate([{ width: r0.width + 'px', height: r0.height + 'px', transform: 'translate(calc(-50% + ' + dx + 'px), ' + (r0.bottom - r1.bottom) + 'px)' }, { width: r1.width + 'px', height: r1.height + 'px', transform: 'translate(-50%, 0)' }], { duration: FX_MS, easing: FX_EASE });
     fxFuoco([dentro]);
-    const fine = () => { dentro.style.width = ''; }; an.onfinish = fine; an.oncancel = fine;
+    const fine = () => { dentro.style.width = ''; posto.style.transition = ''; }; an.onfinish = fine; an.oncancel = fine;
   }, [aperta]);
   if (!v) return null;
   const q = quadro(v, t);

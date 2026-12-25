@@ -34,7 +34,8 @@ async function apri(o = {}) {
   return {
     srv, b, ctx, page, errori, leggi,
     foto: async (nome, intera) => { await page.waitForTimeout(60); const f = path.join(__dirname, 'foto', nome + '.png'); await page.screenshot({ path: f, fullPage: !!intera }); return f; },
-    pagina: async nome => { await page.locator('.dock-nav button', { hasText: nome }).click(); await page.waitForTimeout(80); },
+    // se la barra è raccolta la riapre dall'ingranaggio, come farebbe un dito (e aspetta: due colpi di fila allo stesso posto contano per uno)
+    pagina: async nome => { if (await page.locator('.dock.raccolta').count()) { await page.locator('.dock-apri').click(); await page.waitForTimeout(430); } await page.locator('.dock-nav button', { hasText: nome }).click(); await page.waitForTimeout(80); },
     chiudi: async () => { if (!o.browser) await b.close(); else await ctx.close(); if (!o.srv) srv.close(); }
   };
 }

@@ -50,9 +50,9 @@ function Allenamento() {
       <Testa etichetta={'Settimana ' + w + ' di ' + cfg.weeks.length} lato={att.label} valore={fatte + '/' + giorni.length} unita="sedute">
         <Confronto>{fase.variable ? <span>{fase.variable}</span> : fase.name ? <span>{fase.name}</span> : null}</Confronto>
         <Secondari voci={[
-          { v: intero(somma(w, serieDi)), e: 'serie fatte' },
-          { v: num(tonn, 1), e: 'tonnellate' },
-          tonnPrima != null && { v: num(tonnPrima, 1), e: 'la settimana prima' }
+          { v: intero(somma(w, serieDi)), e: 'serie fatte', c: 'serie' },
+          { v: num(tonn, 1), e: 'tonnellate', c: 't' },
+          tonnPrima != null && { v: num(tonnPrima, 1), e: 'la settimana prima', c: 't prima' }
         ]} />
       </Testa>
 
@@ -73,7 +73,7 @@ function Allenamento() {
       </Sezione>
 
       <Azioni>
-        <Bottone tipo="pieno" cresce onClick={() => st === 'fatta' ? nav.apri({ tipo: 'riepilogo', scheda: att.id, giorno: qui.giorno, week: w }) : apri()} sotto={'settimana ' + w + (v.giorno.dayName ? ' · ' + v.giorno.dayName.toLowerCase() : '')}>
+        <Bottone tipo="pieno" cresce corto={st === 'fatta' ? 'Vedi' : null} onClick={() => st === 'fatta' ? nav.apri({ tipo: 'riepilogo', scheda: att.id, giorno: qui.giorno, week: w }) : apri()} sotto={'settimana ' + w + (v.giorno.dayName ? ' · ' + v.giorno.dayName.toLowerCase() : '')}>
           {(st === 'fatta' ? 'Riepilogo ' : st === 'corso' ? 'Riprendi ' : 'Inizia ') + v.giorno.label}</Bottone>
         <Bottone alto onClick={() => nav.vai('impostazioni', 'schede')}>Cambia scheda</Bottone>
       </Azioni>

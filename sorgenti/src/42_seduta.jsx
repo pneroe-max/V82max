@@ -215,8 +215,8 @@ function Riepilogo({ scheda, giorno, week }) {
       <Testa etichetta={v.giorno.label + ' · settimana ' + v.week} lato={v.completata ? 'chiusa' : 'in corso'} valore={r.tonn > 0 ? tonn ? num(r.tonn / 1000, 2) : intero(r.tonn) : r.serie + ' di ' + r.previste} unita={r.tonn > 0 ? tonn ? 'tonnellate' : 'chili' : 'serie'}>
         <Confronto>{dT != null ? <React.Fragment><Delta v={dT} dec={1} unita="%" /><span>sulla settimana {p.week}: {num(p.tonn / 1000, 2)} t</span></React.Fragment> : <span>{p ? "la volta prima non c'erano carichi" : 'è la prima volta: il confronto arriva dalla prossima'}</span>}</Confronto>
         <Secondari voci={[
-          { v: r.serie + '/' + r.previste, e: 'serie' + (p ? ', prima ' + p.serie : '') },
-          { v: r.minuti != null ? r.minuti + "'" : '—', e: 'minuti' + (p && p.minuti != null ? ', prima ' + p.minuti : '') },
+          { v: r.serie + '/' + r.previste, e: 'serie' + (p ? ', prima ' + p.serie : ''), c: 'serie' },
+          { v: r.minuti != null ? r.minuti + "'" : '—', e: 'minuti' + (p && p.minuti != null ? ', prima ' + p.minuti : ''), c: '' },
           { v: String(r.record.length), e: 'record' }
         ]} />
       </Testa>

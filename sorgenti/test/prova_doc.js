@@ -2,7 +2,7 @@
 const { apri, vero, fine } = require('./comune'); const t = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const a = await apri({ lancio: { executablePath: '/usr/bin/google-chrome', headless: false, args: ['--no-sandbox', '--window-size=900,900'] }, contesto: { isMobile: false, hasTouch: false, viewport: { width: 420, height: 760 }, deviceScaleFactor: 1 } }), { page, ctx } = a;
-  await page.locator('.giorno', { hasText: 'LOWER B' }).click(); await t(200); await page.locator('.dock-azioni .b-pieno').click(); await t(300);
+  await page.locator('.giorno', { hasText: 'LOWER B' }).click(); await t(200); await page.locator('.dock-azioni .b-pieno').click({ position: { x: 26, y: 26 } }); await t(300);
   const attesa = ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null); await page.locator('.tasto', { hasText: 'Stacca' }).click(); const f = await attesa; await t(700);
   const s = await page.evaluate(() => ({ modo: finestrella.modo(), errore: finestrella.errore(), c: !!documentPictureInPicture.window })); vero('si apre la finestra vera', s.modo === 'documento' && s.c, s);
   const dentro = (fn, x) => page.evaluate(([g, y]) => { const d = documentPictureInPicture.window.document; return new Function('d', 'x', 'return (' + g + ')(d, x)')(d, y); }, [String(fn), x]);

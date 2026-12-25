@@ -58,18 +58,94 @@ function Delta({ v, dec = 1, unita = '' }) {
   return <b className="delta">{zero ? '=' : v > 0 ? '▲' : '▼'} {zero ? num(0, dec) : conSegno(v, dec)}{unita ? ' ' + unita : ''}</b>;
 }
 
+// ---------- lo scorrimento, letto una volta per fotogramma: lo seguono lo schermo in alto e la barra in basso ----------
+const scorri = (() => {
+  let raf = 0; const chi = new Set();
+  const passo = () => { raf = 0; const y = window.scrollY; chi.forEach(f => f(y)); };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(passo); }, { passive: true });
+  // il dito si è staccato e la pagina è ferma. Mentre scrivi il campo non si sposta: si assesta quando la tastiera si chiude
+  // (chiusa col gesto indietro il campo tiene il fuoco: conta la tastiera, cioè quanto schermo resta)
+  const fermi = new Set(), vv = window.visualViewport; let dopo = 0;
+  const scrive = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !!vv && vv.height * vv.scale < window.innerHeight - 120; };
+  const basta = () => { if (!scrive()) fermi.forEach(f => f(window.scrollY)); }, traPoco = () => { clearTimeout(dopo); dopo = setTimeout(basta, 400); };
+  if ('onscrollend' in window) { window.addEventListener('scrollend', basta, { passive: true }); document.addEventListener('focusout', traPoco); if (vv) vv.addEventListener('resize', traPoco); }
+  return { segui: f => { chi.add(f); return () => { chi.delete(f); }; }, allaFine: f => { fermi.add(f); return () => { fermi.delete(f); }; }, adesso: passo };
+})();
+
+// ---------- schermo vivo: resta sempre in vista e si stringe col dito ----------
+// La pagina gli spinge su il bordo sotto; il numero rimpicciolisce e va nella prima riga, la linea gli va accanto,
+// i dati sotto diventano una riga sola. Qui si misurano partenza e arrivo: il movimento è in style.css, da --p 0 a --p 1.
+const STRETTO = 5, STRETTO_SOLO = 3.625, CIFRA_STRETTA = 2.125; // rem
+let eraStretto = false; // com'era lo schermo un attimo fa: cambiando sezione, o se cambia altezza, resta così
+function useSchermoVivo(el) {
+  const misuraOra = useRef(null);
+  useLayoutEffect(() => {
+    const s = el.current, pagina = s.parentElement; let corsa = 0, base = 0, ultimo = -1, vista = 0;
+    const passo = y => {
+      vista = y; const q = y - base, p = corsa > 0 && q > 0 ? (q > corsa - .5 ? 1 : q / corsa) : 0; if (p === ultimo) return;
+      const dpr = window.devicePixelRatio || 1; ultimo = p; eraStretto = p === 1; s.style.setProperty('--p', p.toFixed(4)); s.style.setProperty('--giu', (Math.round(p * corsa * dpr) / dpr).toFixed(3) + 'px'); s.classList.toggle('stretto', p > .6); s.classList.toggle('mosso', p > 0);
+    };
+    // lasciato a metà si assesta da solo: tutto aperto o tutto stretto
+    const assesta = y => { const q = y - base; if (corsa > 0 && q > 2 && q < corsa - 2) window.scrollTo({ top: base + (q < corsa / 2 ? 0 : corsa), behavior: fxAcceso() ? 'smooth' : 'auto' }); };
+    const misura = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, px = (k, v) => s.style.setProperty(k, v.toFixed(2) + 'px'), stretto = eraStretto, prima = corsa ? base + corsa : null;
+      const H = s.offsetHeight, h = Math.min(H, (s.querySelector('.sc-sotto') ? STRETTO : STRETTO_SOLO) * rem), b = s.querySelector('.cifra b'), zero = b && b.querySelector('.cif-base'), linea = s.querySelector('.linea-posto');
+      base = pagina ? pagina.offsetTop : 0;
+      // pagina che scorre poco: le si allunga il fondo quanto basta per finire di stringerlo; se ci sta tutta, resta aperto
+      const extra = parseFloat(pagina.style.getPropertyValue('--coda')) || 0, avanza = document.documentElement.scrollHeight - extra - window.innerHeight - base;
+      corsa = H - h < 12 || avanza < 4 ? 0 : H - h; const coda = corsa ? Math.max(0, Math.ceil(corsa - avanza)) : 0;
+      if (coda !== extra) pagina.style.setProperty('--coda', coda + 'px');
+      px('--H', H); px('--h', corsa ? h : H);
+      const radice = document.documentElement.style, alta = h.toFixed(1) + 'px'; if (radice.getPropertyValue('--sch-h') !== alta) radice.setProperty('--sch-h', alta); // fin dove sfuma la pagina sotto lo schermo
+      if (b) {
+        const fz = parseFloat(getComputedStyle(b).fontSize), k = Math.min(1, CIFRA_STRETTA * rem / fz), riga = b.offsetTop + (zero ? zero.offsetTop : fz * .82);
+        s.style.setProperty('--k', k.toFixed(4)); px('--perno', riga - b.offsetTop); px('--dy', .75 * rem + fz * k * .84 - riga); px('--du', -b.offsetWidth * (1 - k));
+        // un nome lungo che va a capo non si rimpicciolisce: sfuma in quello su una riga
+        s.classList.toggle('a-capo', b.classList.contains('testo') && b.offsetHeight > fz * 1.8);
+        const unita = b.nextElementSibling; px('--lato', Math.max(0, s.clientWidth - b.offsetLeft - b.offsetWidth * k - (unita ? unita.offsetWidth + .375 * rem : 0) - 2 * rem));
+      }
+      if (linea) { px('--ly', linea.offsetTop); px('--lh', linea.offsetHeight); px('--lw', linea.offsetWidth); }
+      // era stretto: resta stretto. Schermo nuovo: si parte da qui sotto. Stesso schermo, altra altezza: i contenuti restano fermi
+      // dov'erano; di solito li ha già tenuti fermi il browser (scroll anchoring), se no ci si sposta della differenza
+      if (stretto && corsa) {
+        const ora = base + corsa, y = window.scrollY, giu = Math.abs(y - vista) < .5 && prima != null ? ora - prima : 0, dove = prima == null ? Math.ceil(ora - .01) : Math.max(ora, y + giu);
+        if (Math.abs(dove - y) >= .5) window.scrollTo(0, dove);
+      }
+      ultimo = -1; passo(window.scrollY);
+    };
+    misuraOra.current = misura;
+    const via = scorri.segui(passo), via2 = scorri.allaFine(assesta), ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(misura);
+    if (ro) { ro.observe(s); ro.observe(pagina); } window.addEventListener('resize', misura);
+    return () => { via(); via2(); if (ro) ro.disconnect(); window.removeEventListener('resize', misura); };
+  }, []);
+  useLayoutEffect(() => { misuraOra.current(); });
+}
+const inCima = () => window.scrollTo({ top: 0, behavior: fxAcceso() ? 'smooth' : 'auto' });
+// stretto, un tocco lo riapre: si torna in cima
+const tornaSu = e => { if (e.currentTarget.classList.contains('stretto')) inCima(); };
+
 // ---------- schermo: in cima a ogni pagina, prima il numero che conta ----------
 const TastiCtx = createContext(null); // i tasti delle sezioni stanno subito sotto lo schermo
-function Testa({ etichetta, lato, valore, unita, misura, children }) {
-  const tasti = useContext(TastiCtx);
+// "sedute, sett. 5" → "sedute": la parola che resta quando lo schermo è stretto
+const parolaCorta = x => x.c != null ? x.c : String(x.e || '').split(/[,·(]/)[0].trim().split(' ').slice(0, 2).join(' ');
+function Testa({ etichetta, breve, lato, valore, unita, misura, children, corto }) {
+  const tasti = useContext(TastiCtx), el = useRef(null);
+  useSchermoVivo(el);
   const lungo = String(valore == null ? '' : valore).length;
+  const figli = React.Children.toArray(children), linea = figli.find(c => c.type === Linea), sec = figli.find(c => c.type === Secondari);
+  const voci = corto || (sec ? (sec.props.voci || []).filter(Boolean) : []);
   return (
     <React.Fragment>
-      <header className="schermo">
+      <header className="schermo vivo" ref={el} onClick={tornaSu}>
         <div className="sch-alto"><span>{etichetta}</span>{lato != null && <span>{lato}</span>}</div>
         {valore != null && (valore === '—' ? <div className="cifra media"><b className="testo">Nessun dato</b></div>
-          : <div className={cx('cifra', misura === 'medio' ? 'media' : lungo > 7 ? 'media' : lungo > 5 && 'alta')}><b className={/^[\d.,:%\s−+–/-]+$/.test(String(valore)) ? undefined : 'testo'}><Cifre t={valore} /></b>{unita && <span>{unita}</span>}</div>)}
-        {children}
+          : <div className={cx('cifra', misura === 'medio' ? 'media' : lungo > 7 ? 'media' : lungo > 5 && 'alta')}><b className={/^[\d.,:%\s−+–/-]+$/.test(String(valore)) ? undefined : 'testo'}><Cifre t={valore} /><i className="cif-base" /></b>{unita && <span>{unita}</span>}</div>)}
+        {figli.map(c => c.type === Linea ? <div key="linea" className="linea-posto">{c}</div> : c)}
+        <div className="sch-corto" aria-hidden="true">
+          {typeof valore === 'string' && /[a-z]/i.test(valore) && <b className="sc-testo">{valore}</b>}
+          {linea ? <div className="sc-linea">{linea}</div> : <span className="sc-lato">{breve || etichetta}</span>}
+          {voci.length > 0 && <div className="sc-sotto">{voci.map((x, i) => <span key={i}><b>{x.v}</b>{parolaCorta(x) ? ' ' + parolaCorta(x) : ''}</span>)}</div>}
+        </div>
       </header>
       {tasti}
     </React.Fragment>
@@ -123,11 +199,14 @@ function Tr({ col, onClick, classe, children, etichetta }) {
 }
 
 // ---------- bottoni: il bottone dice cosa fa; solo il principale è arancio ----------
-function Bottone({ tipo = 'neutro', icona, children, onClick, disabled, largo, alto, sotto, etichetta, cresce }) {
+function Bottone({ tipo = 'neutro', icona, children, onClick, disabled, largo, alto, sotto, etichetta, cresce, corto }) {
+  // nella barra raccolta resta una parola: quella data o la prima scritta sul tasto
+  const breve = tipo === 'pieno' ? corto || React.Children.toArray(children).filter(x => typeof x !== 'object').join('').split(' ')[0] || null : null;
   return (
     <button type="button" className={cx('b', 'b-' + tipo, !children && 'b-icona', largo && 'b-largo', (alto || sotto) && 'b-alto', cresce && 'cresce')} onClick={onClick} disabled={disabled} aria-label={etichetta}>
       {sotto ? <React.Fragment><span>{children}</span><small>{sotto}</small></React.Fragment>
-        : <React.Fragment>{icona && <Icona nome={icona} size={18} />}{children}</React.Fragment>}
+        : <React.Fragment>{icona && <Icona nome={icona} size={18} />}{breve ? <span>{children}</span> : children}</React.Fragment>}
+      {breve && <em className={cx('b-corto', breve.length > 7 && 'lunga')} aria-hidden="true">{breve}</em>}
     </button>
   );
 }
@@ -197,6 +276,52 @@ function Linea({ punti, altezza = 72, riferimento }) {
     </svg>
   );
 }
+
+// ---------- la barra in basso: intera in cima alla pagina, due tondi a sinistra mentre scorri ----------
+// Si cambia solo una classe: la pagina non si ridisegna mentre il dito si muove.
+const barra = (() => {
+  let el = null, aperta = false, fissa = false, y0 = 0, cima = 0;
+  const metti = si => {
+    if (!el) return; si = si && !!el.querySelector('.dock-nav');
+    if (el.classList.contains('raccolta') === si) return;
+    el.classList.toggle('raccolta', si); const b = el.querySelector('.dock-apri'); if (b) { b.setAttribute('aria-expanded', String(!si)); b.tabIndex = si ? 0 : -1; } // a barra intera è solo il disegno sopra «Impostazioni»
+  };
+  const passo = yy => {
+    const y = yy - cima;
+    if (fissa) metti(false);
+    else if (y < 12) { aperta = false; metti(false); }
+    else if (aperta) { if (Math.abs(y - y0) > 24) { aperta = false; metti(true); } }
+    else if (y > 40) metti(true);
+  };
+  scorri.segui(passo);
+  document.addEventListener('pointerdown', e => { if (aperta && el && !el.contains(e.target)) { aperta = false; metti(window.scrollY - cima > 40); } });
+  return { collega: n => { el = n; }, tieni: si => { fissa = si; aperta = false; passo(window.scrollY); }, apri: () => { aperta = true; y0 = window.scrollY - cima; metti(false); }, controlla: () => { const p = document.querySelector('.pagina'); cima = p ? p.offsetTop : 0; passo(window.scrollY); } };
+})();
+// ---------- cambio di pagina: lo schermo di prima diventa quello nuovo invece di saltare ----------
+// La pagina nuova si disegna un attimo dopo il tocco: chi arriva in quell'attimo (un altro tasto, il tasto indietro)
+// la fa disegnare subito e agisce su quella.
+const passaggio = (() => {
+  let attesa = null; const zitto = () => {}; // un passaggio nuovo interrompe quello prima: non è un errore
+  const subito = () => { if (attesa) attesa(); };
+  const vai = f => {
+    subito();
+    if (!document.startViewTransition || !fxAcceso() || document.visibilityState !== 'visible') { f(); return; }
+    let t = 0; const fai = () => { if (attesa !== fai) return; attesa = null; clearTimeout(t); ReactDOM.flushSync(f); };
+    attesa = fai; t = setTimeout(fai, 800); const v = document.startViewTransition(fai); v.ready.catch(zitto); v.finished.catch(zitto);
+  };
+  return { vai, subito };
+})();
+// ---------- doppio tocco: se al primo colpo sotto il dito è cambiato qualcosa (pagina nuova, finestra, card, barra
+// che si apre), il secondo cadrebbe su un tasto che non hai scelto: non conta. Sullo stesso tasto valgono tutti e due. ----------
+(() => {
+  let prima = null;
+  document.addEventListener('click', e => {
+    if (!e.detail) return; // dalla tastiera
+    const l = e.target.closest('label'), chi = (l && l.control) || e.target.closest('button, a, input, select, textarea') || e.target; // l'etichetta e il suo campo sono lo stesso tasto
+    if (prima && prima.chi !== chi && e.timeStamp - prima.t < 400 && Math.abs(e.clientX - prima.x) < 24 && Math.abs(e.clientY - prima.y) < 24) { e.stopPropagation(); e.preventDefault(); return; }
+    prima = { chi, x: e.clientX, y: e.clientY, t: e.timeStamp };
+  }, true);
+})();
 
 // ---------- azioni della pagina: finiscono nella barra scura in basso ----------
 const DockCtx = createContext(null);

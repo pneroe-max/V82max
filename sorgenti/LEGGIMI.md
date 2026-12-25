@@ -24,7 +24,7 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
 | 17_riepilogo | il «quadro», cioè cosa dice lo schermo in questo momento, e il riepilogo di fine seduta |
 | 18_finestrella | la finestrella: video disegnato sul telefono, finestra vera sul computer |
 | 19_avvisi | fine recupero: suono, vibrazione, avviso del telefono coi suoi tasti |
-| 30–34 | icone, pezzi comuni, conferme, schermo e tasti della seduta, pillola/card/tabellone |
+| 30–34 | icone, pezzi comuni, conferme, schermo e tasti della seduta, pillola/card/tabellone. In 31_pezzi anche lo schermo che si stringe, la barra che si raccoglie, i cambi di pagina e la regola del doppio tocco |
 | 40–46 | le pagine |
 | 90_app | navigazione, barra in basso, tema |
 | style.css | tutti i colori e le misure: nel codice solo classi |
@@ -42,13 +42,18 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
 - Sullo stesso indirizzo vivono altre app: service worker, copie e avvisi toccano solo quello che è di questa (`registration.scope`, prefisso `v8-shell-`).
 - Il simbolo ▶/⏸ sopra la finestrella segue il video vero: in pausa si disegna l'ultimo fotogramma e poi si ferma il video.
 - `overflow-x: hidden` e `overscroll-behavior` stanno solo su `html`: sul `body` bloccavano lo scorrimento (v25.1).
+- **Lo schermo in alto resta sempre in vista** (`.vivo`, uno per pagina, figlio diretto di `.pagina`). `useSchermoVivo` misura partenza e arrivo e, mentre scorri, scrive solo `--p` (0 intero, 1 stretto) e `--giu`; il movimento sta tutto in `style.css`. React non ridisegna niente mentre il dito si muove.
+- Lasciato a metà si assesta da solo, tranne con la tastiera aperta. Stretto resta stretto anche se cambi sezione o se cambia altezza: di solito i contenuti li tiene fermi il browser (scroll anchoring), ci si sposta noi solo se non l'ha fatto lui, altrimenti la pagina cammina il doppio.
+- **La barra in basso** è intera in cima alla pagina e diventa due tondi quando scorri: si cambia solo la classe `raccolta`. Con la card della seduta aperta resta intera (`barra.tieni`). Dove non ci sono le pagine (seduta, dieta, riepilogo, editor) non si raccoglie.
+- **I cambi di pagina passano da `passaggio.vai`.** La pagina nuova si disegna un attimo dopo: chi arriva in quell'attimo (il tasto indietro, un altro tasto) chiama prima `passaggio.subito()`.
+- **Doppio tocco**: se al primo colpo sotto il dito è cambiato qualcosa, il secondo (entro 400 ms, stesso posto) non conta. Sullo stesso tasto i colpi contano tutti. Nelle prove, fra due clic allo stesso posto si aspetta.
 - Un arancio pieno per schermata. Giallo = attenzione, rosso = pericolo, righe diagonali = spento, scelto = grigio più carico.
 - Focus blur: 280 ms, parte solo quando cambiano i tasti, mai per una cifra.
 - I file della cartella `consegne/` sono pubblici: niente dati personali.
 
 ## Prove (`test/`)
 
-Servono due cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice, e `test/vecchia/`, con `index.html`, `sw.js` e `manifest.json` della versione prima (per provare il passaggio).
+Servono tre cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`).
 
 `NODE_PATH=… node test/prova_<nome>.js`, con Playwright. Quelle della finestrella vogliono Chrome vero e uno schermo finto: `xvfb-run -a node test/…`.
 
@@ -63,10 +68,13 @@ Servono due cartelle che non stanno nel repo: `sito/`, con le icone e i collegam
 | prova_aspetto | contrasto di ogni scritta nei due temi, niente che esce di lato, tasti abbastanza grandi |
 | prova_sovrapposte | nessuna scritta sopra un'altra: ogni esercizio, in ogni stato, su 8 telefoni |
 | prova_tocco | scorrimento, passaggio di esercizio, focus blur, tema dal primo fotogramma |
+| prova_vivo | schermo che si stringe e barra che si raccoglie: ogni pagina, 5 telefoni e misure di testo, col dito |
+| prova_cambi | cambio di sezione con lo schermo stretto, doppio tocco, indietro due volte, card dalla barra raccolta, tastiera |
 | prova_sw | passaggio dalla versione prima coi dati, senza rete, avviso e suoi tasti |
 | pip, tasti_veri, prova_dietro | la finestrella in Chrome vero, coi tasti premuti davvero, anche con l'app dietro |
 | prova_finestra | le strade storte: rifiutata, senza risposta, chiusa dal sistema, scheda sparita |
 | prova_doc | la finestra vera del computer |
 | prova_origine | un'altra app sullo stesso indirizzo non viene toccata |
+| prova_esempio | `esempio.js`: la stessa app in una pagina sola coi dati finti, per far vedere una novità prima di pubblicarla |
 
 Android non si può provare da qui: quello che riguarda il telefono si prova sul telefono.

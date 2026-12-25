@@ -11,7 +11,7 @@
  *  - avviso di fine recupero: i suoi tasti arrivano qui e tornano all'app
  */
 
-const VERSION     = 'v12.0';
+const VERSION     = 'v13.0';
 const SHELL_CACHE = 'v8-shell-' + VERSION;
 const IMG_CACHE   = 'v8-img';    // volutamente NON versionata: le foto non cambiano
 const FONT_CACHE  = 'v8-font';

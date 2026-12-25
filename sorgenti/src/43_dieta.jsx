@@ -14,6 +14,7 @@ function Macro({ nome, v, obiettivo }) {
     </div>
   );
 }
+const macroCorti = t => [{ v: 'P ' + intero(t.p), c: '' }, { v: 'C ' + intero(t.c), c: '' }, { v: 'G ' + intero(t.f), c: 'g' }];
 function TreMacro({ tot, target }) {
   const t = target || {};
   return <div className="macro-gruppo"><Macro nome="Proteine" v={tot.p} obiettivo={t.p} /><Macro nome="Carboidrati" v={tot.c} obiettivo={t.c} /><Macro nome="Grassi" v={tot.f} obiettivo={t.f} /></div>;
@@ -73,7 +74,7 @@ function DietaOggi() {
   const grammi = (mi, ii, v) => { const n = JSON.parse(JSON.stringify(d)); n.meals[mi].items[ii].g = v; salvaDieta(n); rinfresca(); };
   return (
     <div className="pagina">
-      <Testa etichetta={'Dieta · giorno di ' + o.tipo} valore={intero(tot.kcal)} unita="kcal">
+      <Testa etichetta={'Dieta · ' + o.tipo} corto={macroCorti(tot)} valore={intero(tot.kcal)} unita="kcal">
         <Confronto>
           <span>{d.name}</span>
           {obiettivo ? <span>obiettivo <b>{intero(obiettivo)}</b></span> : null}
@@ -144,7 +145,7 @@ function EditorDieta({ dieta }) {
   const numero = v => v.replace(/[^0-9.,]/g, '').replace(',', '.');
   return (
     <div className="pagina">
-      <Testa etichetta="Modifica dieta" valore={intero(tot.kcal)} unita="kcal">
+      <Testa etichetta="Modifica dieta" corto={macroCorti(tot)} valore={intero(tot.kcal)} unita="kcal">
         <Confronto>{obiettivo ? <React.Fragment><span>obiettivo <b>{intero(obiettivo)}</b></span><Delta v={Math.round(tot.kcal - obiettivo)} dec={0} unita="kcal" /></React.Fragment> : <span>scrivi l'obiettivo qui sotto</span>}</Confronto>
         <TreMacro tot={tot} target={tgt} />
       </Testa>
@@ -251,7 +252,7 @@ function ElencoDiete() {
     <React.Fragment>
       <Testa etichetta="Dieta di oggi" lato={oggi.tipo ? 'giorno di ' + oggi.tipo : null} valore={kOggi != null ? intero(kOggi) : '—'} unita="kcal">
         <Confronto><span>{oggi.dieta ? oggi.dieta.name : 'Creane una o importa un file .v8d.'}</span></Confronto>
-        {auto && c.on && c.off && <Secondari voci={[{ v: intero(dietTotals(c.on).kcal), e: 'giorni di allenamento' }, { v: intero(dietTotals(c.off).kcal), e: 'giorni di riposo' }]} />}
+        {auto && c.on && c.off && <Secondari voci={[{ v: intero(dietTotals(c.on).kcal), e: 'giorni di allenamento', c: 'allenamento' }, { v: intero(dietTotals(c.off).kcal), e: 'giorni di riposo', c: 'riposo' }]} />}
       </Testa>
       <Sezione titolo="Diete" lato={lista.length + (lista.length === 1 ? ' salvata' : ' salvate')}>
         {lista.length === 0 ? <p className="vuoto">Nessuna dieta. Creane una o importa un file .v8d.</p> : (

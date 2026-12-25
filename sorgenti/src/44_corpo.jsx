@@ -28,9 +28,9 @@ function CorpoPeso() {
         </Confronto>
         {a.sett.length > 1 && <Linea punti={a.sett.map(w => a.peso[w].media)} altezza={88} />}
         <Secondari voci={[
-          { v: questa[oggi] ? num(questa[oggi], 1) : '—', e: 'kg oggi' },
-          { v: ORDINE_GIORNI.filter(g => parseFloat(questa[g]) > 0).length + ' di 7', e: 'pesate questa settimana' },
-          { v: a.f.label, e: a.f.testo }
+          { v: questa[oggi] ? num(questa[oggi], 1) : '—', e: 'kg oggi', c: 'oggi' },
+          { v: ORDINE_GIORNI.filter(g => parseFloat(questa[g]) > 0).length + ' di 7', e: 'pesate questa settimana', c: 'pesate' },
+          { v: a.f.label, e: a.f.testo, c: '' }
         ]} />
       </Testa>
       <Sezione titolo={'Settimana ' + sett} lato="tocca un giorno e scrivi i chili">
@@ -110,7 +110,7 @@ function CorpoMisure() {
           {comp ? <React.Fragment><Stato tipo="info">{gB.t}</Stato>{bmi > 27 && <Stato tipo="att">Probabile {num(comp.bf + 2.5, 1)}–{num(comp.bf + 4.5, 1)} %</Stato>}</React.Fragment>
             : <span>Servono altezza, vita e collo.</span>}
         </Confronto>
-        {comp && <Secondari voci={[{ v: num(comp.ffmi, 1), e: 'FFMI · ' + gF.t }, { v: num(comp.ffm, 1), e: 'kg di massa magra' }, { v: h ? intero(h) : '—', e: 'cm di altezza' }]} />}
+        {comp && <Secondari voci={[{ v: num(comp.ffmi, 1), e: 'FFMI · ' + gF.t, c: 'FFMI' }, { v: num(comp.ffm, 1), e: 'kg di massa magra', c: 'kg magri' }, { v: h ? intero(h) : '—', e: 'cm di altezza', c: 'cm' }]} />}
       </Testa>
       {comp && <p className="testo-lungo">Stima Navy da vita, collo e altezza: sbaglia di <b>3–4 punti</b>{bmi > 27 ? ' e con molto muscolo legge basso' : ''}. Guarda come si muove nel tempo.</p>}
       <Sezione titolo="Ultima rilevazione" lato={date.length > 1 ? 'rispetto al ' + date[0] : null}>
@@ -160,12 +160,12 @@ function CorpoCalorie() {
   const ok = settimane >= 2 && intake > 0;
   return (
     <React.Fragment>
-      <Testa etichetta="Mantenimento stimato · al giorno" valore={ok ? intero(tdee) : '—'} unita="kcal">
+      <Testa etichetta="Mantenimento stimato · al giorno" breve="Mantenimento" valore={ok ? intero(tdee) : '—'} unita="kcal">
         <Confronto>
           {ok ? <React.Fragment><span>mangi in media <b>{intero(intake)}</b></span><Delta v={Math.round(intake - tdee)} dec={0} unita="kcal" /></React.Fragment>
             : <span>Servono 2 settimane di peso e le calorie qui sotto. Hai {n} {n === 1 ? 'settimana' : 'settimane'}.</span>}
         </Confronto>
-        {ok && <Secondari voci={[{ v: conSegno(kgS, 2), e: 'kg a settimana' }, { v: settimane, e: 'settimane lette (' + primo.w + '→' + ultimo.w + ')' }]} />}
+        {ok && <Secondari voci={[{ v: conSegno(kgS, 2), e: 'kg a settimana', c: 'kg a sett.' }, { v: settimane, e: 'settimane lette (' + primo.w + '→' + ultimo.w + ')', c: 'settimane' }]} />}
       </Testa>
       <Sezione titolo="Verifica calorie" lato={'fase ' + a.f.label.toLowerCase()}>
         <div className="colonna"><AvvisoCalorie sempre onFatto={rinfresca} /></div>
@@ -218,7 +218,7 @@ function CorpoRecupero() {
             {recAllarme(ult) ? <Stato tipo="att">{parseFloat(ult.sonno) < 7 ? 'Sonno sotto 7 ore' : 'Energia sotto 5'}</Stato> : <Stato tipo="ok">Recupero a posto</Stato>}
           </React.Fragment> : <span>Compila una volta a settimana.</span>}
         </Confronto>
-        {ult && <Secondari voci={[{ v: ult.energia || '—', e: 'energia su 10' }, { v: ult.recupero || '—', e: 'recupero su 10' }, { v: ult.stress || '—', e: 'stress su 10' }]} />}
+        {ult && <Secondari voci={[{ v: ult.energia || '—', e: 'energia su 10', c: 'energia' }, { v: ult.recupero || '—', e: 'recupero su 10', c: 'recupero' }, { v: ult.stress || '—', e: 'stress su 10', c: 'stress' }]} />}
       </Testa>
       {ult && recAllarme(ult) && prima && recAllarme(prima) && <p className="testo-lungo"><b>Due settimane di fila sotto soglia:</b> riduci lo stimolo oppure aggiungi 100 kcal di carboidrati.</p>}
       <Sezione titolo="Settimane" lato="tocca per compilare">

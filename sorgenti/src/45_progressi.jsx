@@ -54,7 +54,7 @@ function ProgVolume({ att }) {
   const max = Math.max(VOL_RANGES.max, ...righe.map(x => x.v));
   return (
     <React.Fragment>
-      <Testa etichetta={'Serie allenanti · settimana ' + w} valore={num(tot, tot % 1 ? 1 : 0)} unita="serie">
+      <Testa etichetta={'Serie allenanti · settimana ' + w} breve={'settimana ' + w} valore={num(tot, tot % 1 ? 1 : 0)} unita="serie">
         <Confronto>{totPrima != null && <React.Fragment><span>settimana prima <b>{num(totPrima, totPrima % 1 ? 1 : 0)}</b></span><Delta v={tot - totPrima} dec={0} /></React.Fragment>}{righe.length > 0 && <Stato tipo={sotto ? 'att' : 'ok'}>{sotto ? sotto + ' muscoli sotto 10' : 'Tutti tra 10 e 20'}</Stato>}</Confronto>
       </Testa>
       <Scelte etichetta="Settimana" voci={cfg.weeks.map(x => ({ id: x, nome: String(x) }))} valore={w} onChange={x => setW(Number(x))} />
@@ -81,7 +81,7 @@ function ProgStalli({ att }) {
   const fermi = lista.filter(x => x.stato === 'fermo').length, lenti = lista.filter(x => x.stato === 'rallentato').length;
   return (
     <React.Fragment>
-      <Testa etichetta="Esercizi fermi · ultime 3 sedute" valore={String(fermi)} unita={'di ' + lista.length}>
+      <Testa etichetta="Esercizi fermi · ultime 3 sedute" breve="esercizi fermi" valore={String(fermi)} unita={'di ' + lista.length}>
         <Confronto>{lenti > 0 && <Stato tipo="att">{lenti} rallentano</Stato>}{fermi === 0 && lista.length > 0 && <Stato tipo="ok">Nessuno fermo</Stato>}</Confronto>
       </Testa>
       <Sezione titolo="Esercizi" lato="massimale stimato, ultime 3 contro prima">
@@ -132,7 +132,7 @@ function ProgStorico({ att }) {
   const ultimo = archivio[0];
   return (
     <React.Fragment>
-      <Testa etichetta={'Blocco in corso · ' + att.label} valore={intero(ora.tonnellaggio / 1000)} unita="tonnellate">
+      <Testa etichetta={'Blocco in corso · ' + att.label} breve="blocco in corso" valore={intero(ora.tonnellaggio / 1000)} unita="tonnellate">
         <Confronto><span><b>{ora.sessioni}</b> sedute · <b>{ora.serie}</b> serie</span>{ultimo && <span>blocco prima <b>{intero(ultimo.tonnellaggio / 1000)} t</b></span>}</Confronto>
         {ora.primo && <Confronto><span>dal {dataBreve(ora.primo)} al {dataBreve(ora.ultimo)}</span></Confronto>}
       </Testa>

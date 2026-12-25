@@ -164,9 +164,9 @@ function Oggi() {
         </Confronto>
         {a.punti.length > 1 && <Linea punti={a.punti} altezza={48} />}
         <Secondari voci={[
-          { v: a.f.label, e: 'fase' },
+          { v: a.f.label, e: 'fase', c: '' },
           s && { v: (s.totGiorni - s.restaSett) + '/' + s.totGiorni, e: 'sedute, sett. ' + s.week },
-          tot && { v: intero(tot.kcal), e: 'kcal oggi' }
+          tot && { v: intero(tot.kcal), e: 'kcal oggi', c: 'kcal' }
         ]} />
       </Testa>
 

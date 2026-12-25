@@ -66,8 +66,8 @@ function chiediPersistenza(cb) {
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persisted().then(function (gia) {
         if (gia) { if (cb) cb(true); return; }
-        navigator.storage.persist().then(function (ok) { if (cb) cb(ok); });
-      });
+        navigator.storage.persist().then(function (ok) { if (cb) cb(ok); }).catch(function () {});
+      }).catch(function () {});
     } else if (cb) cb(null);
   } catch (e) { if (cb) cb(null); }
 }
