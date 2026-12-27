@@ -63,14 +63,17 @@ function Delta({ v, dec = 1, unita = '' }) {
 const tastieraSu = () => { const v = window.visualViewport; return !!v && v.height * v.scale < window.innerHeight - 120; };
 // ---------- lo scorrimento, letto una volta per fotogramma: lo seguono lo schermo in alto e la barra in basso ----------
 const scorri = (() => {
-  let raf = 0; const chi = new Set();
+  let raf = 0, mossa = 0; const chi = new Set();
   const passo = () => { raf = 0; const y = window.scrollY; chi.forEach(f => f(y)); };
-  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(passo); }, { passive: true });
+  window.addEventListener('scroll', () => { mossa = performance.now(); if (!raf) raf = requestAnimationFrame(passo); }, { passive: true });
   // il dito si è staccato e la pagina è ferma. Mentre scrivi il campo non si sposta: si assesta quando la tastiera si chiude
-  const fermi = new Set(), vv = window.visualViewport; let dopo = 0;
+  // Finché il dito è giù o la pagina corre non si tocca niente, se no la pagina scappa da sotto il dito
+  const fermi = new Set(), vv = window.visualViewport; let dopo = 0, dito = false;
   const scrive = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && tastieraSu(); };
-  const basta = () => { if (!scrive()) fermi.forEach(f => f(window.scrollY)); }, traPoco = () => { clearTimeout(dopo); dopo = setTimeout(basta, 400); };
-  if ('onscrollend' in window) { window.addEventListener('scrollend', basta, { passive: true }); document.addEventListener('focusout', traPoco); if (vv) vv.addEventListener('resize', traPoco); }
+  const assesta = () => { if (!scrive()) fermi.forEach(f => f(window.scrollY)); };
+  const traPoco = (giri = 0) => { clearTimeout(dopo); dopo = setTimeout(() => { if ((dito && giri < 8) || performance.now() - mossa < 150) traPoco(giri + 1); else assesta(); }, 400); }; // otto giri: se chi è stato toccato sparisce, il dito che si alza non lo dice nessuno
+  ['touchstart', 'touchend', 'touchcancel'].forEach(e => window.addEventListener(e, ev => { dito = ev.touches.length > 0; }, { passive: true, capture: true }));
+  if ('onscrollend' in window) { window.addEventListener('scrollend', () => { if (dito) traPoco(); else assesta(); }, { passive: true }); document.addEventListener('focusout', e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) traPoco(); }); if (vv) vv.addEventListener('resize', () => traPoco()); }
   return { segui: f => { chi.add(f); return () => { chi.delete(f); }; }, allaFine: f => { fermi.add(f); return () => { fermi.delete(f); }; }, adesso: passo };
 })();
 

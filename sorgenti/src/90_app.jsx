@@ -108,4 +108,6 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<ErrorBoundary><BackStackProvider><App /></BackStackProvider></ErrorBoundary>);
+// con l'app già in piedi e il telefono libero si montano i movimenti: chi apre la seduta li trova pronti
+setTimeout(() => (window.requestIdleCallback || (f => f()))(() => { void MOTI.squat; }, { timeout: 4000 }), 1500);
 if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

@@ -300,7 +300,7 @@ function EsercizioCerca({ onPick }) {
       <Campo etichetta="Cerca"><input type="search" value={q} onChange={e => { setQ(e.target.value); setQuanti(40); }} placeholder="panca, squat, curl…" /></Campo>
       <Scelte etichetta="Muscolo" voci={[{ id: '', nome: 'Tutti' }].concat(VOL_MUSCLES.map(m => ({ id: m, nome: NOMI_MUSCOLI[m] || m })))} valore={tag} onChange={v => { setTag(v); setQuanti(40); }} />
       <Sezione titolo="Risultati" lato={lista.length + ' esercizi'}>
-        <Celle>{lista.slice(0, quanti).map(e => <Riga key={e.id} prima={<Immagine ex={e} classe="miniatura" />} nome={e.name} sotto={[(e.tags || [])[0] && (NOMI_MUSCOLI[e.tags[0]] || e.tags[0]), e.equip, motoDi(e) && 'in 3D'].filter(Boolean).join(' · ')} onClick={() => onPick(e)} />)}</Celle>
+        <Celle>{lista.slice(0, quanti).map(e => <Riga key={e.id} prima={<Immagine ex={e} classe="miniatura" />} nome={e.name} sotto={[(e.tags || [])[0] && (NOMI_MUSCOLI[e.tags[0]] || e.tags[0]), e.equip].filter(Boolean).join(' · ')} onClick={() => onPick(e)} />)}</Celle>
         {lista.length > quanti && <Bottone largo onClick={() => setQuanti(quanti + 60)}>Mostrane altri {Math.min(60, lista.length - quanti)}</Bottone>}
       </Sezione>
     </React.Fragment>

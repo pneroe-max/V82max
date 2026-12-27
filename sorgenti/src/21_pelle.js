@@ -133,7 +133,8 @@ function faiPelle3(corpo3, MODELLO3) {
     const n = l.length, m = new Array(n).fill(0), d = []; for (let i = 0; i < n - 1; i++) d.push((y[i + 1] - y[i]) / (l[i + 1] - l[i])); for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]); m[0] = d[0]; m[n - 1] = d[n - 2];
     return x => { let i = 0; while (i < n - 2 && x > l[i + 1]) i++; const h = l[i + 1] - l[i], t = (x - l[i]) / h, a = t * t, b = a * t; return (2 * b - 3 * a + 1) * y[i] + (b - 2 * a + t) * h * m[i] + (3 * a - 2 * b) * y[i + 1] + (b - a) * h * m[i + 1]; };
   };
-  const NOMI_MUS = []; MODELLO3.tratti.forEach(t => { if (NOMI_MUS.indexOf(t.m) < 0) NOMI_MUS.push(t.m); });
+  // c: un tratto che fa solo rilievo ma ha un nome suo, così si può accendere (il collo)
+  const NOMI_MUS = []; for (const k of ['m', 'c']) MODELLO3.tratti.forEach(t => { if (t[k] != null && NOMI_MUS.indexOf(t[k]) < 0) NOMI_MUS.push(t[k]); });
   const VUOTO = NOMI_MUS.indexOf(''), UNIONE = 26;
   function fasci(M) {
     const vivi = []; for (let v = 0; v < M.NF; v++) if (M.pf[v * 3] > -.004) vivi.push(v); const P = M.pf, gruppi = [], parenti = [];
@@ -144,7 +145,7 @@ function faiPelle3(corpo3, MODELLO3) {
       for (let g = 0; g < 3; g++) { const o = S.map(q => q.slice()); for (let i = 1; i < n; i++) for (let k = 0; k < 3; k++) S[i][k] = o[i][k] * .5 + (o[i - 1][k] + o[i + 1][k]) * .25; }
       for (let i = 1; i <= n; i++) S[i][4] = S[i - 1][4] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1], S[i][2] - S[i - 1][2]);
       const W = Math.max(...S.map(q => q[3])), lo = [9, 9, 9], hi = [-9, -9, -9]; S.forEach(q => { for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k] - 1.8 * W); hi[k] = Math.max(hi[k], q[k] + 1.8 * W); } });
-      return { id, S: new Float32Array(S.flat()), n, g: gruppi.indexOf(t.n), p: parenti.indexOf(t.f), m: NOMI_MUS.indexOf(t.m), W, L: S[n][4] + (t.q > 2 ? 2 * W : 0), lo, hi, t0: t.t[0], t1: t.t[1], pe: t.pe * C.RAD, so: t.so, h: t.h, q: t.q };
+      return { id, S: new Float32Array(S.flat()), n, g: gruppi.indexOf(t.n), p: parenti.indexOf(t.f), m: NOMI_MUS.indexOf(t.m), nome: NOMI_MUS.indexOf(t.c || t.m), W, L: S[n][4] + (t.q > 2 ? 2 * W : 0), lo, hi, t0: t.t[0], t1: t.t[1], pe: t.pe * C.RAD, so: t.so, h: t.h, q: t.q };
     });
   }
   // dove sta un punto rispetto a un tratto, in mezze larghezze: di lato (col segno), oltre la fine (sotto zero se è dentro), quanto è lungo, mezza larghezza
@@ -202,7 +203,7 @@ function faiPelle3(corpo3, MODELLO3) {
           }
           ve /= pt; vr /= pt; fi /= pt;
           const s = Math.min(fuori, vic), ss = Math.min(fuori, fam ? vic + .9 : vic), g = Math.min(1, s / (lar * .72)), gonfio = 1 - (1 - g) * (1 - g), so = Math.exp(-(ss * ss) / 6.5);
-          A.mus[t] = f.m; A.orlo[t] = Math.min(255, U * (1 + 3 * ch) * 20); A.solco[t] = 255 * (.5 * (1 - Math.exp(-ss / 3)) + .5 * gonfio); A.ventre[t] = ve * 255; A.fibra[t] = Math.min(255, Math.max(0, ((fi - .5) * 1.75 + .5) * 255)); H[t] = (f.h * gonfio - .9 * so) * (f.q > 2 ? .45 + .55 * vr : vr); HF[t] = (fi - .5) * ve * Math.min(1, s / 2.5);
+          A.mus[t] = f.nome; A.orlo[t] = Math.min(255, U * (1 + 3 * ch) * 20); A.solco[t] = 255 * (.5 * (1 - Math.exp(-ss / 3)) + .5 * gonfio); A.ventre[t] = ve * 255; A.fibra[t] = Math.min(255, Math.max(0, ((fi - .5) * 1.75 + .5) * 255)); H[t] = (f.h * gonfio - .9 * so) * (f.q > 2 ? .45 + .55 * vr : vr); HF[t] = (fi - .5) * ve * Math.min(1, s / 2.5);
         }
       }
     }

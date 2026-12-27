@@ -48,7 +48,9 @@ function faiCorpo3() {
         { cav:[x,y,z] caviglia, fuori, alza, polo } piede appoggiato, oppure { anca:[fless, apre, ruota], gin, pie } a catena
      bra: braccio sinistro, braD: destro
         { g:[x,y,z] centro della presa, u:[..] verso del pollice, polo:[..] dove guarda il gomito, polso, su, avanti }
-        oppure { om:[..] verso dell'omero, av:[..] verso dell'avambraccio, u, polo } a catena; pal: verso dal palmo al polso, se non segue l'avambraccio */
+        oppure { om:[..] verso dell'omero, av:[..] verso dell'avambraccio, u, polo } a catena; pal: verso dal palmo al polso, se non segue l'avambraccio
+        molle: true = il pollice si mette dov'è comodo, vicino a u (per le mani che si appoggiano e basta)
+        busto: true = i versi sono rispetto al torace, non al mondo */
   function posa(p) {
     const F = new Array(NOSSA), col = p.col || [0, 0, 0, 0], X = [1, 0, 0]; let manca = 0; const ang = [{}, {}];
     let b = terna(p.bac); if (p.lat) b = gira(b, [0, 0, 1], p.lat); b = gira(b, X, p.inc || 0); if (p.gir) b = gira(b, [0, 1, 0], p.gir);
@@ -81,8 +83,8 @@ function faiCorpo3() {
       ang[q].anca = Math.atan2(-sca(F[9 + o].y, b.z), sca(F[9 + o].y, b.y)) / RAD;
       ang[q].cav = Math.asin(Math.min(1, Math.max(-1, -sca(F[11 + o].z, F[10 + o].y)))) / RAD;       // punta giù (+), punta su (-)
       // ---- braccio ----
-      const w = q && p.braD !== undefined ? p.braD : p.bra, suoB = q && p.braD !== undefined, sp = v => q && !suoB ? specchio(v) : v;
-      const T = F[2], Lp = [PRESA[0] * l, PRESA[1], PRESA[2]], cat = !!w.om, om = cat && uni(sp(w.om)), ave = cat && uni(sp(w.av)), G = !cat && sp(w.g), polo = !cat && sp(w.polo); let U = uni(sp(w.u));
+      const w = q && p.braD !== undefined ? p.braD : p.bra, suoB = q && p.braD !== undefined, T = F[2], sp = v => { const r = q && !suoB ? specchio(v) : v; return w.busto && r ? verso(T, r) : r; }, dove = v => q && !suoB ? specchio(v) : v;
+      const Lp = [PRESA[0] * l, PRESA[1], PRESA[2]], cat = !!w.om, om = cat && uni(sp(w.om)), ave = cat && uni(sp(w.av)), G = !cat && dove(w.g), polo = !cat && sp(w.polo); let U = uni(sp(w.u));
       if (cat && !w.pal) U = uni(senza(U, ave));
       let su = w.su || 0, av = w.avanti || 0, r, S, m, y = null;
       for (let giro = 0; giro < 6; giro++) {
@@ -95,6 +97,7 @@ function faiCorpo3() {
         if (!y) y = uni(senza(w.pal ? sp(w.pal) : meno(S, G), U));
         m = { o: null, x: cro(y, U), y, z: U }; m.o = meno(G, verso(m, Lp));
         r = piega(S, m.o, OMERO, RADIO, polo);
+        if (w.molle) U = uni(senza(uni(sp(w.u)), uni(meno(r.E, r.W))));
         if (!w.pal) { y = uni(senza(meno(r.E, m.o), U)); if (w.polso) y = ruota(y, U, w.polso * l * RAD); }
         }
         // la spalla segue il braccio: sale quando va sopra la testa, avanza quando va avanti

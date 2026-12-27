@@ -61,7 +61,7 @@ const scena3 = (() => {
   const F_COSE = TESTA + LUCI + `in vec3 vN, vP, vC, vO; in vec2 vM; out vec4 oC; uniform float uPieno, uLatoX; uniform sampler2D uScritta; uniform mat4 uM;
   float caso(vec2 p) { return fract(sin(dot(floor(p), vec2(127.1, 311.7))) * 43758.5); }
   float grana(vec2 p) { vec2 f = fract(p), u = f * f * (3. - 2. * f); return mix(mix(caso(p), caso(p + vec2(1, 0)), u.x), mix(caso(p + vec2(0, 1)), caso(p + vec2(1, 1)), u.x), u.y); }
-  void main() {
+  void main() { if (vP.y < -.002) discard; /* le catene finiscono sul pavimento */
     vec3 N = normalize(vN), V = normalize(uOcchio - vP); if (dot(N, V) < 0.) N = -N; int m = int(vM.x + .5); vec3 c;
     if (m == 1 || m == 2) {
       float ru = m == 1 ? .16 : .46; if (m == 2) { vec2 z = vec2(atan(vO.y, vO.z) * 14., vO.x * 1000.) * .9; N = normalize(N + .35 * vec3(sin(z.y * 2.1 + z.x * 2.1), 0., sin(z.y * 2.1 - z.x * 2.1)) * .35); }

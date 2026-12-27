@@ -3,7 +3,8 @@
 // corsa (s da 0, partenza, a 1, arrivo) partendo da ciò che non deve
 // muoversi: piedi a terra, mani sull'attrezzo, schiena sulla panca,
 // bilanciere sopra il mezzo piede. Gomiti e ginocchia vengono di conseguenza.
-// Qui i conti comuni; gli esercizi stanno nei quattro file che seguono.
+// Qui i conti comuni; gli esercizi della scheda stanno nei file gambe, spinte,
+// tirate e braccia, gli altri si montano coi mattoni di 23_moti_famiglie.
 // ============================================================
 function faiMoti3(corpo3, attrezzi3) {
   const C = corpo3, A = attrezzi3, X = [1, 0, 0], RAD = C.RAD;
@@ -44,7 +45,7 @@ function faiMoti3(corpo3, attrezzi3) {
   const inMano = (po, l) => { const m = po.F[C.osso('m', l)], P = C.PRESA; return { o: C.va(m, [P[0] * l, P[1], P[2]]), x: m.z, y: m.y, z: C.cro(m.z, m.y) }; };
   const manubri = po => [1, -1].map(l => ({ nome: 'manubrio', t: inMano(po, l) }));
   // terna con y lungo un verso e x il più vicino possibile a un altro
-  const lungo = (o, y, rif = X) => { const u = C.uni(y), x = C.uni(C.senza(rif, u)); return { o, x, y: u, z: C.cro(x, u) }; };
+  const lungo = (o, y, rif = X) => { const u = C.uni(y), x = C.uni(C.senza(Math.abs(C.sca(u, C.uni(rif))) > .98 ? [0, 0, 1] : rif, u)); return { o, x, y: u, z: C.cro(x, u) }; };
   const cavo = (da, a, rif) => { const y = C.meno(a, da), t = lungo(da, y, rif); t.y = y; return { nome: 'cavo', t }; };
   // la corda a due capi: entra in ogni pugno dalla parte del pollice; l'anello sta in mezzo, tirato verso la carrucola P
   const corda = (po, P) => {
@@ -66,29 +67,36 @@ function faiMoti3(corpo3, attrezzi3) {
   function quadro(m, s) { const p = m.posa(s), po = C.posa(p); return { po, p, cose: m.cose ? m.cose(s, po, p) : [] }; }
   // quanto lavora il muscolo in ogni fase, se l'esercizio non dice altro
   const FORZA = { su: 1, giu: .65, alto: .9, basso: .35 };
-  // il giro intero: a che punto della corsa siamo dopo t secondi
+  // il giro intero: a che punto della corsa siamo dopo t secondi. Una fase può dire da dove a dove va: [nome, tipo, secondi, da, a]; se l'ultima finisce a 1 e la prima parte da 0, le due pose sono la stessa (m.giro)
   const durata = m => m.tempi.reduce((a, x) => a + x[2], 0);
-  function fase(m, t) { let r = t % durata(m), i = 0; while (r >= m.tempi[i][2] && i < m.tempi.length - 1) { r -= m.tempi[i][2]; i++; } const [nome, tipo, d] = m.tempi[i], x = Math.min(1, r / d), e = x * x * (3 - 2 * x); return { s: tipo === 'su' ? e : tipo === 'giu' ? 1 - e : tipo === 'alto' ? 1 : 0, forza: (m.forza || FORZA)[tipo], nome, tipo, x, i }; }
+  function fase(m, t) { let r = t % durata(m), i = 0; while (r >= m.tempi[i][2] && i < m.tempi.length - 1) { r -= m.tempi[i][2]; i++; } const [nome, tipo, d, da, a] = m.tempi[i], x = Math.min(1, r / d), e = x * x * (3 - 2 * x); return { s: da != null ? da + (a - da) * e : tipo === 'su' ? e : tipo === 'giu' ? 1 - e : tipo === 'alto' ? 1 : 0, forza: (m.forza || FORZA)[tipo], nome, tipo, x, i }; }
 
   const K = { C, A, X, curva, tra, arco, giro3, ancora, punto, appoggia, suPanca, caviglia, piede, braccio, colBusto, polsoSano, bilanciere, inMano, manubri, lungo, corda, tiro, pesi, colonna, aiCavi };
-  const MOTI = Object.assign({}, motiGambe(K), motiSpinte(K), motiTirate(K), motiBraccia(K));
+  K.fa = motiFamiglie(K);
+  const MOTI = Object.assign({}, motiGambe(K), motiSpinte(K), motiTirate(K), motiBraccia(K), motiCurl(K), motiTricipiti(K), motiPetto(K), motiSpalle(K), motiSchiena(K), motiSquat(K), motiAnche(K), motiAddome(K));
+  // un muscolo si nomina una volta sola: chi lavora non sta anche fra chi aiuta o chi tiene fermo
+  Object.values(MOTI).forEach(m => { const visti = new Set(m.primi); ['aiuti', 'tengono'].forEach(k => { if (m[k]) m[k] = m[k].filter(x => !visti.has(x) && visti.add(x)); }); });
 
   // il film di un esercizio: tutte le pose calcolate prima, in numeri già pronti per il disegno (PASSI intervalli fra partenza e arrivo)
-  function film(nome, PASSI = 16) {
+  function film(nome, PASSI = (MOTI[nome].passi || 16)) {
     const m = MOTI[nome], n = PASSI + 1, NO = C.NOSSA * 12, oss = new Float32Array(n * NO), pose = []; let cose = null;
     for (let k = 0; k < n; k++) {
       const q = quadro(m, k / PASSI); pose.push(q.po);
       q.po.F.forEach((f, i) => oss.set([...f.o, ...f.x, ...f.y, ...f.z], k * NO + i * 12));
       if (!cose) cose = q.cose.map(c => ({ nome: c.nome, lato: c.lato || 0, davanti: !!c.davanti, t: new Float32Array(n * 12) }));
-      q.cose.forEach((c, i) => cose[i].t.set([...c.t.o, ...c.t.x, ...c.t.y, ...c.t.z], k * 12));
+      q.cose.forEach((c, i) => {
+        let { x, z } = c.t; // elastici, funi e cavi sono tondi: la terna segue quella della posa prima, se no a metà fra due pose si assottigliano
+        if (k && /^(elastico|fune|cavo)$/.test(c.nome)) { const u = C.uni(c.t.y), w = C.senza(Array.from(cose[i].t.subarray(k * 12 - 9, k * 12 - 6)), u); if (C.lun(w) > .1) { x = C.uni(w); z = C.cro(x, u); } }
+        cose[i].t.set([...c.t.o, ...x, ...c.t.y, ...z], k * 12);
+      });
     }
     // per inquadrarla: i punti più esterni del corpo e degli attrezzi in tutta la corsa, il centro attorno a cui gira, quanto è largo il piano
-    // il quarto numero dice cos'è: 0 corpo, 1 attrezzo, 2 colonna che sta davanti (non fa ombra)
+    // il quarto numero dice cos'è: 0 corpo, 1 attrezzo, 2 quello che conta solo in grande: le punte del bilanciere e la colonna che sta davanti (non fa ombra)
     const punti = [], E = [[4, 0, .155, 0], [4, 0, .06, .13], [4, 0, .05, -.1]]; for (const l of [0, C.LATO3]) E.push([8 + l, 0, -.1, 0], [7 + l, 0, 0, -.04], [10 + l, 0, 0, .06], [12 + l, 0, 0, .07], [11 + l, 0, -.05, -.07], [9 + l, 0, 0, -.13], [6 + l, 0, .05, 0]);
-    for (let k = 0; k < n; k += n > 6 ? 3 : 1) {
+    for (let k = 0; k < n; k += n > 20 ? 3 : n > 6 ? 2 : 1) {
       const f = i => ({ o: Array.from(oss.subarray(k * NO + i * 12, k * NO + i * 12 + 3)), x: Array.from(oss.subarray(k * NO + i * 12 + 3, k * NO + i * 12 + 6)), y: Array.from(oss.subarray(k * NO + i * 12 + 6, k * NO + i * 12 + 9)), z: Array.from(oss.subarray(k * NO + i * 12 + 9, k * NO + i * 12 + 12)) });
       E.forEach(([i, ...q]) => punti.push(...C.va(f(i), q), 0));
-      cose.forEach(c => A.ingombro(c.nome).forEach(q => { if (c.lato && q[0] * c.lato < 0) return; const t = c.t.subarray(k * 12, k * 12 + 12); punti.push(t[0] + t[3] * q[0] + t[6] * q[1] + t[9] * q[2], t[1] + t[4] * q[0] + t[7] * q[1] + t[10] * q[2], t[2] + t[5] * q[0] + t[8] * q[1] + t[11] * q[2], c.davanti ? 2 : 1); }));
+      cose.forEach(c => A.ingombro(c.nome).forEach(q => { if (c.lato && q[0] * c.lato < 0) return; const t = c.t.subarray(k * 12, k * 12 + 12); punti.push(t[0] + t[3] * q[0] + t[6] * q[1] + t[9] * q[2], t[1] + t[4] * q[0] + t[7] * q[1] + t[10] * q[2], t[2] + t[5] * q[0] + t[8] * q[1] + t[11] * q[2], c.davanti || c.nome === 'asta' ? 2 : 1); }));
     }
     let z0 = 9, z1 = -9; for (let i = 0; i < punti.length; i += 4) if (!punti[i + 3] || (cose.length && Math.abs(punti[i]) < .65)) { z0 = Math.min(z0, punti[i + 2]); z1 = Math.max(z1, punti[i + 2]); }
     // il piano arriva sotto a tutto quello che appoggia a terra; poi quanto è grande la scena, per l'ombra del faro
@@ -98,3 +106,8 @@ function faiMoti3(corpo3, attrezzi3) {
   }
   return Object.assign({ MOTI, quadro, film, durata, fase }, K);
 }
+// Sono più di cinquecento: si montano la prima volta che uno serve, così l'avvio dell'app non li aspetta. MOTI e moti3 si usano come se ci fossero già
+const [moti3, MOTI] = (() => {
+  let m = null; const tutti = () => m || (m = faiMoti3(corpo3, attrezzi3)), finto = da => new Proxy({}, { get: (_, k) => da()[k], set: (_, k, v) => { da()[k] = v; return true; }, deleteProperty: (_, k) => delete da()[k], has: (_, k) => k in da(), ownKeys: () => Reflect.ownKeys(da()), getOwnPropertyDescriptor: (_, k) => Object.getOwnPropertyDescriptor(da(), k) });
+  return [finto(tutti), finto(() => tutti().MOTI)];
+})();

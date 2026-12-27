@@ -1,11 +1,11 @@
 // Service worker: passaggio dalle quattro versioni prima coi dati, avvio senza rete, avviso di fine recupero e i suoi tasti
-// test/vecchia/ = index.html, sw.js e manifest.json della versione prima; test/vecchia26/, vecchia27/, vecchia28/ e vecchia29/ = quelli della v26, v27, v28 e v29 (da git o da backup/)
+// test/vecchia/ = index.html, sw.js e manifest.json della versione prima; test/vecchia26/, vecchia27/, vecchia28/, vecchia29/ e vecchia30/ = quelli della v26, v27, v28, v29 e v30 (da git o da backup/)
 const path = require('path'), { apri, servi, vero, fine, SITO } = require('./comune');
 const DIST = path.join(__dirname, '..', 'dist'), ORA = (require('fs').readFileSync(path.join(DIST, 'index.html'), 'utf8').match(/const APP_VERSION = '([^']+)'/) || [])[1]; const t = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   let srv, a, page; const ver = () => page.evaluate(() => APP_VERSION);
   // ---- dalla v26, v27, v28 e v29 alla nuova ----
-  for (const [cartella, prima_] of [[path.join(__dirname, 'vecchia26'), 'v26.0'], [path.join(__dirname, 'vecchia27'), 'v27.0'], [path.join(__dirname, 'vecchia28'), 'v28.0'], [path.join(__dirname, 'vecchia29'), 'v29.0'], [path.join(__dirname, 'vecchia'), 'v30.0']]) {
+  for (const [cartella, prima_] of [[path.join(__dirname, 'vecchia26'), 'v26.0'], [path.join(__dirname, 'vecchia27'), 'v27.0'], [path.join(__dirname, 'vecchia28'), 'v28.0'], [path.join(__dirname, 'vecchia29'), 'v29.0'], [path.join(__dirname, 'vecchia30'), 'v30.0'], [path.join(__dirname, 'vecchia'), 'v31.0']]) {
   if (a) { await a.b.close(); srv.close(); }
   srv = await servi(); srv.radici = [cartella, SITO];
   a = await apri({ srv, sw: true, extra: { activeTimer: null } }), page = a.page;

@@ -46,7 +46,7 @@ function Figura({ moto }) {
     </div>
   );
 }
-const LegendaFigura = ({ moto, attrezzo }) => <div className="fig-legenda"><p><i /><span className="cresce">Lavorano {elencoMuscoli(MOTI[moto].primi)}</span>{attrezzo && <span className="fig-attr">{attrezzo}</span>}</p>{MOTI[moto].aiuti.length > 0 && <p className="aiuto"><i /><span className="cresce">Aiutano {chiAiuta(MOTI[moto])}</span></p>}</div>;
+const LegendaFigura = ({ moto, attrezzo }) => <div className="fig-legenda"><p><i /><span className="cresce">Lavorano {MOTI[moto].lavora || elencoMuscoli(MOTI[moto].primi)}</span>{attrezzo && <span className="fig-attr">{attrezzo}</span>}</p>{MOTI[moto].aiuti.length > 0 && <p className="aiuto"><i /><span className="cresce">Aiutano {chiAiuta(MOTI[moto])}</span></p>}</div>;
 
 // in piccolo, sullo schermo della seduta: si tocca per aprirla in grande. onCambio arriva ogni due ripetizioni: in un superset tocca all'altro
 const RIPETE = 2;

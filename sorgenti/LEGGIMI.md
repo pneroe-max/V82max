@@ -24,7 +24,7 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
 | 17_riepilogo | il «quadro», cioè cosa dice lo schermo in questo momento, e il riepilogo di fine seduta |
 | 18_finestrella | la finestrella: video disegnato sul telefono, finestra vera sul computer |
 | 19_avvisi | fine recupero: suono, vibrazione, avviso del telefono coi suoi tasti |
-| 19_modello–24 | le figure in movimento: il corpo (dati), lo scheletro e le pose, la pelle coi muscoli, gli attrezzi, il disegno WebGL, i 31 movimenti, il palco che le porta dove servono |
+| 19_modello–24 | le figure in movimento: il corpo (dati), lo scheletro e le pose, la pelle coi muscoli, gli attrezzi, il disegno WebGL, i movimenti di tutti gli esercizi (555: quelli del database, della scheda e il goblet squat delle schede vecchie), il palco che le porta dove servono |
 | 30–34 | icone, pezzi comuni, conferme, schermo e tasti della seduta, pillola/card/tabellone. In 31_pezzi anche lo schermo che si stringe, la barra che si raccoglie, i cambi di pagina e la regola del doppio tocco |
 | 35 | la rotella di carico, ripetizioni e RIR |
 | 36 | la figura in «Come si fa», da girare col dito, e quella piccola accanto ai numeri della seduta |
@@ -57,9 +57,18 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
   - Il RIR parte dall'obiettivo con la cornice chiara e si salva solo se lo tocchi.
 - **Figure in movimento.** Niente filmati: il corpo si calcola sul telefono la prima volta, poi ogni esercizio sono 17 pose della pelle e la scheda grafica disegna quello che sta fra due.
   - I conti stanno in un filo a parte (Worker) fatto col testo delle funzioni `fai…3` e `moti…`: dentro quelle funzioni si usa solo quello che ricevono, mai un nome di fuori. Se una nuova funzione serve ai conti va aggiunta all'elenco in `24_palco`.
+  - Quelli della scheda stanno in `23_moti_gambe`, `_spinte`, `_tirate` e `_braccia`, scritti uno per uno. Gli altri (`_curl`, `_tricipiti`, `_petto`, `_spalle`, `_schiena`, `_squat`, `_anche`, `_addome`) si montano coi mattoni di `23_moti_famiglie`: come si sta, dove vanno le mani, cosa c'è fra la mano e la colonna. Il loro nome è l'id dell'esercizio, quindi non serve scriverli in `MOTO_DI`.
+  - Che movimento ha un esercizio lo dice `motoDi`: prima `MOTO_DI`, poi il suo id, poi il gemello (`BUILTIN_TWIN`, per le schede vecchie). Se il movimento non esiste o non si calcola, resta la foto.
+  - Mani che si appoggiano: `sullaCoscia`, `sulFianco`, `sullaPancia` (tutte da `posata`) le mettono sulla pelle, con le dita lungo l'avambraccio. Elastici e cinghie vicino al corpo: `aggira`, coi punti in cui si appoggiano («fermo» se devono passare proprio da lì, come sulla spalla). Chi cammina (`passo`, `inCamminata`) resta al centro e il terreno scorre: un giro sono due passi, così si vedono tutte e due le gambe. Braccia tese: `distendi`, perché alzando il braccio la spalla si sposta e il gomito si piegherebbe.
+  - Gli attrezzi hanno lo stesso nome in tutta la corsa (il film tiene quelli della partenza) e una terna destra: allo specchio si vedono dal di dentro.
+  - `vista` fa vedere i muscoli che lavorano: chi lavora dietro (trapezi, dorsali, glutei, polpacci) si guarda da dietro di lato, ma elastico o cavo devono restare visibili.
+  - Il muscolo del collo è un tratto che fa solo rilievo con un nome suo (`c` in `19_modello`): così si accende senza cambiare la pelle degli altri.
+  - Se il testo e le foto di un esercizio non vanno d'accordo, la figura segue il testo, che le sta scritto sotto.
+  - I movimenti si montano la prima volta che servono (`MOTI` è un segnaposto): all'avvio dell'app non costano niente. Nei file non si fanno conti pesanti fuori da `posa`.
+  - `giro: true` = la fine della corsa è uguale all'inizio (due lati, un giro intero): ogni fase dice da dove a dove va, `[nome, tipo, secondi, da, a]`, e `passi` quante pose ha il film.
   - Un movimento (`23_moti_*`) è la posa a un punto della corsa, `s` da 0 a 1, più gli attrezzi in quel punto. Si parte da ciò che non si muove (piedi, panca, barra). `primi` si accendono in arancio, `aiuti` e `tengono` color carne; `spento` spegne la gamba o il braccio che non lavora; `vista` è da dove si guarda all'inizio.
-  - Un attrezzo (`22_attrezzi`) è una forma, quanto spazio prende (`INGOMBRO`) e le sue parti piene (`SOLIDI`), in cui il corpo non deve entrare. Le misure stanno nel nome: `panca:30`, `colonna:1.86:2`. `davanti: true` = si fa trasparente quando sta fra chi guarda e il corpo.
-  - Per aggiungerne uno: il movimento, la riga in `MOTO_DI` (`24_palco`), poi `prova_moti`. Chi non ce l'ha tiene la foto; se il telefono non può disegnare, tornano le foto per tutti.
+  - Un attrezzo (`22_attrezzi`, `22_attrezzi_altri`) è una forma, quanto spazio prende (`INGOMBRO`) e le sue parti piene (`SOLIDI`), in cui il corpo non deve entrare. Chi non li scrive li ha dalla forma: cuscini (`imb`) e rulli (`rullo`) sono pieni. Le misure stanno nel nome: `panca:30`, `colonna:1.86:2`. `davanti: true` = si fa trasparente quando sta fra chi guarda e il corpo.
+  - Per aggiungerne uno: il movimento col nome dell'esercizio, poi `prova_moti_tutti nome`. Chi non ce l'ha tiene la foto; se il telefono non può disegnare, tornano le foto per tutti.
   - Sullo schermo della seduta c'è sempre: l'esercizio che stai facendo, nel recupero quello che viene dopo; in una superserie si danno il cambio ogni due ripetizioni. Occupa la destra di numeri e fascia insieme: con o senza, lo schermo è alto uguale (`.con-figura`; `--em` è quanto è largo il numero, che così ci sta sempre).
   - Una sola tela per tutta l'app: la prende l'ultimo che la chiede, la finestra vince sempre sulla seduta. Ferma o fuori vista non disegna. Si tengono pronti cinque esercizi, dieci MB l'uno.
   - Il corpo viene da MakeHuman e i pesi delle ossa dal pacchetto Anny, tutti e due dati CC0. `19_modello.js` lo scrivono gli strumenti Python in `attrezzi/corpo3d/` (`corpo_e`, `carte`, `atlante`, `tratti`, `esporta`, `tratti_js`), che vogliono quei dati scaricati a parte: per cambiare un movimento o un attrezzo non servono.
@@ -69,7 +78,7 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
 
 ## Prove (`test/`)
 
-Servono sei cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia29/`, `test/vecchia28/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v30, della v29, della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
+Servono sette cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia30/`, `test/vecchia29/`, `test/vecchia28/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v31, della v30, della v29, della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
 
 `NODE_PATH=… node test/prova_<nome>.js`, con Playwright. Quelle della finestrella vogliono Chrome vero e uno schermo finto: `xvfb-run -a node test/…`.
 
@@ -86,8 +95,9 @@ Servono sei cartelle che non stanno nel repo: `sito/`, con le icone e i collegam
 | prova_tocco | scorrimento, passaggio di esercizio, focus blur, tema dal primo fotogramma |
 | prova_vivo | schermo che si stringe e barra che si raccoglie: ogni pagina, 5 telefoni e misure di testo, col dito |
 | prova_rotelle | rotelle col dito vero: trascina, lancia, tocca, scrivi a mano, tasti, mouse; serie e sedute che cambiano mentre gira |
-| prova_moti | senza schermo, i 31 movimenti in 17 punti: mani sull'attrezzo, piedi fermi, equilibrio, niente dentro panche, manubri, corde e cavi (`node test/prova_moti.js squat,stacco` per provarne alcuni) |
-| prova_figure | la pelle e i tre posti dove si vedono: girarla, fermarla, recupero, database, telefoni che non possono |
+| prova_moti | senza schermo, i 31 movimenti della scheda in 17 punti: mani sull'attrezzo, piedi fermi, equilibrio, niente dentro panche, manubri, corde e cavi (`node test/prova_moti.js squat,stacco` per provarne alcuni) |
+| prova_moti_tutti | gli altri 524, in 9 punti: ognuno col suo esercizio, mani e piedi al loro posto, niente sotto il pavimento, corsa senza scatti; pesi, pila o corpo salgono quando si spinge o si tira e la fase dice quello che si vede; il manubrio sta in mano, chi non ha appoggi tocca terra e chi ce l'ha tocca quelli; fra due pose del film gli attrezzi non si schiacciano (succede quando la loro terna si capovolge); elastici, mani, avambracci, dischi e cuscini fuori dal corpo; muscoli ed elastici si vedono dalla vista di partenza; braccia tese dove lo dice il testo (`1/2` e `2/2` fanno una metà ciascuno) |
+| prova_figure | la pelle e i tre posti dove si vedono: girarla, fermarla, recupero, database, telefoni che non possono; un movimento ogni nove disegnato davvero, coi muscoli in vista (`TUTTI=1` per tutti) |
 | prova_schermo | lo schermo della seduta con la figura accanto: ogni esercizio, in ogni momento, a quattro larghezze (niente esce, niente si copre, alto sempre uguale), superserie dispari, ruota con la pagina occupata |
 | prova_cambi | cambio di sezione con lo schermo stretto, doppio tocco, indietro due volte, card dalla barra raccolta, tastiera |
 | prova_sw | passaggio dalla versione prima coi dati, senza rete, avviso e suoi tasti |

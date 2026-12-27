@@ -8,7 +8,7 @@ function faiAttrezzi3(C) {
   // colore e materiale insieme. Materiali: 0 vernice, 1 acciaio, 2 acciaio zigrinato, 3 disco con la scritta, 4 gomma e finta pelle, 5 ghisa
   const ACC = [.60, .605, .61, 1], ZIG = [.46, .46, .455, 2], GHI = [.011, .0115, .013, 3], GHL = [.014, .0145, .016, 5], VER = [.050, .051, .055, 0], GOM = [.022, .022, .024, 4], PEL = [.030, .029, .029, 4], CHI = [.33, .335, .34, 1], FUN = [.105, .100, .090, 4];
   class Forma {
-    constructor() { this.v = []; this.i = []; }
+    constructor() { this.v = []; this.i = []; this.sol = { box: [], cil: [] }; }
     pt(p, n, c, b) { this.v.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], c[3], b ? 1 : 0); }
     get n() { return this.v.length / 11; }
     // solido di rotazione attorno a un asse: profilo [x, raggio, materiale, bordo]
@@ -44,6 +44,9 @@ function faiAttrezzi3(C) {
     filo(ps, r, col, n = 7) { for (let i = 1; i < ps.length; i++) this.tubo(ps[i - 1], ps[i], r, col, n); return this; }
     // pallina: chiude lo spigolo dove due tubi fanno gomito
     palla(o, r, col, n = 14) { const p = []; for (let k = 0; k <= 7; k++) { const a = k / 7 * Math.PI; p.push([-Math.cos(a) * r, Math.sin(a) * r]); } return this.giro(p, col, o, 0, n); }
+    // imbottiture: si disegnano e valgono come parti piene, in cui il corpo non deve entrare
+    imb(o, h, t = null, col = PEL, sm = .014) { this.sol.box.push(t ? [o, h, t] : [o, h]); return this.scatola(o, h, col, Math.min(sm, h[0] * .6, h[1] * .6, h[2] * .6), t); }
+    rullo(o, l, r) { this.sol.cil.push([o, l, r]); return this.giro([[-l, 0], [-l, r - .006], [-l + .006, r], [l - .006, r], [l, r - .006], [l, 0]], PEL, o, 0, 28); }
     fine() { return { v: new Float32Array(this.v), i: new Uint16Array(this.i) }; }
   }
   const RAD = Math.PI / 180, specchia = (s, p) => s > 0 ? p : p.map(([x, ...r]) => [-x, ...r]).reverse();
@@ -159,9 +162,9 @@ function faiAttrezzi3(C) {
       piastre(F, 0, PILA.ferme, .19); ruota(F, [0, y, .045]); for (const s of [-1, 1]) F.trave([s * .017, y, .02], [s * .017, y, .07], .003, .024, CHI, .001); return F;
     },
     // sbarra per le trazioni, fra due montanti
-    sbarra() {
-      const F = new Forma(), x = .66; for (const s of [-1, 1]) { F.scatola([s * x, SBARRA / 2 + .03, 0], [.03, SBARRA / 2 + .03, .03], VER, .006); F.scatola([s * x, .025, 0], [.032, .025, .44], VER, .006); for (const u of [-1, 1]) F.trave([s * x, .04, u * .33], [s * x, .42, u * .03], .016, .016); F.giro(specchia(s, [[.575, .0145], [.575, .027], [.63, .027], [.63, .0145]]), VER, [0, SBARRA, 0], 0, 20); }
-      F.giro([[-.63, .0145], [-.30, .0145]], ZIG, [0, SBARRA, 0], 0, 20); F.giro([[-.30, .0145], [.30, .0145]], ACC, [0, SBARRA, 0], 0, 20); F.giro([[.30, .0145], [.63, .0145]], ZIG, [0, SBARRA, 0], 0, 20); return F;
+    sbarra(H = SBARRA) {
+      const F = new Forma(), x = .66; for (const s of [-1, 1]) { F.scatola([s * x, H / 2 + .03, 0], [.03, H / 2 + .03, .03], VER, .006); F.scatola([s * x, .025, 0], [.032, .025, .44], VER, .006); for (const u of [-1, 1]) F.trave([s * x, .04, u * .33], [s * x, .42, u * .03], .016, .016); F.giro(specchia(s, [[.575, .0145], [.575, .027], [.63, .027], [.63, .0145]]), VER, [0, H, 0], 0, 20); }
+      F.giro([[-.63, .0145], [-.30, .0145]], ZIG, [0, H, 0], 0, 20); F.giro([[-.30, .0145], [.30, .0145]], ACC, [0, H, 0], 0, 20); F.giro([[.30, .0145], [.63, .0145]], ZIG, [0, H, 0], 0, 20); return F;
     },
     macchinaCurl() {
       const F = new Forma(), t = C.gira(C.terna([0, 0, 0]), [1, 0, 0], -14);
@@ -175,14 +178,15 @@ function faiAttrezzi3(C) {
   };
 
   // ---------- quanto spazio prende ----------
-  // punti per l'inquadratura (del bilanciere contano i dischi, non le punte)
+  // punti per l'inquadratura. Del bilanciere, in piccolo e per l'ombra, contano i dischi; le punte solo in grande (vedi film)
   const angoli = (a, b) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => [i & 1 ? b[0] : a[0], i & 2 ? b[1] : a[1], i & 4 ? b[2] : a[2]]), giro8 = (x, r) => [[x, r, 0], [x, -r, 0], [x, 0, r], [x, 0, -r]];
   const INGOMBRO = {
+    asta: () => [[-1.089, 0, 0], [1.089, 0, 0]],
     dischi: () => giro8(-.78, .225).concat(giro8(.78, .225)), dischiEZ: () => giro8(-.36, .135).concat(giro8(.36, .135)), manubrio: () => giro8(-.17, .08).concat(giro8(.17, .08)),
     pancaLunga: () => angoli([-.6, 0, -.3], [.6, .42, 0]), rialzo: () => angoli([-.3, 0, -.03], [.3, .1, .23]), tappeto: () => angoli([-.3, 0, -.8], [.3, .01, .68]), macchinaCurl: () => angoli([-.3, 0, -.6], [.3, 1.18, .48]),
     panca: g => { const p = panca(g); return angoli([-.24, 0, -.79], [.24, .06, .39]).concat([-.14, .14].map(x => C.piu(p.o, C.piu([x, 0, 0], C.per(p.su, .855))))); },
     colonna: (h, H = 2.12) => angoli([-.21, 0, -.26], [.21, .02, .03]).concat(angoli([-.18, H, -.2], [.18, H + .03, -.05])), latSedia: () => angoli([-.25, 0, -.3], [.25, .04, .5]), latColonna: () => angoli([-.25, 0, -.03], [.25, .04, .34]).concat(angoli([-.18, LAT.alta, -.64], [.18, LAT.alta + .05, .17])),
-    pulleyPanca: () => angoli([-.25, 0, -.6], [.25, .04, .7]), pulleyColonna: () => angoli([-.25, 0, 0], [.25, .04, .36]).concat(angoli([-.18, 1.3, 0], [.18, 1.32, .22])), sbarra: () => angoli([-.69, 0, -.44], [.69, .05, .44]).concat(angoli([-.69, SBARRA, -.03], [.69, SBARRA + .06, .03])), barraLat: () => [[-.61, -.11, 0], [.61, -.11, 0]]
+    pulleyPanca: () => angoli([-.25, 0, -.6], [.25, .04, .7]), pulleyColonna: () => angoli([-.25, 0, 0], [.25, .04, .36]).concat(angoli([-.18, 1.3, 0], [.18, 1.32, .22])), sbarra: (H = SBARRA) => angoli([-.69, 0, -.44], [.69, .05, .44]).concat(angoli([-.69, H, -.03], [.69, H + .06, .03])), barraLat: () => [[-.61, -.11, 0], [.61, -.11, 0]]
   };
   // ---------- parti piene ----------
   // in cui il corpo non deve entrare. Scatole [centro, mezze misure, terna], cilindri lungo x [centro, mezza lunghezza, raggio]
@@ -194,7 +198,11 @@ function faiAttrezzi3(C) {
     latSedia: () => ({ box: [[[0, LAT.sedile - .03, -.02], [.17, .03, .16]]], cil: [[[0, ...LAT.rullo], .225, .052]] }), pulleyPanca: () => ({ box: [[[0, PULLEY.sedile - .032, -.22], [.16, .032, .37]]].concat([-1, 1].map(s => [[s * .17, PULLEY.pedana[1], PULLEY.pedana[2]], [.07, .16, .010], C.gira(C.terna([0, 0, 0]), [1, 0, 0], PULLEY.inc)])) }),
     manubrio: () => ({ dis: [-1, 1].map(s => [s * .106, .028, .088]) })
   };
+  Object.assign(FORME, altreForme3({ C, Forma, RAD, ACC, ZIG, GHI, GHL, VER, GOM, PEL, CHI, FUN, specchia, disco, dischetto, molla, dado, ruota, ternaPiano, piastre, PILA, SBARRA, PANCA }));
+  // di chi non ha scritto quanto spazio prende si cercano i punti più lontani in ventisei direzioni
+  const visti = {}, vista = nome => { if (visti[nome]) return visti[nome]; const F = leggi(FORME, nome), v = F.v, P = []; for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) { if (!x && !y && !z) continue; let m = -1e9, q = 0; for (let i = 0; i < v.length; i += 11) { const d = v[i] * x + v[i + 1] * y + v[i + 2] * z; if (d > m + 1e-6) { m = d; q = i; } } const p = [v[q], v[q + 1], v[q + 2]]; if (!P.some(o => C.lun(C.meno(o, p)) < .01)) P.push(p); } return visti[nome] = { punti: P, sol: F.sol }; };
+  const LINEE = /^(cavo|elastico|fune|telo|catena|cinghia|anello|braccioLeva|impugnatura|carrello|gancio|corda|capo|maniglia)$/; // stanno sempre fra il corpo e gli altri attrezzi
   const leggi = (T, nome) => { const [n, ...a] = nome.split(':'); return T[n] ? T[n](...a.map(Number)) : null; };
-  return { forma: nome => leggi(FORME, nome).fine(), ingombro: nome => leggi(INGOMBRO, nome) || [], solidi: nome => leggi(SOLIDI, nome), panca, CORDA, ENTRA, PILA, PILA_ALTA, LAT, PULLEY, SBARRA, NOMI: Object.keys(FORME) };
+  return { forma: nome => leggi(FORME, nome).fine(), ingombro: nome => leggi(INGOMBRO, nome) || (LINEE.test(nome) || /^(cuscinetto|pila|manigliaV)$/.test(nome) ? [] : vista(nome).punti), solidi: nome => leggi(SOLIDI, nome) || (LINEE.test(nome) ? null : vista(nome).sol), panca, CORDA, ENTRA, PILA, PILA_ALTA, LAT, PULLEY, SBARRA, NOMI: Object.keys(FORME) };
 }
 const attrezzi3 = faiAttrezzi3(corpo3);

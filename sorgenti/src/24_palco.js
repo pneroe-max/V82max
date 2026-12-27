@@ -34,7 +34,7 @@ const palco3 = (() => {
       guardia();
       if (!lavora) {
         try {
-          const cod = '"use strict";' + [faiCorpo3, faiPelle3, faiAttrezzi3, motiGambe, motiSpinte, motiTirate, motiBraccia, faiMoti3, faiBottega3].join('\n') + '\nconst c=faiCorpo3(),b=faiBottega3(faiPelle3(c,' + JSON.stringify(MODELLO3) + '),faiMoti3(c,faiAttrezzi3(c)));onmessage=e=>{let r;try{r=b(e.data)}catch(x){postMessage({id:e.data.id,errore:String(x)});return}postMessage({id:e.data.id,r},r.pelle?[r.pelle,r.tinta.buffer]:[r.pieghe.buffer])}';
+          const cod = '"use strict";' + [faiCorpo3, faiPelle3, altreForme3, faiAttrezzi3, motiGambe, motiSpinte, motiTirate, motiBraccia, motiFamiglie, motiCurl, motiTricipiti, motiPetto, motiSpalle, motiSchiena, motiSquat, motiAnche, motiAddome, faiMoti3, faiBottega3].join('\n') + '\nconst c=faiCorpo3(),b=faiBottega3(faiPelle3(c,' + JSON.stringify(MODELLO3) + '),faiMoti3(c,faiAttrezzi3(c)));onmessage=e=>{let r;try{r=b(e.data)}catch(x){postMessage({id:e.data.id,errore:String(x)});return}postMessage({id:e.data.id,r},r.pelle?[r.pelle,r.tinta.buffer]:[r.pieghe.buffer])}';
           const url = URL.createObjectURL(new Blob([cod], { type: 'text/javascript' })); lavora = new Worker(url); setTimeout(() => URL.revokeObjectURL(url), 4000);
           lavora.onmessage = e => { risposte++; const a = attese.get(e.data.id); if (!a) return; attese.delete(e.data.id); if (e.data.errore) a.no(new Error(e.data.errore)); else a.si(e.data.r); }; lavora.onerror = e => { if (e && e.preventDefault) e.preventDefault(); inPagina(); };
         } catch (e) { inPagina(); return; }
@@ -130,15 +130,15 @@ const palco3 = (() => {
   };
 })();
 
-// quali esercizi hanno la figura
+// che movimento ha un esercizio: quelli della scheda per nome (due esercizi possono avere lo stesso), gli altri si chiamano come lui. Quelli delle schede vecchie, se non hanno il loro, seguono il gemello
 const MOTO_DI = {
   Barbell_Deadlift: 'stacco', mf_stacco_bo: 'stacco', Barbell_Full_Squat: 'squat', Barbell_Squat: 'squat', Front_Barbell_Squat: 'frontSquat', Romanian_Deadlift: 'staccoRumeno', Split_Squat_with_Dumbbells: 'affondoBulgaro', Barbell_Hip_Thrust: 'hipThrust', Seated_Leg_Curl: 'legCurlSeduto', Standing_Barbell_Calf_Raise: 'calfBilanciere', Standing_Dumbbell_Calf_Raise: 'calfManubri',
   'Barbell_Bench_Press_-_Medium_Grip': 'pancaPiana', 'Bench_Press_-_Powerlifting': 'pancaPiana', mf_panca_vol: 'pancaPiana', Incline_Dumbbell_Press: 'pancaInclinata', Low_Cable_Crossover: 'crociCavi', Standing_Military_Press: 'lentoPiedi', Dumbbell_Shoulder_Press: 'lentoManubri', Side_Lateral_Raise: 'alzateLaterali', 'One-Arm_Incline_Lateral_Raise': 'alzateInclinata',
   Bent_Over_Barbell_Row: 'rematoreBilanciere', 'Wide-Grip_Lat_Pulldown': 'latMachine', Pullups: 'trazioni', Dumbbell_Incline_Row: 'rematoreInclinata', Seated_Cable_Rows: 'rematoreCavi', 'Rope_Straight-Arm_Pulldown': 'pulldownTese', Face_Pull: 'facePull',
-  'EZ-Bar_Curl': 'curlEZ', Incline_Dumbbell_Curl: 'curlInclinata', Hammer_Curls: 'martello', 'Triceps_Pushdown_-_Rope_Attachment': 'pushDown', Cable_Rope_Overhead_Triceps_Extension: 'frenchCavi', Standing_Dumbbell_Triceps_Extension: 'frenchManubrio', Reverse_Crunch: 'crunchInverso', Cable_Crunch: 'crunchCavi'
+  'EZ-Bar_Curl': 'curlEZ', Incline_Dumbbell_Curl: 'curlInclinata', Hammer_Curls: 'martello', 'Triceps_Pushdown_-_Rope_Attachment': 'pushDown', Cable_Rope_Overhead_Triceps_Extension: 'frenchCavi', Standing_Dumbbell_Triceps_Extension: 'frenchManubrio', Reverse_Crunch: 'crunchInverso', Cable_Crunch: 'crunchCavi', Rope_Crunch: 'crunchCavi', sl_6: 'calfManubri'
 };
-const motoDi = ex => { const m = ex && MOTO_DI[ex.id]; return m && !palco3.rotto(m) ? m : null; };
-const NOMI_FIGURA = { glutei: 'glutei', medio: 'medio gluteo', femorali: 'femorali', quadricipiti: 'quadricipiti', adduttori: 'adduttori', polpacci: 'polpacci', tibiali: 'tibiali', lombari: 'lombari', addome: 'addome', obliqui: 'obliqui', petto: 'petto', dorsali: 'gran dorsale', schiena: 'alta schiena', trapezi: 'trapezi', spallaA: 'deltoide anteriore', spallaL: 'deltoide laterale', spallaP: 'deltoide posteriore', bicipiti: 'bicipiti', brachiale: 'brachiale', tricipiti: 'tricipiti', avambracci: 'avambracci', soleo: 'soleo', peronei: 'peronei', tensore: 'tensore della fascia', sartorio: 'sartorio', dentato: 'dentato' };
+const motoDi = ex => { const id = ex && ex.id, t = BUILTIN_TWIN[id], m = MOTO_DI[id] || (MOTI[id] ? id : MOTO_DI[t] || t); return m && MOTI[m] && !palco3.rotto(m) ? m : null; };
+const NOMI_FIGURA = { glutei: 'glutei', medio: 'medio gluteo', femorali: 'femorali', quadricipiti: 'quadricipiti', adduttori: 'adduttori', polpacci: 'polpacci', tibiali: 'tibiali', lombari: 'lombari', addome: 'addome', obliqui: 'obliqui', petto: 'petto', dorsali: 'gran dorsale', schiena: 'alta schiena', trapezi: 'trapezi', spallaA: 'deltoide anteriore', spallaL: 'deltoide laterale', spallaP: 'deltoide posteriore', bicipiti: 'bicipiti', brachiale: 'brachiale', tricipiti: 'tricipiti', avambracci: 'avambracci', soleo: 'soleo', peronei: 'peronei', tensore: 'tensore della fascia', sartorio: 'sartorio', dentato: 'dentato', collo: 'muscoli del collo' };
 // chi tiene fermo il resto lavora senza accorciarsi: si colora come chi aiuta, ma nella legenda sta in una voce sola
 const chiAiuta = m => { const l = m.aiuti.map(x => NOMI_FIGURA[x] || x).concat(m.tengono ? [m.chi || 'chi tiene fermo il busto'] : []); return elencoMuscoli(l); };
 const elencoMuscoli = l => { const n = l.map(m => NOMI_FIGURA[m] || m); return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n[0] || ''; };

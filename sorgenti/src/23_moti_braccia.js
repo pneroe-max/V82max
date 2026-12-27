@@ -47,7 +47,7 @@ function motiBraccia(K) {
     tempi: [['Gomiti piegati', 'basso', .3], ['Spingi giù e apri', 'su', 1.1], ['Stringi', 'alto', 1], ['Risali piano', 'giu', 1.9]],
     vista: { az: 140, el: 7 },
     posa(s) {
-      const f = tra(112, 6, s) * C.RAD; return { bac: [0, .955, -.045], inc: 11, col: [0, 0, 2, -2], gam: { cav: [.12, TERRA, -.045], fuori: 9 }, bra: { om: [tra(.03, .06, s), -1, tra(.14, .06, s)], av: [curva(s, [[0, -.40], [.5, -.30], [1, -.05]]), -Math.cos(f), Math.sin(f)], u: giro3([-.05, 1, -.1], [-.1, .9, .5], [-.2, .62, .8], s), polo: [.3, 0, -1], avanti: -4 } };
+      const f = tra(112, 11, s) * C.RAD; return { bac: [0, .955, -.045], inc: 11, col: [0, 0, 2, -2], gam: { cav: [.12, TERRA, -.045], fuori: 9 }, bra: { om: [tra(.03, .06, s), -1, tra(.14, .12, s)], av: [curva(s, [[0, -.40], [.5, -.30], [1, -.05]]), -Math.cos(f), Math.sin(f)], u: giro3([-.05, 1, -.1], [-.1, .9, .5], [-.2, .62, .8], s), polo: [.3, 0, -1], avanti: -4 } };
     },
     cose(s, po) { return aiCavi(this, po, P_ALTA, [0, 0, -1], 2); }
   };
@@ -108,4 +108,4 @@ function motiBraccia(K) {
   };
   return MOTI;
 }
-const moti3 = faiMoti3(corpo3, attrezzi3), MOTI = moti3.MOTI;
+
