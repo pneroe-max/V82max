@@ -1,6 +1,6 @@
 {
   "name": "v8-tracker",
-  "version": "32.0.0",
+  "version": "33.0.0",
   "private": true,
   "description": "V8 Tracker: sorgenti e prove",
   "scripts": {

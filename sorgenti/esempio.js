@@ -16,7 +16,7 @@ una('<title>V8 Tracker</title>', `<title>V8 Tracker, esempio figure 3D</title>
   var d = ${JSON.stringify(d.data).replace(/</g, '\\u003c')}; for (var k in d) m['${d.P}' + k] = JSON.stringify(d[k]);
 })();
 </script>`);
-for (const t of ['<link rel="manifest" href="manifest.json">\n', '<link rel="icon" type="image/png" href="icon-192.png">\n', '<link rel="apple-touch-icon" href="icon-192.png">\n']) una(t, '');
+for (const t of ['<link rel="manifest" href="manifest.json">\n', '<link rel="icon" type="image/png" href="icona-192.png">\n', '<link rel="apple-touch-icon" href="icona-180.png">\n']) una(t, '');
 una('</style>\n<script>\n/* tema, dimensioni', `.pagina::after { content: 'Esempio, dati finti: quello che segni sparisce quando chiudi.'; display: block; margin-top: var(--s2); font-size: .75rem; line-height: 1.35; text-align: center; color: var(--testo2); }
 </style>\n<script>\n/* tema, dimensioni`);
 // si apre già sulla seduta

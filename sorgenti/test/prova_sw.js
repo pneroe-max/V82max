@@ -1,11 +1,11 @@
 // Service worker: passaggio dalle quattro versioni prima coi dati, avvio senza rete, avviso di fine recupero e i suoi tasti
-// test/vecchia/ = index.html, sw.js e manifest.json della versione prima; test/vecchia26/, vecchia27/, vecchia28/, vecchia29/ e vecchia30/ = quelli della v26, v27, v28, v29 e v30 (da git o da backup/)
+// test/vecchia/ = index.html, sw.js e manifest.json della versione prima; test/vecchia26/, vecchia27/, vecchia28/, vecchia29/, vecchia30/ e vecchia31/ = quelli della v26, v27, v28, v29, v30 e v31 (da git o da backup/)
 const path = require('path'), { apri, servi, vero, fine, SITO } = require('./comune');
 const DIST = path.join(__dirname, '..', 'dist'), ORA = (require('fs').readFileSync(path.join(DIST, 'index.html'), 'utf8').match(/const APP_VERSION = '([^']+)'/) || [])[1]; const t = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   let srv, a, page; const ver = () => page.evaluate(() => APP_VERSION);
   // ---- dalla v26, v27, v28 e v29 alla nuova ----
-  for (const [cartella, prima_] of [[path.join(__dirname, 'vecchia26'), 'v26.0'], [path.join(__dirname, 'vecchia27'), 'v27.0'], [path.join(__dirname, 'vecchia28'), 'v28.0'], [path.join(__dirname, 'vecchia29'), 'v29.0'], [path.join(__dirname, 'vecchia30'), 'v30.0'], [path.join(__dirname, 'vecchia'), 'v31.0']]) {
+  for (const [cartella, prima_] of [[path.join(__dirname, 'vecchia26'), 'v26.0'], [path.join(__dirname, 'vecchia27'), 'v27.0'], [path.join(__dirname, 'vecchia28'), 'v28.0'], [path.join(__dirname, 'vecchia29'), 'v29.0'], [path.join(__dirname, 'vecchia30'), 'v30.0'], [path.join(__dirname, 'vecchia31'), 'v31.0'], [path.join(__dirname, 'vecchia'), 'v32.0']]) {
   if (a) { await a.b.close(); srv.close(); }
   srv = await servi(); srv.radici = [cartella, SITO];
   a = await apri({ srv, sw: true, extra: { activeTimer: null } }), page = a.page;
@@ -41,5 +41,7 @@ const DIST = path.join(__dirname, '..', 'dist'), ORA = (require('fs').readFileSy
   await page.evaluate(() => { tempo.ferma(); return avvisi.togli(); }); await t(300); await page.evaluate(() => tempo.avvia(1, '', Date.now() - 400000)); await t(700); vero('dopo cinque minuti non avvisa più', (await avv()).length === 0, await avv()); await page.evaluate(() => { window._dietro = false; const s = window._suoni; tempo.avvia(1, '', Date.now() - 20000); return s; }); await t(500); vero('davanti, in ritardo, non suona', await page.evaluate(() => window._suoni) === 0, await page.evaluate(() => window._suoni));
   // spento o negato: mai avvisi
   await page.evaluate(() => { avvisi.spegni(); window._dietro = true; tempo.avvia(1); }); await t(1600); vero('spento: niente avviso', (await avv()).length === 0); vero('nessun errore', a.errori.length === 0, a.errori); await a.chiudi(); srv.close();
+  // ---- icone: ci sono tutte, misurano quanto dice il manifest; quelle che il telefono taglia non hanno buchi, le altre hanno gli angoli trasparenti ----
+  { const b = await apri(), r = await b.page.evaluate(async () => { const m = await (await fetch('manifest.json')).json(), fuori = []; for (const i of m.icons) { const f = await fetch(i.src); if (!f.ok) { fuori.push(i.src + ' manca'); continue; } const g = await createImageBitmap(await f.blob()), c = new OffscreenCanvas(g.width, g.height).getContext('2d'); c.drawImage(g, 0, 0); const d = c.getImageData(0, 0, g.width, g.height).data; let buchi = 0; for (let k = 3; k < d.length; k += 4) if (d[k] < 255) buchi++; if (g.width + 'x' + g.height !== i.sizes) fuori.push(i.src + ' è ' + g.width); if (i.purpose === 'maskable' ? buchi : d[3]) fuori.push(i.src + ' fondo'); } for (const l of document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]')) if (!(await fetch(l.href)).ok) fuori.push(l.href); if (!(await fetch('badge-96.png')).ok) fuori.push('badge'); return [m.icons.map(i => i.purpose).join(), fuori]; }); vero('icone al loro posto', r[0] === 'any,any,maskable,maskable' && !r[1].length, r); await b.chiudi(); }
   fine('service worker e avvisi');
 })().catch(e => { console.error(e); process.exit(1); });

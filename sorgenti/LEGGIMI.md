@@ -10,7 +10,7 @@ node build.js              # unisce src/ in dist/index.html
 node attrezzi/nomi.js      # nomi non definiti o doppi
 ```
 
-Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-512.png`, `badge-96.png`) le fa `attrezzi/icone.py`. Vanno tutti nella radice del repo.
+Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icona-*.png`, `icona-tonda-*.png` per le forme che taglia il telefono, `badge-96.png` per gli avvisi, `icon-*.png` coi nomi di prima) le fa `attrezzi/icone.py` dalla foto `attrezzi/icona.jpg`. Vanno tutti nella radice del repo. Se l'icona cambia ancora, cambiare anche il nome dei file nel manifest: Chrome dalla 144 guarda l'indirizzo, non il contenuto.
 
 `src/lib/react.js` e `react-dom.js` non sono qui: si prendono dai primi due `<script>` di `index.html` pubblicato (`node attrezzi/librerie.js ../index.html`).
 
@@ -78,7 +78,7 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
 
 ## Prove (`test/`)
 
-Servono sette cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia30/`, `test/vecchia29/`, `test/vecchia28/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v31, della v30, della v29, della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
+Servono otto cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia31/`, `test/vecchia30/`, `test/vecchia29/`, `test/vecchia28/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v32, della v31, della v30, della v29, della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
 
 `NODE_PATH=… node test/prova_<nome>.js`, con Playwright. Quelle della finestrella vogliono Chrome vero e uno schermo finto: `xvfb-run -a node test/…`.
 

@@ -64,7 +64,7 @@ const EXERCISE_PACK = {
     },
     "Ab_Roller": {
       "id": "Ab_Roller",
-      "name": "Addome",
+      "name": "Ruota per addominali",
       "nameEn": "Ab Roller",
       "sets": 4,
       "reps": "6-10",
@@ -169,7 +169,7 @@ const EXERCISE_PACK = {
     },
     "Alternating_Cable_Shoulder_Press": {
       "id": "Alternating_Cable_Shoulder_Press",
-      "name": "Spinte sopra la testa ai cavi alternate",
+      "name": "Spinte alternate sopra la testa ai cavi",
       "nameEn": "Alternating Cable Shoulder Press",
       "sets": 4,
       "reps": "6-10",
@@ -274,7 +274,7 @@ const EXERCISE_PACK = {
     },
     "Back_Flyes_-_With_Bands": {
       "id": "Back_Flyes_-_With_Bands",
-      "name": "Croci con elastici",
+      "name": "Croci inverse con elastici",
       "nameEn": "Back Flyes - With Bands",
       "sets": 3,
       "reps": "10-15",
@@ -295,7 +295,7 @@ const EXERCISE_PACK = {
     },
     "Balance_Board": {
       "id": "Balance_Board",
-      "name": "Equilibrio tavola",
+      "name": "Equilibrio sulla tavola",
       "nameEn": "Balance Board",
       "sets": 4,
       "reps": "6-10",
@@ -316,7 +316,7 @@ const EXERCISE_PACK = {
     },
     "Band_Assisted_Pull-Up": {
       "id": "Band_Assisted_Pull-Up",
-      "name": "Trazioni con elastici assistito",
+      "name": "Trazioni assistite con elastico",
       "nameEn": "Band Assisted Pull-Up",
       "sets": 4,
       "reps": "6-10",
@@ -358,7 +358,7 @@ const EXERCISE_PACK = {
     },
     "Band_Good_Morning_Pull_Through": {
       "id": "Band_Good_Morning_Pull_Through",
-      "name": "Good morning con elastici pull through",
+      "name": "Good morning con elastico ancorato dietro",
       "nameEn": "Band Good Morning (Pull Through)",
       "sets": 4,
       "reps": "6-10",
@@ -379,7 +379,7 @@ const EXERCISE_PACK = {
     },
     "Band_Hip_Adductions": {
       "id": "Band_Hip_Adductions",
-      "name": "Dell'anca con elastici",
+      "name": "Adduzioni dell'anca con elastico",
       "nameEn": "Band Hip Adductions",
       "sets": 3,
       "reps": "10-15",
@@ -400,7 +400,7 @@ const EXERCISE_PACK = {
     },
     "Band_Pull_Apart": {
       "id": "Band_Pull_Apart",
-      "name": "Pull con elastici apart",
+      "name": "Pull-apart con elastico",
       "nameEn": "Band Pull Apart",
       "sets": 3,
       "reps": "10-15",
@@ -988,7 +988,7 @@ const EXERCISE_PACK = {
     },
     "Battling_Ropes": {
       "id": "Battling_Ropes",
-      "name": "Battling con corda",
+      "name": "Battle rope",
       "nameEn": "Battling Ropes",
       "sets": 4,
       "reps": "6-10",
@@ -1387,7 +1387,7 @@ const EXERCISE_PACK = {
     },
     "Bodyweight_Mid_Row": {
       "id": "Bodyweight_Mid_Row",
-      "name": "Rematore a corpo libero medio",
+      "name": "Rematore appeso alla sbarra, ginocchia al petto",
       "nameEn": "Bodyweight Mid Row",
       "sets": 4,
       "reps": "6-10",
@@ -2143,7 +2143,7 @@ const EXERCISE_PACK = {
     },
     "Calf-Machine_Shoulder_Shrug": {
       "id": "Calf-Machine_Shoulder_Shrug",
-      "name": "Scrollate alla macchina",
+      "name": "Scrollate alla macchina per polpacci",
       "nameEn": "Calf-Machine Shoulder Shrug",
       "sets": 3,
       "reps": "10-15",
@@ -2269,7 +2269,7 @@ const EXERCISE_PACK = {
     },
     "Chain_Handle_Extension": {
       "id": "Chain_Handle_Extension",
-      "name": "Estensioni con catene maniglia",
+      "name": "Estensioni tricipiti con catene",
       "nameEn": "Chain Handle Extension",
       "sets": 3,
       "reps": "10-15",
@@ -2311,7 +2311,7 @@ const EXERCISE_PACK = {
     },
     "Chair_Squat": {
       "id": "Chair_Squat",
-      "name": "Squat sedia",
+      "name": "Squat a sedia al multipower",
       "nameEn": "Chair Squat",
       "sets": 4,
       "reps": "6-10",
@@ -2647,7 +2647,7 @@ const EXERCISE_PACK = {
     },
     "Cross_Over_-_With_Bands": {
       "id": "Cross_Over_-_With_Bands",
-      "name": "Incrociato con elastici",
+      "name": "Croci con elastici",
       "nameEn": "Cross Over - With Bands",
       "sets": 3,
       "reps": "10-15",
@@ -2983,7 +2983,7 @@ const EXERCISE_PACK = {
     },
     "Decline_Push-Up": {
       "id": "Decline_Push-Up",
-      "name": "Piegamenti su panca declinata",
+      "name": "Piegamenti con piedi sulla panca",
       "nameEn": "Decline Push-Up",
       "sets": 4,
       "reps": "6-10",
@@ -3025,7 +3025,7 @@ const EXERCISE_PACK = {
     },
     "Decline_Smith_Press": {
       "id": "Decline_Smith_Press",
-      "name": "Spinte al multipower su panca declinata",
+      "name": "Panca declinata al multipower presa larga",
       "nameEn": "Decline Smith Press",
       "sets": 4,
       "reps": "6-10",
@@ -3088,7 +3088,7 @@ const EXERCISE_PACK = {
     },
     "Dips_-_Chest_Version": {
       "id": "Dips_-_Chest_Version",
-      "name": "Dip version",
+      "name": "Dip alle parallele per petto",
       "nameEn": "Dips - Chest Version",
       "sets": 4,
       "reps": "6-10",
@@ -3907,7 +3907,7 @@ const EXERCISE_PACK = {
     },
     "External_Rotation_with_Band": {
       "id": "External_Rotation_with_Band",
-      "name": "Esercizio con elastici rotazione esterna",
+      "name": "Rotazione esterna con elastico",
       "nameEn": "External Rotation with Band",
       "sets": 3,
       "reps": "15-20",
@@ -4075,7 +4075,7 @@ const EXERCISE_PACK = {
     },
     "Floor_Glute-Ham_Raise": {
       "id": "Floor_Glute-Ham_Raise",
-      "name": "Alzate glutei a terra femorali",
+      "name": "Glute ham raise a terra",
       "nameEn": "Floor Glute-Ham Raise",
       "sets": 3,
       "reps": "10-15",
@@ -4264,7 +4264,7 @@ const EXERCISE_PACK = {
     },
     "Front_Dumbbell_Raise": {
       "id": "Front_Dumbbell_Raise",
-      "name": "Alzate frontali con manubri alternate",
+      "name": "Alzate frontali alternate con manubri",
       "nameEn": "Front Dumbbell Raise",
       "sets": 3,
       "reps": "10-15",
@@ -4306,7 +4306,7 @@ const EXERCISE_PACK = {
     },
     "Front_Plate_Raise": {
       "id": "Front_Plate_Raise",
-      "name": "Alzate con disco frontale",
+      "name": "Alzate frontali con disco",
       "nameEn": "Front Plate Raise",
       "sets": 3,
       "reps": "10-15",
@@ -4411,7 +4411,7 @@ const EXERCISE_PACK = {
     },
     "Gironda_Sternum_Chins": {
       "id": "Gironda_Sternum_Chins",
-      "name": "Gironda sternum trazioni",
+      "name": "Trazioni allo sterno di Gironda",
       "nameEn": "Gironda Sternum Chins",
       "sets": 4,
       "reps": "6-10",
@@ -4432,7 +4432,7 @@ const EXERCISE_PACK = {
     },
     "Glute_Ham_Raise": {
       "id": "Glute_Ham_Raise",
-      "name": "Alzate glutei femorali",
+      "name": "Glute ham raise",
       "nameEn": "Glute Ham Raise",
       "sets": 3,
       "reps": "10-15",
@@ -4663,7 +4663,7 @@ const EXERCISE_PACK = {
     },
     "Hanging_Pike": {
       "id": "Hanging_Pike",
-      "name": "Alzate delle gambe alla sbarra a ginocchia piegate",
+      "name": "Alzate delle gambe fino alla sbarra",
       "nameEn": "Hanging Pike",
       "sets": 3,
       "reps": "12-20",
@@ -4726,7 +4726,7 @@ const EXERCISE_PACK = {
     },
     "Hip_Flexion_with_Band": {
       "id": "Hip_Flexion_with_Band",
-      "name": "Dell'anca con elastici",
+      "name": "Flessione dell'anca con elastico",
       "nameEn": "Hip Flexion with Band",
       "sets": 4,
       "reps": "6-10",
@@ -4747,7 +4747,7 @@ const EXERCISE_PACK = {
     },
     "Hip_Lift_with_Band": {
       "id": "Hip_Lift_with_Band",
-      "name": "Dell'anca con elastici",
+      "name": "Ponte per glutei con elastico",
       "nameEn": "Hip Lift with Band",
       "sets": 4,
       "reps": "6-10",
@@ -5146,7 +5146,7 @@ const EXERCISE_PACK = {
     },
     "Internal_Rotation_with_Band": {
       "id": "Internal_Rotation_with_Band",
-      "name": "Esercizio con elastici rotazione interna",
+      "name": "Rotazione interna con elastico",
       "nameEn": "Internal Rotation with Band",
       "sets": 3,
       "reps": "15-20",
@@ -5188,7 +5188,7 @@ const EXERCISE_PACK = {
     },
     "Inverted_Row_with_Straps": {
       "id": "Inverted_Row_with_Straps",
-      "name": "Rematore inverso straps",
+      "name": "Rematore inverso con cinghie",
       "nameEn": "Inverted Row with Straps",
       "sets": 4,
       "reps": "6-10",
@@ -5377,7 +5377,7 @@ const EXERCISE_PACK = {
     },
     "Kipping_Muscle_Up": {
       "id": "Kipping_Muscle_Up",
-      "name": "Kipping",
+      "name": "Muscle-up con slancio (kipping)",
       "nameEn": "Kipping Muscle Up",
       "sets": 4,
       "reps": "6-10",
@@ -5398,7 +5398,7 @@ const EXERCISE_PACK = {
     },
     "Knee_Hip_Raise_On_Parallel_Bars": {
       "id": "Knee_Hip_Raise_On_Parallel_Bars",
-      "name": "Alzate dell'anca alle parallele bars",
+      "name": "Alzate delle ginocchia alle parallele",
       "nameEn": "Knee/Hip Raise On Parallel Bars",
       "sets": 3,
       "reps": "12-20",
@@ -5566,7 +5566,7 @@ const EXERCISE_PACK = {
     },
     "Lateral_Raise_-_With_Bands": {
       "id": "Lateral_Raise_-_With_Bands",
-      "name": "Alzate con elastici laterale",
+      "name": "Alzate laterali con elastici",
       "nameEn": "Lateral Raise - With Bands",
       "sets": 3,
       "reps": "10-15",
@@ -5776,7 +5776,7 @@ const EXERCISE_PACK = {
     },
     "Leverage_Iso_Row": {
       "id": "Leverage_Iso_Row",
-      "name": "Rematore alla macchina iso",
+      "name": "Rematore alla macchina iso-laterale",
       "nameEn": "Leverage Iso Row",
       "sets": 4,
       "reps": "6-10",
@@ -5818,7 +5818,7 @@ const EXERCISE_PACK = {
     },
     "Leverage_Shrug": {
       "id": "Leverage_Shrug",
-      "name": "Scrollate alla macchina",
+      "name": "Scrollate alla macchina a leva",
       "nameEn": "Leverage Shrug",
       "sets": 3,
       "reps": "10-15",
@@ -5839,7 +5839,7 @@ const EXERCISE_PACK = {
     },
     "London_Bridges": {
       "id": "London_Bridges",
-      "name": "Ponte london",
+      "name": "Discesa e salita alla corda coi piedi appoggiati",
       "nameEn": "London Bridges",
       "sets": 3,
       "reps": "30-60s",
@@ -5923,7 +5923,7 @@ const EXERCISE_PACK = {
     },
     "Lunge_Sprint": {
       "id": "Lunge_Sprint",
-      "name": "Affondo sprint",
+      "name": "Affondi a sprint al multipower",
       "nameEn": "Lunge Sprint",
       "sets": 4,
       "reps": "3-5",
@@ -6070,7 +6070,7 @@ const EXERCISE_PACK = {
     },
     "Lying_Face_Down_Plate_Neck_Resistance": {
       "id": "Lying_Face_Down_Plate_Neck_Resistance",
-      "name": "Collo con disco sdraiato",
+      "name": "Estensione del collo con disco a pancia in giù",
       "nameEn": "Lying Face Down Plate Neck Resistance",
       "sets": 3,
       "reps": "12-20",
@@ -6091,7 +6091,7 @@ const EXERCISE_PACK = {
     },
     "Lying_Face_Up_Plate_Neck_Resistance": {
       "id": "Lying_Face_Up_Plate_Neck_Resistance",
-      "name": "Collo con disco sdraiato",
+      "name": "Flessione del collo con disco a pancia in su",
       "nameEn": "Lying Face Up Plate Neck Resistance",
       "sets": 3,
       "reps": "12-20",
@@ -6238,7 +6238,7 @@ const EXERCISE_PACK = {
     },
     "Lying_T-Bar_Row": {
       "id": "Lying_T-Bar_Row",
-      "name": "Rematore sdraiato t",
+      "name": "Rematore T-bar con petto appoggiato",
       "nameEn": "Lying T-Bar Row",
       "sets": 4,
       "reps": "6-10",
@@ -6406,7 +6406,7 @@ const EXERCISE_PACK = {
     },
     "Mixed_Grip_Chin": {
       "id": "Mixed_Grip_Chin",
-      "name": "Mista al mento",
+      "name": "Trazioni presa mista",
       "nameEn": "Mixed Grip Chin",
       "sets": 4,
       "reps": "6-10",
@@ -6448,7 +6448,7 @@ const EXERCISE_PACK = {
     },
     "Muscle_Up": {
       "id": "Muscle_Up",
-      "name": "Esercizio",
+      "name": "Muscle-up",
       "nameEn": "Muscle Up",
       "sets": 4,
       "reps": "6-10",
@@ -6469,7 +6469,7 @@ const EXERCISE_PACK = {
     },
     "Narrow_Stance_Hack_Squats": {
       "id": "Narrow_Stance_Hack_Squats",
-      "name": "Hack squat stretta stance",
+      "name": "Hack squat a piedi stretti",
       "nameEn": "Narrow Stance Hack Squats",
       "sets": 4,
       "reps": "6-10",
@@ -6490,7 +6490,7 @@ const EXERCISE_PACK = {
     },
     "Narrow_Stance_Leg_Press": {
       "id": "Narrow_Stance_Leg_Press",
-      "name": "Leg press stretta stance",
+      "name": "Leg press a piedi stretti",
       "nameEn": "Narrow Stance Leg Press",
       "sets": 4,
       "reps": "6-10",
@@ -6511,7 +6511,7 @@ const EXERCISE_PACK = {
     },
     "Narrow_Stance_Squats": {
       "id": "Narrow_Stance_Squats",
-      "name": "Squat stance stretta",
+      "name": "Squat con bilanciere a piedi stretti",
       "nameEn": "Narrow Stance Squats",
       "sets": 4,
       "reps": "6-10",
@@ -6952,7 +6952,7 @@ const EXERCISE_PACK = {
     },
     "Otis-Up": {
       "id": "Otis-Up",
-      "name": "Otis",
+      "name": "Sit-up con disco sopra la testa (Otis-up)",
       "nameEn": "Otis-Up",
       "sets": 4,
       "reps": "6-10",
@@ -7183,7 +7183,7 @@ const EXERCISE_PACK = {
     },
     "Plate_Pinch": {
       "id": "Plate_Pinch",
-      "name": "In pinza con disco",
+      "name": "Presa a pinza con dischi",
       "nameEn": "Plate Pinch",
       "sets": 3,
       "reps": "15-20",
@@ -7225,7 +7225,7 @@ const EXERCISE_PACK = {
     },
     "Platform_Hamstring_Slides": {
       "id": "Platform_Hamstring_Slides",
-      "name": "Femorali slides",
+      "name": "Scivolate per femorali",
       "nameEn": "Platform Hamstring Slides",
       "sets": 3,
       "reps": "10-15",
@@ -7372,7 +7372,7 @@ const EXERCISE_PACK = {
     },
     "Prone_Manual_Hamstring": {
       "id": "Prone_Manual_Hamstring",
-      "name": "Femorali manual",
+      "name": "Leg curl a terra con resistenza manuale",
       "nameEn": "Prone Manual Hamstring",
       "sets": 3,
       "reps": "10-15",
@@ -7876,7 +7876,7 @@ const EXERCISE_PACK = {
     },
     "Reverse_Hyperextension": {
       "id": "Reverse_Hyperextension",
-      "name": "Iperestensioni inverso",
+      "name": "Iperestensioni inverse",
       "nameEn": "Reverse Hyperextension",
       "sets": 3,
       "reps": "10-15",
@@ -7918,7 +7918,7 @@ const EXERCISE_PACK = {
     },
     "Reverse_Plate_Curls": {
       "id": "Reverse_Plate_Curls",
-      "name": "Curl con disco inverso",
+      "name": "Curl inverso con disco",
       "nameEn": "Reverse Plate Curls",
       "sets": 3,
       "reps": "10-15",
@@ -8002,7 +8002,7 @@ const EXERCISE_PACK = {
     },
     "Rocky_Pull-Ups_Pulldowns": {
       "id": "Rocky_Pull-Ups_Pulldowns",
-      "name": "Trazioni rocky",
+      "name": "Trazioni Rocky, davanti e dietro la nuca",
       "nameEn": "Rocky Pull-Ups/Pulldowns",
       "sets": 4,
       "reps": "6-10",
@@ -8044,7 +8044,7 @@ const EXERCISE_PACK = {
     },
     "Rope_Climb": {
       "id": "Rope_Climb",
-      "name": "Salita con corda",
+      "name": "Salita alla corda",
       "nameEn": "Rope Climb",
       "sets": 4,
       "reps": "6-10",
@@ -8128,7 +8128,7 @@ const EXERCISE_PACK = {
     },
     "Scapular_Pull-Up": {
       "id": "Scapular_Pull-Up",
-      "name": "Trazioni scapolare",
+      "name": "Trazioni scapolari",
       "nameEn": "Scapular Pull-Up",
       "sets": 3,
       "reps": "10-15",
@@ -8506,7 +8506,7 @@ const EXERCISE_PACK = {
     },
     "Seated_Head_Harness_Neck_Resistance": {
       "id": "Seated_Head_Harness_Neck_Resistance",
-      "name": "Collo seduto harness",
+      "name": "Estensione del collo con imbracatura",
       "nameEn": "Seated Head Harness Neck Resistance",
       "sets": 3,
       "reps": "12-20",
@@ -8884,7 +8884,7 @@ const EXERCISE_PACK = {
     },
     "Side_To_Side_Chins": {
       "id": "Side_To_Side_Chins",
-      "name": "Trazioni laterale",
+      "name": "Trazioni da un lato all'altro",
       "nameEn": "Side To Side Chins",
       "sets": 4,
       "reps": "6-10",
@@ -8968,7 +8968,7 @@ const EXERCISE_PACK = {
     },
     "Single-Leg_High_Box_Squat": {
       "id": "Single-Leg_High_Box_Squat",
-      "name": "Squat su box a una gamba alto",
+      "name": "Squat a una gamba su box alto",
       "nameEn": "Single-Leg High Box Squat",
       "sets": 4,
       "reps": "6-10",
@@ -9073,7 +9073,7 @@ const EXERCISE_PACK = {
     },
     "Sled_Overhead_Backward_Walk": {
       "id": "Sled_Overhead_Backward_Walk",
-      "name": "Indietro alla slitta sopra la testa walk",
+      "name": "Camminata indietro con slitta, braccia in alto",
       "nameEn": "Sled Overhead Backward Walk",
       "sets": 4,
       "reps": "6-10",
@@ -9115,7 +9115,7 @@ const EXERCISE_PACK = {
     },
     "Sled_Reverse_Flye": {
       "id": "Sled_Reverse_Flye",
-      "name": "Croci alla slitta inverso",
+      "name": "Croci inverse alla slitta",
       "nameEn": "Sled Reverse Flye",
       "sets": 3,
       "reps": "10-15",
@@ -9178,7 +9178,7 @@ const EXERCISE_PACK = {
     },
     "Smith_Machine_Behind_the_Back_Shrug": {
       "id": "Smith_Machine_Behind_the_Back_Shrug",
-      "name": "Scrollate al multipower dietro la nuca",
+      "name": "Scrollate al multipower dietro la schiena",
       "nameEn": "Smith Machine Behind the Back Shrug",
       "sets": 3,
       "reps": "10-15",
@@ -9283,7 +9283,7 @@ const EXERCISE_PACK = {
     },
     "Smith_Machine_Decline_Press": {
       "id": "Smith_Machine_Decline_Press",
-      "name": "Spinte al multipower su panca declinata",
+      "name": "Panca declinata al multipower",
       "nameEn": "Smith Machine Decline Press",
       "sets": 4,
       "reps": "6-10",
@@ -9304,7 +9304,7 @@ const EXERCISE_PACK = {
     },
     "Smith_Machine_Hang_Power_Clean": {
       "id": "Smith_Machine_Hang_Power_Clean",
-      "name": "Power clean al multipower hang",
+      "name": "Hang power clean al multipower",
       "nameEn": "Smith Machine Hang Power Clean",
       "sets": 5,
       "reps": "3",
@@ -9325,7 +9325,7 @@ const EXERCISE_PACK = {
     },
     "Smith_Machine_Hip_Raise": {
       "id": "Smith_Machine_Hip_Raise",
-      "name": "Alzate dell'anca al multipower",
+      "name": "Sollevamento del bacino al multipower",
       "nameEn": "Smith Machine Hip Raise",
       "sets": 3,
       "reps": "12-20",
@@ -9430,7 +9430,7 @@ const EXERCISE_PACK = {
     },
     "Smith_Machine_Pistol_Squat": {
       "id": "Smith_Machine_Pistol_Squat",
-      "name": "Squat al multipower pistol",
+      "name": "Pistol squat al multipower",
       "nameEn": "Smith Machine Pistol Squat",
       "sets": 4,
       "reps": "6-10",
@@ -9451,7 +9451,7 @@ const EXERCISE_PACK = {
     },
     "Smith_Machine_Reverse_Calf_Raises": {
       "id": "Smith_Machine_Reverse_Calf_Raises",
-      "name": "Calf raise al multipower inverso",
+      "name": "Calf raise inverso al multipower",
       "nameEn": "Smith Machine Reverse Calf Raises",
       "sets": 4,
       "reps": "12-20",
@@ -9577,7 +9577,7 @@ const EXERCISE_PACK = {
     },
     "Speed_Band_Overhead_Triceps": {
       "id": "Speed_Band_Overhead_Triceps",
-      "name": "Tricipiti con elastici sopra la testa",
+      "name": "Estensione tricipiti con elastico sopra la testa",
       "nameEn": "Speed Band Overhead Triceps",
       "sets": 3,
       "reps": "10-15",
@@ -9745,7 +9745,7 @@ const EXERCISE_PACK = {
     },
     "Squat_with_Bands": {
       "id": "Squat_with_Bands",
-      "name": "Squat con elastici",
+      "name": "Squat con bilanciere ed elastici",
       "nameEn": "Squat with Bands",
       "sets": 4,
       "reps": "6-10",
@@ -9808,7 +9808,7 @@ const EXERCISE_PACK = {
     },
     "Squats_-_With_Bands": {
       "id": "Squats_-_With_Bands",
-      "name": "Squat con elastici",
+      "name": "Squat con elastico",
       "nameEn": "Squats - With Bands",
       "sets": 4,
       "reps": "6-10",
@@ -9829,7 +9829,7 @@ const EXERCISE_PACK = {
     },
     "Standing_Alternating_Dumbbell_Press": {
       "id": "Standing_Alternating_Dumbbell_Press",
-      "name": "Spinte con manubri in piedi alternate",
+      "name": "Spinte alternate con manubri in piedi",
       "nameEn": "Standing Alternating Dumbbell Press",
       "sets": 4,
       "reps": "6-10",
@@ -10333,7 +10333,7 @@ const EXERCISE_PACK = {
     },
     "Standing_Olympic_Plate_Hand_Squeeze": {
       "id": "Standing_Olympic_Plate_Hand_Squeeze",
-      "name": "Olimpico con disco in piedi hand squeeze",
+      "name": "Stretta delle dita con dischi",
       "nameEn": "Standing Olympic Plate Hand Squeeze",
       "sets": 3,
       "reps": "15-20",
@@ -10816,7 +10816,7 @@ const EXERCISE_PACK = {
     },
     "Suspended_Reverse_Crunch": {
       "id": "Suspended_Reverse_Crunch",
-      "name": "Crunch in sospensione inverso",
+      "name": "Crunch inverso in sospensione",
       "nameEn": "Suspended Reverse Crunch",
       "sets": 3,
       "reps": "12-20",
@@ -10942,7 +10942,7 @@ const EXERCISE_PACK = {
     },
     "Thigh_Abductor": {
       "id": "Thigh_Abductor",
-      "name": "Coscia",
+      "name": "Abduttori alla macchina",
       "nameEn": "Thigh Abductor",
       "sets": 3,
       "reps": "10-15",
@@ -10963,7 +10963,7 @@ const EXERCISE_PACK = {
     },
     "Thigh_Adductor": {
       "id": "Thigh_Adductor",
-      "name": "Coscia",
+      "name": "Adduttori alla macchina",
       "nameEn": "Thigh Adductor",
       "sets": 3,
       "reps": "10-15",
@@ -10984,7 +10984,7 @@ const EXERCISE_PACK = {
     },
     "Trap_Bar_Deadlift": {
       "id": "Trap_Bar_Deadlift",
-      "name": "Stacco trapezio",
+      "name": "Stacco con trap bar",
       "nameEn": "Trap Bar Deadlift",
       "sets": 4,
       "reps": "6-10",
@@ -11320,7 +11320,7 @@ const EXERCISE_PACK = {
     },
     "Weighted_Pull_Ups": {
       "id": "Weighted_Pull_Ups",
-      "name": "Pull zavorrato ups",
+      "name": "Trazioni zavorrate",
       "nameEn": "Weighted Pull Ups",
       "sets": 4,
       "reps": "6-10",
@@ -11551,7 +11551,7 @@ const EXERCISE_PACK = {
     },
     "Wide_Stance_Barbell_Squat": {
       "id": "Wide_Stance_Barbell_Squat",
-      "name": "Squat stance larga",
+      "name": "Squat con bilanciere a piedi larghi",
       "nameEn": "Wide Stance Barbell Squat",
       "sets": 4,
       "reps": "6-10",
@@ -11593,7 +11593,7 @@ const EXERCISE_PACK = {
     },
     "Wrist_Roller": {
       "id": "Wrist_Roller",
-      "name": "Ruota polso",
+      "name": "Rullo per avambracci (wrist roller)",
       "nameEn": "Wrist Roller",
       "sets": 3,
       "reps": "15-20",

@@ -30,7 +30,7 @@ const avvisi = (() => {
     const r = await registro(); if (!r) return false;
     try {
       await r.showNotification(titolo, {
-        body: testo, tag: TAG, renotify: true, vibrate: [220, 90, 220, 90, 420], icon: 'icon-192.png', badge: 'badge-96.png', lang: 'it', timestamp: quando || Date.now(),
+        body: testo, tag: TAG, renotify: true, vibrate: [220, 90, 220, 90, 420], icon: 'icona-192.png', badge: 'badge-96.png', lang: 'it', timestamp: quando || Date.now(),
         data: { prova: !!prova }, actions: prova ? [] : [{ action: 'fatta', title: 'Serie fatta' }, { action: 'piu30', title: '+30 s' }]
       });
       return true;
