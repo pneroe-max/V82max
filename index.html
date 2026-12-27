@@ -26,7 +26,7 @@
 :root {
   /* corpo e tasti */
   --corpo: #F2EDE5; --tasto: #FBF9F4; --tasto2: #E8E3DA; --scelto: #C3BDB2; --fessura: #D7D2C8; --bordo: #8F897D;
-  --testo: #27241E; --testo2: #605C53;
+  --testo: #27241E; --testo2: #605C53; --curva: #8A8170;
   --fatto: #3F3B34; --su-fatto: #F4F0E7;
   /* schermo e barra: scuri nei due temi */
   --schermo: #191713; --sch-testo: #F4F0E7; --sch-testo2: #AEAAA2; --sch-linea: #3F3D38; --sch-tasto: #35332E; --sch-tasto2: #4A4742;
@@ -43,7 +43,7 @@
 }
 html[data-tema="scura"] {
   --corpo: #25231F; --tasto: #36342F; --tasto2: #44413B; --scelto: #66635C; --fessura: #161511; --bordo: #8C887E;
-  --testo: #EFEBE2; --testo2: #B9B5AD; --fatto: #CFCABF; --su-fatto: #191713;
+  --testo: #EFEBE2; --testo2: #B9B5AD; --curva: #0E0C09; --fatto: #CFCABF; --su-fatto: #191713;
   --schermo: #0E0C09; --sch-tasto: #2C2A26; --sch-tasto2: #413E38; --rosso-testo: #FF9C94;
   color-scheme: dark;
 }
@@ -143,7 +143,7 @@ svg.linea { display: block; width: 100%; overflow: visible; margin-top: .75rem; 
 .legenda { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); } .legenda .stato { font-size: .75rem; font-weight: 450; color: var(--testo2); }
 
 /* ---------- celle: la fessura è lo sfondo che si vede in mezzo ---------- */
-.celle, .tab, .tasti, .scelte, .striscia-tasti, .voci-imp { background: var(--fessura); border-radius: var(--r); overflow: hidden; }
+.celle, .tab, .tasti, .scelte, .voci-imp { background: var(--fessura); border-radius: var(--r); overflow: hidden; }
 .celle, .tab, .voci-imp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .riga { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: var(--s2) .75rem; width: 100%; background: var(--tasto); }
 .cresce { flex: 1; min-width: 0; }
@@ -193,7 +193,7 @@ button.riga:active, button.tr:active, .tasto:active:not(:disabled), .scelte butt
 .tasto b { font-weight: 400; font-size: 1.0625rem; line-height: 20px; }
 .tasto:disabled { color: var(--testo2); background: repeating-linear-gradient(135deg, var(--tasto) 0 5px, var(--tasto2) 5px 7px); cursor: default; }
 .tasto.acceso { background: var(--scelto); }
-.scelte { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } .scelte::-webkit-scrollbar, .striscia-tasti::-webkit-scrollbar { display: none; }
+.scelte { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } .scelte::-webkit-scrollbar { display: none; }
 .scelte button { flex: 1 0 auto; min-height: 2.75rem; min-width: 2.75rem; padding: 0 .75rem; background: var(--tasto); font-size: .875rem; font-weight: 550; text-align: center; white-space: nowrap; }
 .scelte button[aria-pressed="true"] { background: var(--scelto); font-weight: 650; }
 .scelte.schede button { padding: 0 var(--s1); flex: 1 1 0; }
@@ -328,25 +328,35 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 .quasi .cifra b, .quasi .tb-centro b, .viva-pillola.quasi .viva-riga b { color: var(--arancio); } .quasi .righello i { background: repeating-linear-gradient(90deg, var(--arancio) 0 calc(var(--passo) * .5), transparent calc(var(--passo) * .5) var(--passo)); }
 
 /* ---------- seduta: tasti ---------- */
-.es-tasti { display: grid; gap: 2px; } .es-tasti .sez-t { margin: var(--s2) 0 2px; } .es-tasti > .tasti + .tasti { margin-top: 0; }
-.tasti-carico { grid-auto-flow: row; grid-template-columns: 4.5rem 1fr 4.5rem; }
-.tasto-campo { background: var(--tasto); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 3.5rem; padding: 0 var(--s2); min-width: 0; cursor: text; } .tasto-campo:focus-within { background: var(--tasto2); }
-.tasto-campo input { font-family: var(--cifre); font-size: 1.625rem; letter-spacing: -.05em; line-height: 1.1; height: 1.875rem; width: 5ch; field-sizing: content; min-width: 2ch; max-width: 100%; padding: 0 .125rem; border: 0; border-bottom: 1px dashed var(--bordo); border-radius: 0; background: none; text-align: center; } .tasto-campo input:focus { outline: none; border-bottom: 1px solid var(--testo); } .tasto-campo input::placeholder { color: var(--testo2); opacity: 1; } .tasto-campo span { font-size: .75rem; color: var(--testo2); white-space: nowrap; }
+.es-tasti { display: grid; gap: var(--s2); } .es-tasti .sez-t { margin: var(--s2) 0 -2px; } .es-tasti > * { margin: 0; min-width: 0; }
+/* rotella: ruota di facce piatte, la scelta è quella dentro la cornice */
+.rotella { position: relative; height: 3.5rem; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+.rot-ruota { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); background: var(--fessura); will-change: transform; contain: strict; }
+.rot-f { position: absolute; left: 50%; top: 0; bottom: 0; width: var(--faccia); transform-origin: 0 50%; visibility: hidden; display: flex; align-items: center; justify-content: center; background: var(--tasto); box-shadow: inset 1px 0 0 var(--fessura), inset -1px 0 0 var(--fessura); }
+.rot-f b { font-weight: 400; font-size: min(1.625rem, 7cqi); line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
+.rot-f.lungo b, .rot-campo input.lungo { font-size: min(1.4rem, 6cqi); }
+.rot-f s { position: absolute; inset: 0; background: var(--curva); opacity: 0; }
+.rot-f.bersaglio::before { content: ''; position: absolute; left: 1px; right: 1px; bottom: 0; height: 3px; background: var(--testo2); }
+.rot-f.fuori { background: repeating-linear-gradient(135deg, var(--tasto) 0 5px, var(--tasto2) 5px 7px); }
+.rot-dito { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; outline: none; border-radius: var(--r); } .rot-dito:active { cursor: grabbing; }
+.rot-mira { position: absolute; left: 50%; top: -2.5px; bottom: -2.5px; width: calc(var(--faccia) + 5px); transform: translateX(-50%); border: 2.5px solid var(--testo); border-radius: var(--r); pointer-events: none; }
+.rot-mira span { position: absolute; left: 50%; bottom: .4375rem; transform: translateX(-50%); font-size: min(.6875rem, 3cqi); line-height: 1; color: var(--testo2); white-space: nowrap; }
+.proposta .rot-mira { border-color: var(--bordo); border-width: 1.5px; } .proposta .rot-mira span { bottom: .5rem; } .proposta .rot-f b { color: color-mix(in srgb, var(--testo) 45%, var(--testo2)); } .rot-dito:focus-visible ~ .rot-mira { outline: 2px solid var(--testo); outline-offset: 2px; }
+.rot-campo { position: absolute; left: 50%; top: 0; bottom: 0; width: var(--faccia); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--tasto); opacity: 0; pointer-events: none; cursor: text; }
+.rot-campo:focus-within { opacity: 1; pointer-events: auto; } .rot-campo input { font-family: var(--cifre); font-size: min(1.625rem, 7cqi); letter-spacing: -.05em; line-height: 1.1; height: 1.75rem; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--testo); border-radius: 0; background: none; text-align: center; } .rot-campo input:focus { outline: none; } .rot-campo input::placeholder { color: var(--testo2); opacity: 1; } .rot-campo span { font-size: min(.6875rem, 3cqi); line-height: 1; color: var(--testo2); }
+.scrive .rot-ruota { opacity: .45; }
 .serie { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 3.5rem; background: var(--tasto); min-width: 0; }
 .serie small { display: inline-flex; align-items: center; gap: 2px; font-size: .6875rem; color: var(--testo2); max-width: 100%; overflow: hidden; } .serie b { font-weight: 400; font-size: 1.25rem; line-height: 1.2; color: var(--testo2); }
 .serie.fatta { background: var(--fatto); color: var(--su-fatto); } .serie.fatta small, .serie.fatta b { color: inherit; } .serie.ora b { color: var(--testo); } .serie.ora.fatta b { color: inherit; }
 .serie.ora::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--arancio); } .serie.ora.fatta::before { background: var(--su-fatto); } .serie[aria-pressed="true"] { background: var(--scelto); color: var(--testo); }
 .serie[aria-pressed="true"] small, .serie[aria-pressed="true"] b { color: var(--testo); }
-.tasti-rep, .tasti-rir, .tasti-aiuto { grid-auto-flow: row; grid-template-columns: 2.75rem minmax(0, 1fr); } .tasti-rir { grid-template-columns: 2.75rem repeat(6, minmax(0, 1fr)); } .tasti-aiuto { grid-template-columns: 1fr 5.5rem; } .tasti-aiuto > span { background: var(--tasto); padding: 0 .75rem; font-size: .8125rem; display: flex; align-items: center; } .tasti-aiuto .tasto { min-height: 2.75rem; }
-.tasto-nome { background: var(--tasto2); font-size: .75rem; color: var(--testo2); display: flex; align-items: center; justify-content: center; }
-.striscia-tasti { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; border-radius: 0; position: relative; } .striscia-tasti button { flex: none; width: 2.75rem; min-height: 3rem; background: var(--tasto2); color: var(--testo2); text-align: center; font-size: 1.0625rem; } .striscia-tasti .bersaglio { background: var(--tasto); color: var(--testo); }
-.tasti-rir button { min-height: 2.75rem; background: var(--tasto); text-align: center; font-size: 1.0625rem; } .striscia-tasti button[aria-pressed="true"], .tasti-rir button[aria-pressed="true"] { background: var(--scelto); color: var(--testo); }
+.tasti-aiuto { grid-auto-flow: row; grid-template-columns: 1fr 5.5rem; } .tasti-aiuto > span { background: var(--tasto); padding: 0 .75rem; font-size: .8125rem; display: flex; align-items: center; } .tasti-aiuto .tasto { min-height: 3.5rem; }
 .tasti-altri .tasto { min-height: 3rem; }
 .altra { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) 7rem; } .altra p { background: var(--tasto); padding: var(--s2) .75rem; font-size: .8125rem; line-height: 1.35; display: block; align-content: center; }
 
 /* telefoni alti: i tasti si prendono lo spazio che avanza */
 @media (min-height: 800px) and (max-width: 500px) {
-  .seduta .tasti-tempo .tasto { min-height: 3.75rem; } .tasto-campo { min-height: 4rem; } .serie { min-height: 4.25rem; } .serie b { font-size: 1.375rem; } .striscia-tasti button { min-height: 3.5rem; } .tasti-rir button { min-height: 3rem; } .tasti-altri .tasto { min-height: 3.375rem; } .sch-fascia { min-height: 4.25rem; } .seduta .sch-seduta { padding: .875rem; }
+  .seduta .tasti-tempo .tasto { min-height: 3.75rem; } .serie b { font-size: 1.375rem; } .tasti-altri .tasto { min-height: 3.375rem; } .sch-fascia { min-height: 4.25rem; } .seduta .sch-seduta { padding: .875rem; }
 }
 
 /* ---------- pillola e card ---------- */
@@ -1914,8 +1924,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ============= VERSIONE =============
-const APP_VERSION = 'v28.0';
-const APP_BUILD = '2026-12-25';
+const APP_VERSION = 'v29.0';
+const APP_BUILD = '2026-12-27';
 // DISCHI DI GARA — il colore qui significa un carico
 const DISC = [{
   kg: 25,
@@ -16893,20 +16903,14 @@ const viva = (() => {
     correggi(i, () => ({ kg: t }), false);
     return null;
   }
-  function passoKg(i, d) {
-    const v = vista(true), e = v && v.esercizi[i]; if (!e) return;
-    // se non c'è ancora niente si parte dall'ultima volta, o dal bilanciere vuoto
-    const noto = e.kg != null ? e.kg : e.prima && !e.prima.senza ? e.prima.kg : null;
-    const base = noto != null ? noto : usaBilanciere(e.ex) ? plateCfg().barra : 0;
-    const n = Math.max(0, Math.min(KG_MASSIMO, Math.round((base + (noto == null && base > 0 ? 0 : d)) * 100) / 100));
-    correggi(i, () => ({ kg: String(n) }), true);
-  }
+  // dalla ruota: un numero alla volta mentre gira, scritto subito quando si ferma
+  const mettiKg = (i, n, subito) => correggi(i, () => ({ kg: String(Math.max(0, Math.min(KG_MASSIMO, Math.round(n * 100) / 100))) }), subito);
   function scegliSerie(i, k) { const s = quale(true); if (s) sposta(true, { scelte: Object.assign({}, s.scelte, { [i]: k }) }); }
-  function scriviRep(i, k, n) {
+  function scriviRep(i, k, n, subito = true) {
     const r = Math.max(0, Math.min(REP_MASSIME, parseInt(n, 10) || 0));
-    correggi(i, r0 => { const reps = (r0.reps || []).slice(); while (reps.length < k) reps.push(''); reps[k] = r ? String(r) : ''; return { reps }; }, true);
+    correggi(i, r0 => { const reps = (r0.reps || []).slice(); while (reps.length < k) reps.push(''); reps[k] = r ? String(r) : ''; return { reps }; }, subito);
   }
-  function scriviRir(i, n) { correggi(i, r => ({ rir: String(r.rir) === String(n) ? '' : String(n) }), true); }
+  const mettiRir = (i, n, subito) => correggi(i, () => ({ rir: n == null ? '' : String(n) }), subito);
 
   // quanto si recupera dopo la serie k del blocco b
   function recuperoDopo(v, b, k) {
@@ -16985,7 +16989,7 @@ const viva = (() => {
     cambia();
   }
   return {
-    apri, vista, inCorso, lascia, dimentica, schedaCambiata, tieni, vai, scriviKg, passoKg, scegliSerie, scriviRep, scriviRir, serieFatta, togliSerie, annulla, cambiaEsercizio, soloQui, completa,
+    apri, vista, inCorso, lascia, dimentica, schedaCambiata, tieni, vai, scriviKg, mettiKg, scegliSerie, scriviRep, mettiRir, serieFatta, togliSerie, annulla, cambiaEsercizio, soloQui, completa,
     corrente: () => corrente, guardata: () => guardata, annullabile: () => ultima && stessa(ultima.di, corrente) ? ultima : null,
     ascolta: a.ascolta, versione: a.versione
   };
@@ -17478,7 +17482,8 @@ const num = (v, dec = 1) => {
   return (Number(v) < 0 && Number(Math.abs(v).toFixed(dec)) > 0 ? "−" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (d ? "," + d : "");
 };
 const intero = (v) => num(v, 0);
-const kg = (v) => v == null || v === "" || isNaN(Number(v)) ? "—" : Number(v).toLocaleString("it-IT", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const _kg = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const kg = (v) => v == null || v === "" || isNaN(Number(v)) ? "—" : _kg.format(Number(v));
 const conSegno = (v, dec = 1) => (v > 0 ? "+" : "") + num(v, dec);
 const decKg = (d) => {
   const c = Math.round(Math.abs(d) * 100);
@@ -17531,6 +17536,10 @@ function Delta({ v, dec = 1, unita = "" }) {
   const zero = Number(Math.abs(v).toFixed(dec)) === 0;
   return /* @__PURE__ */ React.createElement("b", { className: "delta" }, zero ? "=" : v > 0 ? "▲" : "▼", " ", zero ? num(0, dec) : conSegno(v, dec), unita ? " " + unita : "");
 }
+const tastieraSu = () => {
+  const v = window.visualViewport;
+  return !!v && v.height * v.scale < window.innerHeight - 120;
+};
 const scorri = (() => {
   let raf = 0;
   const chi = /* @__PURE__ */ new Set();
@@ -17546,7 +17555,7 @@ const scorri = (() => {
   let dopo = 0;
   const scrive = () => {
     const a = document.activeElement;
-    return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !!vv && vv.height * vv.scale < window.innerHeight - 120;
+    return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && tastieraSu();
   };
   const basta = () => {
     if (!scrive()) fermi.forEach((f) => f(window.scrollY));
@@ -17577,9 +17586,13 @@ function useSchermoVivo(el) {
   const misuraOra = useRef(null);
   useLayoutEffect(() => {
     const s = el.current, pagina = s.parentElement;
-    let corsa = 0, base = 0, ultimo = -1, vista = 0;
+    let corsa = 0, base = 0, ultimo = -1, vista = 0, vecchia = false;
     const passo = (y) => {
       vista = y;
+      if (vecchia && y > base) {
+        misura();
+        return;
+      }
       const q = y - base, p = corsa > 0 && q > 0 ? q > corsa - 0.5 ? 1 : q / corsa : 0;
       if (p === ultimo) return;
       const dpr = window.devicePixelRatio || 1;
@@ -17595,6 +17608,7 @@ function useSchermoVivo(el) {
       if (corsa > 0 && q > 2 && q < corsa - 2) window.scrollTo({ top: base + (q < corsa / 2 ? 0 : corsa), behavior: fxAcceso() ? "smooth" : "auto" });
     };
     const misura = () => {
+      vecchia = false;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, px = (k, v) => s.style.setProperty(k, v.toFixed(2) + "px"), stretto = eraStretto, prima = corsa ? base + corsa : null;
       const H = s.offsetHeight, h = Math.min(H, (s.querySelector(".sc-sotto") ? STRETTO : STRETTO_SOLO) * rem), b = s.querySelector(".cifra b"), zero = b && b.querySelector(".cif-base"), linea = s.querySelector(".linea-posto");
       base = pagina ? pagina.offsetTop : 0;
@@ -17628,7 +17642,10 @@ function useSchermoVivo(el) {
       ultimo = -1;
       passo(window.scrollY);
     };
-    misuraOra.current = misura;
+    misuraOra.current = () => {
+      if (ultimo === 0 && vista <= base) vecchia = true;
+      else misura();
+    };
     const via = scorri.segui(passo), via2 = scorri.allaFine(assesta), ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(misura);
     if (ro) {
       ro.observe(s);
@@ -18061,38 +18078,88 @@ function TastiTempo({ v, pagina, onTabellone, onFuori }) {
     });
   }, etichetta: "Stacca lo schermo in una finestrella" }, "Stacca")));
 }
-function TastiEsercizio({ e, solo, apriInfo }) {
+const KG_SCALA = Array.from({ length: KG_MASSIMO / 2.5 + 1 }, (_, k) => k * 2.5), REP_SCALA = Array.from({ length: REP_MASSIME }, (_, k) => k + 1), RIR_SCALA = [0, 1, 2, 3, 4, 5];
+function RotellaKg({ e, onErrore }) {
+  const campo = useRef(null), altri = useRef([]), fermo = useRef(0), vuoto = useRef(false);
+  const [scrive, setScrive] = useState(false), [scritti, setScritti] = useState(0);
+  const base = e.kg != null ? e.kg : e.prima && !e.prima.senza ? e.prima.kg : usaBilanciere(e.ex) ? plateCfg().barra : 0, libero = e.ex.equip === "Corpo libero";
+  if (!scrive) [base, e.proposto, e.prima && e.prima.kg].forEach((x) => {
+    if (x > 0 && KG_SCALA[x / 2.5] !== x && altri.current.indexOf(x) < 0) altri.current = altri.current.concat([x]);
+  });
+  const voci = useMemo(() => altri.current.length ? KG_SCALA.concat(altri.current).sort((a, b) => a - b) : KG_SCALA, [altri.current]);
+  if (!scrive) fermo.current = Math.max(0, voci.indexOf(base));
+  const segna = useCallback((x) => x === e.proposto, [e.proposto]);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!scrive || !vv) return void 0;
+    let su = tastieraSu();
+    const f = () => {
+      const ora = tastieraSu();
+      if (su && !ora && campo.current) campo.current.blur();
+      su = ora;
+    };
+    vv.addEventListener("resize", f);
+    return () => vv.removeEventListener("resize", f);
+  }, [scrive]);
+  return /* @__PURE__ */ React.createElement("div", { className: cx("es-kg", scrive && "scrive") }, /* @__PURE__ */ React.createElement(
+    Rotella,
+    {
+      voci,
+      indice: fermo.current,
+      testo: kg,
+      segna,
+      scelta: e.kg != null || libero,
+      scritti,
+      etichetta: "Chili di " + e.ex.name,
+      sotto: e.kg === 0 || libero && e.kg == null ? "corpo libero" : e.kg == null ? "scegli i kg" : e.scritto == null ? "kg proposti" : "kg",
+      onGira: (n, fine) => viva.mettiKg(e.i, n, fine),
+      onCentro: () => campo.current.focus()
+    },
+    /* @__PURE__ */ React.createElement("label", { className: "rot-campo" }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        ref: campo,
+        type: "text",
+        inputMode: "decimal",
+        enterKeyHint: "done",
+        tabIndex: -1,
+        value: String(e.rec.kg || "").replace(".", ","),
+        placeholder: kg(e.proposto != null ? e.proposto : base),
+        className: String(e.rec.kg || "").length > 5 ? "lungo" : void 0,
+        onFocus: (ev) => {
+          vuoto.current = !ev.target.value;
+          setScrive(true);
+          ev.target.select();
+        },
+        onBlur: () => {
+          setScrive(false);
+          setScritti((n) => n + 1);
+        },
+        onChange: (ev) => onErrore(viva.scriviKg(e.i, ev.target.value)),
+        onKeyDown: (ev) => {
+          if (ev.key !== "Enter") return;
+          if (vuoto.current && e.kg == null && base > 0 && !ev.target.value) viva.mettiKg(e.i, base, true);
+          ev.target.blur();
+        },
+        "aria-label": "Scrivi i chili di " + e.ex.name
+      }
+    ), /* @__PURE__ */ React.createElement("span", null, "kg"))
+  ));
+}
+function TastiEsercizio({ e, solo }) {
   const [errore, setErrore] = useState(null);
-  const fila = useRef(null), mossa = useRef(false);
-  const x = e.serie[e.attiva], scelto = parseInt(x.rep, 10) || x.max;
-  const quante = Math.min(REP_MASSIME, Math.max(30, (x.max || 0) + 5, scelto + 2));
-  const fascia = x.testo === String(e.logic.reps) ? parseRepRange(e.ex.reps) : x;
-  useLayoutEffect(() => {
-    const f = fila.current, b = f && f.querySelector('[aria-pressed="true"]');
-    if (b) f.scrollTo({ left: b.offsetLeft - (f.clientWidth - b.offsetWidth) / 2, behavior: mossa.current && fxAcceso() ? "smooth" : "auto" });
-    mossa.current = true;
-  }, [e.i, e.attiva, e.ex.id]);
+  const x = e.serie[e.attiva], daFare = !x.rep && !x.max, rep = parseInt(x.rep, 10) || x.max || e.prima && parseInt(e.prima.reps[e.attiva] || e.prima.reps[0], 10) || 10;
+  const fascia = x.testo === String(e.logic.reps) ? parseRepRange(e.ex.reps) : x, rMin = fascia.min, rMax = Math.max(fascia.max, x.max);
+  const segnaRep = useCallback((n) => n >= rMin && n <= rMax, [rMin, rMax]);
+  const rirDetto = e.rec.rir !== "" && e.rec.rir != null, meta = (String(x.rir).match(/\d+/g) || ["2"]).map(Number), qMin = Math.min(5, meta[0]), qMax = Math.min(5, meta[meta.length - 1]);
+  const segnaRir = useCallback((n) => n >= qMin && n <= qMax, [qMin, qMax]);
   useEffect(() => {
     if (!errore) return;
     const id = setTimeout(() => setErrore(null), 3500);
     return () => clearTimeout(id);
   }, [errore]);
   const correggi = e.scelta != null && x.fatta;
-  return /* @__PURE__ */ React.createElement("section", { className: "es-tasti" }, !solo && /* @__PURE__ */ React.createElement("div", { className: "sez-t" }, /* @__PURE__ */ React.createElement("h3", null, e.ex.name), /* @__PURE__ */ React.createElement("span", null, e.prima ? "sett. " + e.prima.week + ": " + (e.prima.kg > 0 ? kg(e.prima.kg) + " kg × " : "") + e.prima.reps.join(" ") : "")), /* @__PURE__ */ React.createElement("div", { className: "tasti tasti-carico" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tasto", onClick: () => viva.passoKg(e.i, -2.5, true), "aria-label": "Togli 2,5 chili a " + e.ex.name }, /* @__PURE__ */ React.createElement("b", { className: "mono" }, "−2,5")), /* @__PURE__ */ React.createElement("label", { className: "tasto-campo" }, /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      type: "text",
-      inputMode: "decimal",
-      enterKeyHint: "done",
-      value: String(e.rec.kg || "").replace(".", ","),
-      placeholder: e.proposto != null ? kg(e.proposto) : "0",
-      onChange: (ev) => setErrore(viva.scriviKg(e.i, ev.target.value)),
-      onKeyDown: (ev) => {
-        if (ev.key === "Enter") ev.target.blur();
-      },
-      "aria-label": "Chili di " + e.ex.name
-    }
-  ), /* @__PURE__ */ React.createElement("span", null, e.kg === 0 ? "corpo libero" : e.scritto == null && e.proposto != null ? "kg proposti" : "kg")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tasto", onClick: () => viva.passoKg(e.i, 2.5, true), "aria-label": "Aggiungi 2,5 chili a " + e.ex.name }, /* @__PURE__ */ React.createElement("b", { className: "mono" }, "+2,5"))), errore && /* @__PURE__ */ React.createElement("p", { className: "msg-errore", role: "alert" }, errore), /* @__PURE__ */ React.createElement("div", { className: "tasti tasti-serie", role: "group", "aria-label": "Serie" }, e.serie.map((s) => /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("section", { className: "es-tasti" }, !solo && /* @__PURE__ */ React.createElement("div", { className: "sez-t" }, /* @__PURE__ */ React.createElement("h3", null, e.ex.name), /* @__PURE__ */ React.createElement("span", null, e.prima ? "sett. " + e.prima.week + ": " + (e.prima.kg > 0 ? kg(e.prima.kg) + " kg × " : "") + e.prima.reps.join(" ") : "")), /* @__PURE__ */ React.createElement(RotellaKg, { key: e.ex.id, e, onErrore: setErrore }), errore && /* @__PURE__ */ React.createElement("p", { className: "msg-errore", role: "alert" }, errore), /* @__PURE__ */ React.createElement("div", { className: "tasti tasti-serie", role: "group", "aria-label": "Serie" }, e.serie.map((s) => /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -18104,7 +18171,19 @@ function TastiEsercizio({ e, solo, apriInfo }) {
     },
     /* @__PURE__ */ React.createElement("small", null, s.fatta ? /* @__PURE__ */ React.createElement(Icona, { nome: "spunta", size: 12 }) : null, s.nome),
     /* @__PURE__ */ React.createElement("b", { className: "mono" }, s.rep || s.testo)
-  ))), /* @__PURE__ */ React.createElement("div", { className: "tasti tasti-rep", role: "group", "aria-label": "Ripetizioni della serie " + x.nome }, /* @__PURE__ */ React.createElement("span", { className: "tasto-nome" }, "Rip."), /* @__PURE__ */ React.createElement("div", { className: "striscia-tasti", ref: fila }, Array.from({ length: quante }, (_, i) => i + 1).map((n) => /* @__PURE__ */ React.createElement("button", { type: "button", key: n, className: cx("mono", n >= fascia.min && n <= Math.max(fascia.max, x.max) && "bersaglio"), "aria-pressed": n === scelto, onClick: () => viva.scriviRep(e.i, e.attiva, n) }, n)))), correggi ? /* @__PURE__ */ React.createElement("div", { className: "tasti tasti-aiuto" }, /* @__PURE__ */ React.createElement("span", null, "Serie ", x.nome, " già fatta: tocca le ripetizioni per correggerla"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tasto", onClick: () => viva.togliSerie(e.i, e.attiva) }, /* @__PURE__ */ React.createElement("span", null, "Non fatta"))) : /* @__PURE__ */ React.createElement("div", { className: "tasti tasti-rir", role: "group", "aria-label": "RIR della prima serie" }, /* @__PURE__ */ React.createElement("span", { className: "tasto-nome" }, "RIR"), [0, 1, 2, 3, 4, 5].map((n) => /* @__PURE__ */ React.createElement("button", { type: "button", key: n, className: "mono", "aria-pressed": String(e.rec.rir) === String(n), onClick: () => viva.scriviRir(e.i, n) }, n))));
+  ))), /* @__PURE__ */ React.createElement(Rotella, { voci: REP_SCALA, indice: Math.min(REP_MASSIME, rep) - 1, di: e.attiva, segna: segnaRep, scelta: !daFare, etichetta: "Ripetizioni della serie " + x.nome, sotto: x.rep ? "ripetizioni" : daFare ? "scegli le rip." : "rip. previste", onCentro: daFare ? (n) => viva.scriviRep(e.i, e.attiva, n) : null, onGira: (n, fine) => viva.scriviRep(e.i, e.attiva, n, fine) }), correggi ? /* @__PURE__ */ React.createElement("div", { className: "tasti tasti-aiuto" }, /* @__PURE__ */ React.createElement("span", null, "Serie ", x.nome, " già fatta: gira le ripetizioni per correggerla"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tasto", onClick: () => viva.togliSerie(e.i, e.attiva) }, /* @__PURE__ */ React.createElement("span", null, "Non fatta"))) : /* @__PURE__ */ React.createElement(
+    Rotella,
+    {
+      voci: RIR_SCALA,
+      indice: rirDetto ? Math.max(0, Math.min(5, parseInt(e.rec.rir, 10) || 0)) : qMax,
+      segna: segnaRir,
+      scelta: rirDetto,
+      etichetta: "RIR della prima serie",
+      sotto: rirDetto ? "RIR" : "RIR obiettivo",
+      onGira: (n, fine) => viva.mettiRir(e.i, n, fine),
+      onCentro: (n) => viva.mettiRir(e.i, rirDetto ? null : n, true)
+    }
+  ));
 }
 
 // ===== 34_viva.jsx =====
@@ -18246,6 +18325,273 @@ function AvvisoFinestrella() {
     return () => clearTimeout(id);
   }, [e]);
   return e ? /* @__PURE__ */ React.createElement("div", { className: "striscia errore", role: "alert" }, /* @__PURE__ */ React.createElement("button", { className: "b", onClick: finestrella.scordaErrore }, e)) : null;
+}
+
+// ===== 35_rotella.jsx =====
+const LATO = Math.PI / 7, MEZZO = Math.PI / 2, FACCE = 9, GIU = FACCE >> 1;
+const SLANCIO = 0.12;
+const VELOCE = 6e3;
+function creaRuota(inizio) {
+  let el = null, sopra = null, facce = [], R = 0, p = 1, w0 = 1, larga = 0;
+  let u = inizio, v = 0;
+  let i = inizio, meta = inizio, atteso = inizio;
+  let giro = 0, suo = false, girata = false, lancio = false;
+  let dito = null, salta = false;
+  const r = { voci: [], testo: String, segna: null, gira: null, centro: null };
+  const tra = (k) => Math.max(0, Math.min(r.voci.length - 1, k));
+  function disegna() {
+    const c = Math.round(u);
+    for (let k = c - GIU; k <= c + GIU; k++) {
+      const f = facce[(k % FACCE + FACCE) % FACCE], d = k - u, a = Math.max(-MEZZO, (d - 0.5) * LATO), b = Math.min(MEZZO, (d + 0.5) * LATO);
+      if (f.k !== k || f.voci !== r.voci || f.segna !== r.segna) {
+        const c2 = k >= 0 && k < r.voci.length;
+        f.k = k;
+        f.voci = r.voci;
+        f.segna = r.segna;
+        const t = c2 ? r.testo(r.voci[k]) : "";
+        f.num.textContent = t;
+        f.el.className = "rot-f" + (c2 ? (r.segna && r.segna(r.voci[k]) ? " bersaglio" : "") + (t.length > 5 ? " lungo" : "") : " fuori");
+      }
+      if (b <= a) {
+        f.el.style.visibility = "hidden";
+        continue;
+      }
+      const x = R * Math.sin(a), w = R * Math.sin(b) - x, q = Math.max(0, 1 - Math.abs(d)), z = q * q * (3 - 2 * q);
+      f.el.style.visibility = "visible";
+      f.el.style.transform = "translateX(" + x.toFixed(2) + "px) scaleX(" + (w / w0).toFixed(4) + ")";
+      f.num.style.transform = "translateY(" + (-0.4375 * z).toFixed(3) + "rem) scale(" + (0.74 + 0.26 * z).toFixed(3) + ")";
+      f.num.style.opacity = Math.max(0, Math.min(1, w / w0 * 3 - 0.9)).toFixed(3);
+      f.ombra.style.opacity = ((1 - Math.cos(d * LATO)) * 0.7).toFixed(3);
+    }
+  }
+  function muovi(n) {
+    u = n;
+    const c = tra(Math.round(u));
+    if (c !== i) {
+      i = c;
+      if (suo) {
+        girata = true;
+        vibra(8);
+        r.gira(r.voci[c], false);
+      }
+    }
+    disegna();
+  }
+  function ferma() {
+    const detto = suo && (girata || i !== atteso);
+    giro = 0;
+    v = 0;
+    suo = girata = lancio = false;
+    if (detto) r.gira(r.voci[i], true);
+  }
+  function corri(k, v0, mio2, lanciata) {
+    cancelAnimationFrame(giro);
+    meta = k;
+    suo = mio2;
+    lancio = !!lanciata;
+    const D = Math.abs(k - u), verso = Math.sign(k - u) || Math.sign(v0) || 1, W = 15 - Math.min(5, D) * 0.8, lim = W * (D + 0.33);
+    v = verso * Math.max(-lim, Math.min(lim, v0 * verso));
+    if (!fxAcceso() || D < 4e-3 && Math.abs(v) < 0.1) {
+      muovi(k);
+      ferma();
+      return;
+    }
+    const A = u - k, B = v + W * A, t0 = performance.now();
+    const passo = (t) => {
+      const s = Math.max(0, t - t0) / 1e3, e = Math.exp(-W * s), x = (A + B * s) * e;
+      v = (B - W * (A + B * s)) * e;
+      if (Math.abs(x) < 4e-3 && Math.abs(v) < 0.1) {
+        muovi(meta);
+        ferma();
+        return;
+      }
+      giro = requestAnimationFrame(passo);
+      muovi(meta + x);
+    };
+    giro = requestAnimationFrame(passo);
+  }
+  r.vaiA = (k, prima, subito, altra) => {
+    atteso = k;
+    if (!el) {
+      u = i = meta = k;
+      return;
+    }
+    if (altra) {
+      if (dito) salta = true;
+      dito = null;
+      suo = girata = lancio = false;
+    }
+    if (subito) {
+      cancelAnimationFrame(giro);
+      giro = 0;
+      v = 0;
+      suo = girata = lancio = false;
+      u = i = meta = k;
+      if (dito) dito.u = k;
+      disegna();
+      return;
+    }
+    if (prima && prima !== r.voci) {
+      const n = r.voci.indexOf(prima[i]) - i;
+      if (n && n >= -i) {
+        u += n;
+        i += n;
+        meta += n;
+        if (dito) dito.u += n;
+      }
+    }
+    if (dito && dito.mosso || giro && (suo ? k === i : k === meta)) {
+      disegna();
+      return;
+    }
+    if (!giro && k === i) {
+      u = meta = k;
+      disegna();
+      return;
+    }
+    corri(k, giro ? v : 0, false);
+  };
+  const scegli = (k) => {
+    k = tra(k);
+    if (k !== meta || giro) corri(k, giro ? v : 0, true);
+  };
+  function giu(e) {
+    if (e.button || !e.isPrimary) return;
+    salta = false;
+    const campo = document.activeElement;
+    if (campo && campo !== sopra && el.contains(campo)) campo.blur();
+    dito = { id: e.pointerId, x: e.clientX, y: e.clientY, u, mosso: false, passi: [[e.timeStamp, e.clientX]], presa: lancio };
+    if (lancio) {
+      cancelAnimationFrame(giro);
+      giro = 0;
+      v = 0;
+    }
+  }
+  function mossa(e) {
+    if (!dito || e.pointerId !== dito.id) return;
+    const x = e.clientX;
+    if (e.pointerType === "mouse" && !e.buttons) {
+      dito = null;
+      return;
+    }
+    if (!dito.mosso) {
+      const dx = Math.abs(x - dito.x);
+      if (dx < 5 || dx <= Math.abs(e.clientY - dito.y)) return;
+      cancelAnimationFrame(giro);
+      giro = 0;
+      dito.mosso = true;
+      dito.x = x;
+      dito.u = u;
+      suo = true;
+      lancio = false;
+      try {
+        sopra.setPointerCapture(e.pointerId);
+      } catch (err) {
+      }
+    }
+    dito.passi.push([e.timeStamp, x]);
+    while (dito.passi.length > 2 && e.timeStamp - dito.passi[0][0] > 90) dito.passi.shift();
+    const n = dito.u - (x - dito.x) / p, fine = r.voci.length - 1;
+    muovi(n < 0 ? Math.max(-0.4, n * 0.3) : n > fine ? Math.min(fine + 0.4, fine + (n - fine) * 0.3) : n);
+  }
+  function su(e) {
+    if (!dito || e.pointerId !== dito.id) return;
+    const d = dito;
+    dito = null;
+    if (!d.mosso) {
+      if (d.presa) {
+        salta = true;
+        corri(tra(Math.round(u)), 0, true);
+      }
+      return;
+    }
+    salta = true;
+    const a = d.passi[0], b = d.passi[d.passi.length - 1], dt = b[0] - a[0];
+    const px = e.type === "pointerup" && dt > 0 && e.timeStamp - b[0] < 60 ? Math.max(-VELOCE, Math.min(VELOCE, (b[1] - a[1]) / dt * 1e3)) : 0, v0 = -px / p;
+    corri(tra(Math.round(u + v0 * SLANCIO)), v0, true, true);
+  }
+  const mio = (e) => {
+    if (dito && dito.mosso && e.cancelable) e.preventDefault();
+  };
+  function tocca(e) {
+    if (salta) {
+      salta = false;
+      return;
+    }
+    const b = el.getBoundingClientRect(), s = Math.max(-1, Math.min(1, (e.clientX - b.left - b.width / 2) / R)), d = Math.round(Math.asin(s) / LATO);
+    if (d) scegli(meta + d);
+    else if (!giro && r.centro) r.centro(r.voci[i]);
+  }
+  function tasti(e) {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -1e4, End: 1e4 }[e.key];
+    if (d) {
+      e.preventDefault();
+      scegli(meta + d);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (r.centro) r.centro(r.voci[i]);
+    }
+  }
+  r.monta = (nodo) => {
+    el = nodo;
+    sopra = el.querySelector(".rot-dito");
+    facce = Array.from(el.querySelectorAll(".rot-f")).map((f) => ({ el: f, num: f.firstElementChild, ombra: f.lastElementChild, k: null }));
+    const misura = () => {
+      const W = el.clientWidth;
+      if (!W || W === larga) return;
+      larga = W;
+      R = W / 2;
+      p = R * LATO;
+      w0 = 2 * R * Math.sin(LATO / 2);
+      el.style.setProperty("--faccia", w0.toFixed(2) + "px");
+      disegna();
+    };
+    misura();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(misura);
+    if (ro) ro.observe(el);
+    const via = () => {
+      if (document.visibilityState === "hidden" && giro) {
+        cancelAnimationFrame(giro);
+        muovi(meta);
+        ferma();
+      }
+    };
+    document.addEventListener("visibilitychange", via);
+    const ascolta = [["pointerdown", giu], ["pointermove", mossa], ["pointerup", su], ["pointercancel", su], ["click", tocca], ["keydown", tasti]];
+    ascolta.forEach(([n, f]) => sopra.addEventListener(n, f));
+    sopra.addEventListener("touchmove", mio, { passive: false });
+    return () => {
+      ascolta.forEach(([n, f]) => sopra.removeEventListener(n, f));
+      sopra.removeEventListener("touchmove", mio, { passive: false });
+      document.removeEventListener("visibilitychange", via);
+      if (ro) ro.disconnect();
+      cancelAnimationFrame(giro);
+      giro = 0;
+      suo = girata = lancio = false;
+      dito = null;
+      el = null;
+      larga = 0;
+    };
+  };
+  return r;
+}
+function Rotella({ voci, indice, testo = String, segna, sotto, scelta = true, di = 0, scritti = 0, etichetta, onGira, onCentro, children }) {
+  const radice = useRef(null), ruota = useRef(null), prima = useRef({ voci, scritti, di });
+  if (!ruota.current) ruota.current = creaRuota(indice);
+  const r = ruota.current;
+  r.voci = voci;
+  r.testo = testo;
+  r.segna = segna;
+  r.gira = onGira;
+  r.centro = onCentro;
+  useLayoutEffect(() => r.monta(radice.current), []);
+  useLayoutEffect(() => {
+    const q = prima.current;
+    prima.current = { voci, scritti, di };
+    r.vaiA(indice, q.voci, q.scritti !== scritti, q.di !== di);
+  }, [indice, voci, segna, scritti, di]);
+  const facce = useMemo(() => Array.from({ length: FACCE }, (_, k) => /* @__PURE__ */ React.createElement("div", { key: k, className: "rot-f" }, /* @__PURE__ */ React.createElement("b", { className: "mono" }), /* @__PURE__ */ React.createElement("s", null))), []);
+  return /* @__PURE__ */ React.createElement("div", { className: cx("rotella", !scelta && "proposta"), ref: radice }, /* @__PURE__ */ React.createElement("div", { className: "rot-ruota", "aria-hidden": "true" }, facce), /* @__PURE__ */ React.createElement("div", { className: "rot-dito", role: "slider", tabIndex: 0, "aria-label": etichetta, "aria-valuemin": voci[0], "aria-valuemax": voci[voci.length - 1], "aria-valuenow": voci[indice], "aria-valuetext": testo(voci[indice]) + (sotto ? ", " + sotto : "") }), /* @__PURE__ */ React.createElement("div", { className: "rot-mira", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", null, sotto)), children);
 }
 
 // ===== 40_oggi.jsx =====
@@ -18538,7 +18884,7 @@ function Seduta() {
     {
       className: "pagina seduta",
       onTouchStart: (e) => {
-        tocco.current = e.target.closest && e.target.closest(".striscia-tasti, .scelte, .velo, input") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        tocco.current = e.target.closest && e.target.closest(".rotella, .scelte, .velo, input") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
       },
       onTouchEnd: (e) => {
         const da = tocco.current;

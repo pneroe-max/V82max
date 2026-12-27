@@ -302,20 +302,14 @@ const viva = (() => {
     correggi(i, () => ({ kg: t }), false);
     return null;
   }
-  function passoKg(i, d) {
-    const v = vista(true), e = v && v.esercizi[i]; if (!e) return;
-    // se non c'è ancora niente si parte dall'ultima volta, o dal bilanciere vuoto
-    const noto = e.kg != null ? e.kg : e.prima && !e.prima.senza ? e.prima.kg : null;
-    const base = noto != null ? noto : usaBilanciere(e.ex) ? plateCfg().barra : 0;
-    const n = Math.max(0, Math.min(KG_MASSIMO, Math.round((base + (noto == null && base > 0 ? 0 : d)) * 100) / 100));
-    correggi(i, () => ({ kg: String(n) }), true);
-  }
+  // dalla ruota: un numero alla volta mentre gira, scritto subito quando si ferma
+  const mettiKg = (i, n, subito) => correggi(i, () => ({ kg: String(Math.max(0, Math.min(KG_MASSIMO, Math.round(n * 100) / 100))) }), subito);
   function scegliSerie(i, k) { const s = quale(true); if (s) sposta(true, { scelte: Object.assign({}, s.scelte, { [i]: k }) }); }
-  function scriviRep(i, k, n) {
+  function scriviRep(i, k, n, subito = true) {
     const r = Math.max(0, Math.min(REP_MASSIME, parseInt(n, 10) || 0));
-    correggi(i, r0 => { const reps = (r0.reps || []).slice(); while (reps.length < k) reps.push(''); reps[k] = r ? String(r) : ''; return { reps }; }, true);
+    correggi(i, r0 => { const reps = (r0.reps || []).slice(); while (reps.length < k) reps.push(''); reps[k] = r ? String(r) : ''; return { reps }; }, subito);
   }
-  function scriviRir(i, n) { correggi(i, r => ({ rir: String(r.rir) === String(n) ? '' : String(n) }), true); }
+  const mettiRir = (i, n, subito) => correggi(i, () => ({ rir: n == null ? '' : String(n) }), subito);
 
   // quanto si recupera dopo la serie k del blocco b
   function recuperoDopo(v, b, k) {
@@ -394,7 +388,7 @@ const viva = (() => {
     cambia();
   }
   return {
-    apri, vista, inCorso, lascia, dimentica, schedaCambiata, tieni, vai, scriviKg, passoKg, scegliSerie, scriviRep, scriviRir, serieFatta, togliSerie, annulla, cambiaEsercizio, soloQui, completa,
+    apri, vista, inCorso, lascia, dimentica, schedaCambiata, tieni, vai, scriviKg, mettiKg, scegliSerie, scriviRep, mettiRir, serieFatta, togliSerie, annulla, cambiaEsercizio, soloQui, completa,
     corrente: () => corrente, guardata: () => guardata, annullabile: () => ultima && stessa(ultima.di, corrente) ? ultima : null,
     ascolta: a.ascolta, versione: a.versione
   };

@@ -25,6 +25,7 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
 | 18_finestrella | la finestrella: video disegnato sul telefono, finestra vera sul computer |
 | 19_avvisi | fine recupero: suono, vibrazione, avviso del telefono coi suoi tasti |
 | 30–34 | icone, pezzi comuni, conferme, schermo e tasti della seduta, pillola/card/tabellone. In 31_pezzi anche lo schermo che si stringe, la barra che si raccoglie, i cambi di pagina e la regola del doppio tocco |
+| 35 | la rotella di carico, ripetizioni e RIR |
 | 40–46 | le pagine |
 | 90_app | navigazione, barra in basso, tema |
 | style.css | tutti i colori e le misure: nel codice solo classi |
@@ -47,13 +48,18 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
 - **La barra in basso** è intera in cima alla pagina e diventa due tondi quando scorri: si cambia solo la classe `raccolta`. Con la card della seduta aperta resta intera (`barra.tieni`). Dove non ci sono le pagine (seduta, dieta, riepilogo, editor) non si raccoglie.
 - **I cambi di pagina passano da `passaggio.vai`.** La pagina nuova si disegna un attimo dopo: chi arriva in quell'attimo (il tasto indietro, un altro tasto) chiama prima `passaggio.subito()`.
 - **Doppio tocco**: se al primo colpo sotto il dito è cambiato qualcosa, il secondo (entro 400 ms, stesso posto) non conta. Sullo stesso tasto i colpi contano tutti. Nelle prove, fra due clic allo stesso posto si aspetta.
+- **Rotelle** (`35_rotella`). La scelta è il numero dentro la cornice; `onGira(n, fine)` arriva a ogni scatto (scrive nel registro senza salvare) e quando si ferma (`fine`, salva). Le facce si spostano direttamente: React non ridisegna la ruota mentre gira.
+  - Il movimento è fatto a mano: con lo scorrimento del telefono un colpetto saltava dieci numeri. `SLANCIO` è quanta corsa resta dopo aver alzato il dito.
+  - `di` dice di quale serie sono i numeri: se cambia mentre gira, quello che resta da girare non si scrive sulla serie dopo.
+  - Il `touchmove` di lato va fermato (`preventDefault`): se no il telefono crede che la pagina stia scorrendo e per quasi un secondo ingoia i tocchi, anche quello su «Serie fatta».
+  - Il RIR parte dall'obiettivo con la cornice chiara e si salva solo se lo tocchi.
 - Un arancio pieno per schermata. Giallo = attenzione, rosso = pericolo, righe diagonali = spento, scelto = grigio più carico.
 - Focus blur: 280 ms, parte solo quando cambiano i tasti, mai per una cifra.
 - I file della cartella `consegne/` sono pubblici: niente dati personali.
 
 ## Prove (`test/`)
 
-Servono tre cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`).
+Servono quattro cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
 
 `NODE_PATH=… node test/prova_<nome>.js`, con Playwright. Quelle della finestrella vogliono Chrome vero e uno schermo finto: `xvfb-run -a node test/…`.
 
@@ -69,6 +75,7 @@ Servono tre cartelle che non stanno nel repo: `sito/`, con le icone e i collegam
 | prova_sovrapposte | nessuna scritta sopra un'altra: ogni esercizio, in ogni stato, su 8 telefoni |
 | prova_tocco | scorrimento, passaggio di esercizio, focus blur, tema dal primo fotogramma |
 | prova_vivo | schermo che si stringe e barra che si raccoglie: ogni pagina, 5 telefoni e misure di testo, col dito |
+| prova_rotelle | rotelle col dito vero: trascina, lancia, tocca, scrivi a mano, tasti, mouse; serie e sedute che cambiano mentre gira |
 | prova_cambi | cambio di sezione con lo schermo stretto, doppio tocco, indietro due volte, card dalla barra raccolta, tastiera |
 | prova_sw | passaggio dalla versione prima coi dati, senza rete, avviso e suoi tasti |
 | pip, tasti_veri, prova_dietro | la finestrella in Chrome vero, coi tasti premuti davvero, anche con l'app dietro |

@@ -165,7 +165,7 @@ function Seduta() {
   else principale = <Bottone tipo="pieno" cresce onClick={chiudi} sotto={restano > 0 ? quanti(restano, 'serie saltata', 'serie saltate') : 'e vedi il riepilogo'}>Chiudi la seduta</Bottone>;
 
   return (
-    <div className="pagina seduta" onTouchStart={e => { tocco.current = e.target.closest && e.target.closest('.striscia-tasti, .scelte, .velo, input') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+    <div className="pagina seduta" onTouchStart={e => { tocco.current = e.target.closest && e.target.closest('.rotella, .scelte, .velo, input') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
       onTouchEnd={e => {
         const da = tocco.current; tocco.current = null; if (!da) return;
         const dx = e.changedTouches[0].clientX - da.x, dy = e.changedTouches[0].clientY - da.y;

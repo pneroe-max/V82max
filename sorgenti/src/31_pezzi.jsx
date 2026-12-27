@@ -12,7 +12,8 @@ const num = (v, dec = 1) => {
   return (Number(v) < 0 && Number(Math.abs(v).toFixed(dec)) > 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + d : '');
 };
 const intero = v => num(v, 0);
-const kg = v => (v == null || v === '' || isNaN(Number(v))) ? '—' : Number(v).toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const _kg = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); // uno solo: rifarlo ogni volta costa più del resto della pagina
+const kg = v => (v == null || v === '' || isNaN(Number(v))) ? '—' : _kg.format(Number(v));
 const conSegno = (v, dec = 1) => (v > 0 ? '+' : '') + num(v, dec);
 const decKg = d => { const c = Math.round(Math.abs(d) * 100); return c % 100 === 0 ? 0 : c % 10 === 0 ? 1 : 2; }; // 2 · 2,5 · 1,25
 const quanti = (n, uno, tanti) => n + ' ' + (n === 1 ? uno : tanti);
@@ -58,15 +59,16 @@ function Delta({ v, dec = 1, unita = '' }) {
   return <b className="delta">{zero ? '=' : v > 0 ? '▲' : '▼'} {zero ? num(0, dec) : conSegno(v, dec)}{unita ? ' ' + unita : ''}</b>;
 }
 
+// la tastiera del telefono è aperta: conta quanto schermo resta, perché chiusa col gesto indietro il campo tiene il fuoco
+const tastieraSu = () => { const v = window.visualViewport; return !!v && v.height * v.scale < window.innerHeight - 120; };
 // ---------- lo scorrimento, letto una volta per fotogramma: lo seguono lo schermo in alto e la barra in basso ----------
 const scorri = (() => {
   let raf = 0; const chi = new Set();
   const passo = () => { raf = 0; const y = window.scrollY; chi.forEach(f => f(y)); };
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(passo); }, { passive: true });
   // il dito si è staccato e la pagina è ferma. Mentre scrivi il campo non si sposta: si assesta quando la tastiera si chiude
-  // (chiusa col gesto indietro il campo tiene il fuoco: conta la tastiera, cioè quanto schermo resta)
   const fermi = new Set(), vv = window.visualViewport; let dopo = 0;
-  const scrive = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !!vv && vv.height * vv.scale < window.innerHeight - 120; };
+  const scrive = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && tastieraSu(); };
   const basta = () => { if (!scrive()) fermi.forEach(f => f(window.scrollY)); }, traPoco = () => { clearTimeout(dopo); dopo = setTimeout(basta, 400); };
   if ('onscrollend' in window) { window.addEventListener('scrollend', basta, { passive: true }); document.addEventListener('focusout', traPoco); if (vv) vv.addEventListener('resize', traPoco); }
   return { segui: f => { chi.add(f); return () => { chi.delete(f); }; }, allaFine: f => { fermi.add(f); return () => { fermi.delete(f); }; }, adesso: passo };
@@ -80,15 +82,15 @@ let eraStretto = false; // com'era lo schermo un attimo fa: cambiando sezione, o
 function useSchermoVivo(el) {
   const misuraOra = useRef(null);
   useLayoutEffect(() => {
-    const s = el.current, pagina = s.parentElement; let corsa = 0, base = 0, ultimo = -1, vista = 0;
+    const s = el.current, pagina = s.parentElement; let corsa = 0, base = 0, ultimo = -1, vista = 0, vecchia = false;
     const passo = y => {
-      vista = y; const q = y - base, p = corsa > 0 && q > 0 ? (q > corsa - .5 ? 1 : q / corsa) : 0; if (p === ultimo) return;
+      vista = y; if (vecchia && y > base) { misura(); return; } const q = y - base, p = corsa > 0 && q > 0 ? (q > corsa - .5 ? 1 : q / corsa) : 0; if (p === ultimo) return;
       const dpr = window.devicePixelRatio || 1; ultimo = p; eraStretto = p === 1; s.style.setProperty('--p', p.toFixed(4)); s.style.setProperty('--giu', (Math.round(p * corsa * dpr) / dpr).toFixed(3) + 'px'); s.classList.toggle('stretto', p > .6); s.classList.toggle('mosso', p > 0);
     };
     // lasciato a metà si assesta da solo: tutto aperto o tutto stretto
     const assesta = y => { const q = y - base; if (corsa > 0 && q > 2 && q < corsa - 2) window.scrollTo({ top: base + (q < corsa / 2 ? 0 : corsa), behavior: fxAcceso() ? 'smooth' : 'auto' }); };
     const misura = () => {
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, px = (k, v) => s.style.setProperty(k, v.toFixed(2) + 'px'), stretto = eraStretto, prima = corsa ? base + corsa : null;
+      vecchia = false; const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, px = (k, v) => s.style.setProperty(k, v.toFixed(2) + 'px'), stretto = eraStretto, prima = corsa ? base + corsa : null;
       const H = s.offsetHeight, h = Math.min(H, (s.querySelector('.sc-sotto') ? STRETTO : STRETTO_SOLO) * rem), b = s.querySelector('.cifra b'), zero = b && b.querySelector('.cif-base'), linea = s.querySelector('.linea-posto');
       base = pagina ? pagina.offsetTop : 0;
       // pagina che scorre poco: le si allunga il fondo quanto basta per finire di stringerlo; se ci sta tutta, resta aperto
@@ -113,7 +115,8 @@ function useSchermoVivo(el) {
       }
       ultimo = -1; passo(window.scrollY);
     };
-    misuraOra.current = misura;
+    // in cima lo schermo è intero e le misure non servono: si rifanno appena scorri (o se cambia altezza, e lì ci pensa ResizeObserver)
+    misuraOra.current = () => { if (ultimo === 0 && vista <= base) vecchia = true; else misura(); };
     const via = scorri.segui(passo), via2 = scorri.allaFine(assesta), ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(misura);
     if (ro) { ro.observe(s); ro.observe(pagina); } window.addEventListener('resize', misura);
     return () => { via(); via2(); if (ro) ro.disconnect(); window.removeEventListener('resize', misura); };

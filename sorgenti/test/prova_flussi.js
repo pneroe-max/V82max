@@ -26,7 +26,7 @@ const { apri, vero, fine } = require('./comune');
   // ---- seduta riaperta dal riepilogo ----
   await page.locator('.mp-c.fatta').last().click(); await t(); await arancio().click({ position: { x: 26, y: 26 } }); await t(); await page.locator('.dock-azioni .b', { hasText: 'Rivedi le serie' }).click(); await t();
   await page.locator('.passi button').nth(0).click(); await t(); vero('chiusa: il tasto la riapre, non segna serie', /Seduta chiusa/.test(await testo(page.locator('.dock-azioni .b.cresce'))), await testo(page.locator('.dock-azioni')));
-  await page.locator('.serie').nth(1).click(); await t(); await page.locator('.striscia-tasti button', { hasText: /^5$/ }).click(); await t(); vero('correggo una serie già fatta', (await a.leggi('sched_massa_m1'))[5].mf_ven.esercizi[0].reps[1] === '5');
+  await page.locator('.serie').nth(1).click(); await t(); await page.evaluate(() => { const v = viva.vista(true), e = v.blocco.es[0]; window._da = parseInt(e.serie[1].rep, 10); }); for (let k = await page.evaluate(() => _da); k > 5; k--) { await page.locator('.rot-dito').nth(1).press('ArrowLeft'); } await t(700); vero('correggo una serie già fatta', (await a.leggi('sched_massa_m1'))[5].mf_ven.esercizi[0].reps[1] === '5');
   await page.locator('.tasti-aiuto .tasto').click(); await t(); vero('e la tolgo', (await a.leggi('sched_massa_m1'))[5].mf_ven.esercizi[0].sets_done[1] === false); await a.chiudi();
 
   // ---- pillola, card, tabellone, tasto indietro ----

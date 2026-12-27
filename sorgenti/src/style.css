@@ -11,7 +11,7 @@
 :root {
   /* corpo e tasti */
   --corpo: #F2EDE5; --tasto: #FBF9F4; --tasto2: #E8E3DA; --scelto: #C3BDB2; --fessura: #D7D2C8; --bordo: #8F897D;
-  --testo: #27241E; --testo2: #605C53;
+  --testo: #27241E; --testo2: #605C53; --curva: #8A8170;
   --fatto: #3F3B34; --su-fatto: #F4F0E7;
   /* schermo e barra: scuri nei due temi */
   --schermo: #191713; --sch-testo: #F4F0E7; --sch-testo2: #AEAAA2; --sch-linea: #3F3D38; --sch-tasto: #35332E; --sch-tasto2: #4A4742;
@@ -28,7 +28,7 @@
 }
 html[data-tema="scura"] {
   --corpo: #25231F; --tasto: #36342F; --tasto2: #44413B; --scelto: #66635C; --fessura: #161511; --bordo: #8C887E;
-  --testo: #EFEBE2; --testo2: #B9B5AD; --fatto: #CFCABF; --su-fatto: #191713;
+  --testo: #EFEBE2; --testo2: #B9B5AD; --curva: #0E0C09; --fatto: #CFCABF; --su-fatto: #191713;
   --schermo: #0E0C09; --sch-tasto: #2C2A26; --sch-tasto2: #413E38; --rosso-testo: #FF9C94;
   color-scheme: dark;
 }
@@ -128,7 +128,7 @@ svg.linea { display: block; width: 100%; overflow: visible; margin-top: .75rem; 
 .legenda { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); } .legenda .stato { font-size: .75rem; font-weight: 450; color: var(--testo2); }
 
 /* ---------- celle: la fessura è lo sfondo che si vede in mezzo ---------- */
-.celle, .tab, .tasti, .scelte, .striscia-tasti, .voci-imp { background: var(--fessura); border-radius: var(--r); overflow: hidden; }
+.celle, .tab, .tasti, .scelte, .voci-imp { background: var(--fessura); border-radius: var(--r); overflow: hidden; }
 .celle, .tab, .voci-imp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .riga { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: var(--s2) .75rem; width: 100%; background: var(--tasto); }
 .cresce { flex: 1; min-width: 0; }
@@ -178,7 +178,7 @@ button.riga:active, button.tr:active, .tasto:active:not(:disabled), .scelte butt
 .tasto b { font-weight: 400; font-size: 1.0625rem; line-height: 20px; }
 .tasto:disabled { color: var(--testo2); background: repeating-linear-gradient(135deg, var(--tasto) 0 5px, var(--tasto2) 5px 7px); cursor: default; }
 .tasto.acceso { background: var(--scelto); }
-.scelte { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } .scelte::-webkit-scrollbar, .striscia-tasti::-webkit-scrollbar { display: none; }
+.scelte { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; } .scelte::-webkit-scrollbar { display: none; }
 .scelte button { flex: 1 0 auto; min-height: 2.75rem; min-width: 2.75rem; padding: 0 .75rem; background: var(--tasto); font-size: .875rem; font-weight: 550; text-align: center; white-space: nowrap; }
 .scelte button[aria-pressed="true"] { background: var(--scelto); font-weight: 650; }
 .scelte.schede button { padding: 0 var(--s1); flex: 1 1 0; }
@@ -313,25 +313,35 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 .quasi .cifra b, .quasi .tb-centro b, .viva-pillola.quasi .viva-riga b { color: var(--arancio); } .quasi .righello i { background: repeating-linear-gradient(90deg, var(--arancio) 0 calc(var(--passo) * .5), transparent calc(var(--passo) * .5) var(--passo)); }
 
 /* ---------- seduta: tasti ---------- */
-.es-tasti { display: grid; gap: 2px; } .es-tasti .sez-t { margin: var(--s2) 0 2px; } .es-tasti > .tasti + .tasti { margin-top: 0; }
-.tasti-carico { grid-auto-flow: row; grid-template-columns: 4.5rem 1fr 4.5rem; }
-.tasto-campo { background: var(--tasto); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 3.5rem; padding: 0 var(--s2); min-width: 0; cursor: text; } .tasto-campo:focus-within { background: var(--tasto2); }
-.tasto-campo input { font-family: var(--cifre); font-size: 1.625rem; letter-spacing: -.05em; line-height: 1.1; height: 1.875rem; width: 5ch; field-sizing: content; min-width: 2ch; max-width: 100%; padding: 0 .125rem; border: 0; border-bottom: 1px dashed var(--bordo); border-radius: 0; background: none; text-align: center; } .tasto-campo input:focus { outline: none; border-bottom: 1px solid var(--testo); } .tasto-campo input::placeholder { color: var(--testo2); opacity: 1; } .tasto-campo span { font-size: .75rem; color: var(--testo2); white-space: nowrap; }
+.es-tasti { display: grid; gap: var(--s2); } .es-tasti .sez-t { margin: var(--s2) 0 -2px; } .es-tasti > * { margin: 0; min-width: 0; }
+/* rotella: ruota di facce piatte, la scelta è quella dentro la cornice */
+.rotella { position: relative; height: 3.5rem; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+.rot-ruota { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); background: var(--fessura); will-change: transform; contain: strict; }
+.rot-f { position: absolute; left: 50%; top: 0; bottom: 0; width: var(--faccia); transform-origin: 0 50%; visibility: hidden; display: flex; align-items: center; justify-content: center; background: var(--tasto); box-shadow: inset 1px 0 0 var(--fessura), inset -1px 0 0 var(--fessura); }
+.rot-f b { font-weight: 400; font-size: min(1.625rem, 7cqi); line-height: 1; letter-spacing: -.05em; white-space: nowrap; }
+.rot-f.lungo b, .rot-campo input.lungo { font-size: min(1.4rem, 6cqi); }
+.rot-f s { position: absolute; inset: 0; background: var(--curva); opacity: 0; }
+.rot-f.bersaglio::before { content: ''; position: absolute; left: 1px; right: 1px; bottom: 0; height: 3px; background: var(--testo2); }
+.rot-f.fuori { background: repeating-linear-gradient(135deg, var(--tasto) 0 5px, var(--tasto2) 5px 7px); }
+.rot-dito { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; outline: none; border-radius: var(--r); } .rot-dito:active { cursor: grabbing; }
+.rot-mira { position: absolute; left: 50%; top: -2.5px; bottom: -2.5px; width: calc(var(--faccia) + 5px); transform: translateX(-50%); border: 2.5px solid var(--testo); border-radius: var(--r); pointer-events: none; }
+.rot-mira span { position: absolute; left: 50%; bottom: .4375rem; transform: translateX(-50%); font-size: min(.6875rem, 3cqi); line-height: 1; color: var(--testo2); white-space: nowrap; }
+.proposta .rot-mira { border-color: var(--bordo); border-width: 1.5px; } .proposta .rot-mira span { bottom: .5rem; } .proposta .rot-f b { color: color-mix(in srgb, var(--testo) 45%, var(--testo2)); } .rot-dito:focus-visible ~ .rot-mira { outline: 2px solid var(--testo); outline-offset: 2px; }
+.rot-campo { position: absolute; left: 50%; top: 0; bottom: 0; width: var(--faccia); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--tasto); opacity: 0; pointer-events: none; cursor: text; }
+.rot-campo:focus-within { opacity: 1; pointer-events: auto; } .rot-campo input { font-family: var(--cifre); font-size: min(1.625rem, 7cqi); letter-spacing: -.05em; line-height: 1.1; height: 1.75rem; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--testo); border-radius: 0; background: none; text-align: center; } .rot-campo input:focus { outline: none; } .rot-campo input::placeholder { color: var(--testo2); opacity: 1; } .rot-campo span { font-size: min(.6875rem, 3cqi); line-height: 1; color: var(--testo2); }
+.scrive .rot-ruota { opacity: .45; }
 .serie { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 3.5rem; background: var(--tasto); min-width: 0; }
 .serie small { display: inline-flex; align-items: center; gap: 2px; font-size: .6875rem; color: var(--testo2); max-width: 100%; overflow: hidden; } .serie b { font-weight: 400; font-size: 1.25rem; line-height: 1.2; color: var(--testo2); }
 .serie.fatta { background: var(--fatto); color: var(--su-fatto); } .serie.fatta small, .serie.fatta b { color: inherit; } .serie.ora b { color: var(--testo); } .serie.ora.fatta b { color: inherit; }
 .serie.ora::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--arancio); } .serie.ora.fatta::before { background: var(--su-fatto); } .serie[aria-pressed="true"] { background: var(--scelto); color: var(--testo); }
 .serie[aria-pressed="true"] small, .serie[aria-pressed="true"] b { color: var(--testo); }
-.tasti-rep, .tasti-rir, .tasti-aiuto { grid-auto-flow: row; grid-template-columns: 2.75rem minmax(0, 1fr); } .tasti-rir { grid-template-columns: 2.75rem repeat(6, minmax(0, 1fr)); } .tasti-aiuto { grid-template-columns: 1fr 5.5rem; } .tasti-aiuto > span { background: var(--tasto); padding: 0 .75rem; font-size: .8125rem; display: flex; align-items: center; } .tasti-aiuto .tasto { min-height: 2.75rem; }
-.tasto-nome { background: var(--tasto2); font-size: .75rem; color: var(--testo2); display: flex; align-items: center; justify-content: center; }
-.striscia-tasti { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; border-radius: 0; position: relative; } .striscia-tasti button { flex: none; width: 2.75rem; min-height: 3rem; background: var(--tasto2); color: var(--testo2); text-align: center; font-size: 1.0625rem; } .striscia-tasti .bersaglio { background: var(--tasto); color: var(--testo); }
-.tasti-rir button { min-height: 2.75rem; background: var(--tasto); text-align: center; font-size: 1.0625rem; } .striscia-tasti button[aria-pressed="true"], .tasti-rir button[aria-pressed="true"] { background: var(--scelto); color: var(--testo); }
+.tasti-aiuto { grid-auto-flow: row; grid-template-columns: 1fr 5.5rem; } .tasti-aiuto > span { background: var(--tasto); padding: 0 .75rem; font-size: .8125rem; display: flex; align-items: center; } .tasti-aiuto .tasto { min-height: 3.5rem; }
 .tasti-altri .tasto { min-height: 3rem; }
 .altra { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) 7rem; } .altra p { background: var(--tasto); padding: var(--s2) .75rem; font-size: .8125rem; line-height: 1.35; display: block; align-content: center; }
 
 /* telefoni alti: i tasti si prendono lo spazio che avanza */
 @media (min-height: 800px) and (max-width: 500px) {
-  .seduta .tasti-tempo .tasto { min-height: 3.75rem; } .tasto-campo { min-height: 4rem; } .serie { min-height: 4.25rem; } .serie b { font-size: 1.375rem; } .striscia-tasti button { min-height: 3.5rem; } .tasti-rir button { min-height: 3rem; } .tasti-altri .tasto { min-height: 3.375rem; } .sch-fascia { min-height: 4.25rem; } .seduta .sch-seduta { padding: .875rem; }
+  .seduta .tasti-tempo .tasto { min-height: 3.75rem; } .serie b { font-size: 1.375rem; } .tasti-altri .tasto { min-height: 3.375rem; } .sch-fascia { min-height: 4.25rem; } .seduta .sch-seduta { padding: .875rem; }
 }
 
 /* ---------- pillola e card ---------- */

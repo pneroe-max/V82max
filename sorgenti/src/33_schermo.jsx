@@ -109,33 +109,54 @@ function TastiTempo({ v, pagina, onTabellone, onFuori }) {
 }
 
 // ---------- i tasti di un esercizio: carico, serie, ripetizioni, RIR ----------
-function TastiEsercizio({ e, solo, apriInfo }) {
+const KG_SCALA = Array.from({ length: KG_MASSIMO / 2.5 + 1 }, (_, k) => k * 2.5), REP_SCALA = Array.from({ length: REP_MASSIME }, (_, k) => k + 1), RIR_SCALA = [0, 1, 2, 3, 4, 5];
+// il carico: gira di 2,5 in 2,5; al centro si tocca per scriverlo. Quelli in mezzo (manubri, scritti a mano) entrano nella ruota al loro posto
+function RotellaKg({ e, onErrore }) {
+  const campo = useRef(null), altri = useRef([]), fermo = useRef(0), vuoto = useRef(false);
+  const [scrive, setScrive] = useState(false), [scritti, setScritti] = useState(0);
+  // mai fatto: parte dal bilanciere vuoto, ma è solo un punto di partenza (cornice chiara) finché non lo giri o lo confermi
+  const base = e.kg != null ? e.kg : e.prima && !e.prima.senza ? e.prima.kg : usaBilanciere(e.ex) ? plateCfg().barra : 0, libero = e.ex.equip === 'Corpo libero';
+  if (!scrive) [base, e.proposto, e.prima && e.prima.kg].forEach(x => { if (x > 0 && KG_SCALA[x / 2.5] !== x && altri.current.indexOf(x) < 0) altri.current = altri.current.concat([x]); });
+  const voci = useMemo(() => altri.current.length ? KG_SCALA.concat(altri.current).sort((a, b) => a - b) : KG_SCALA, [altri.current]);
+  if (!scrive) fermo.current = Math.max(0, voci.indexOf(base));
+  const segna = useCallback(x => x === e.proposto, [e.proposto]);
+  // tastiera chiusa col gesto indietro: hai finito di scrivere anche se il campo ha ancora il fuoco
+  useEffect(() => {
+    const vv = window.visualViewport; if (!scrive || !vv) return undefined;
+    let su = tastieraSu(); const f = () => { const ora = tastieraSu(); if (su && !ora && campo.current) campo.current.blur(); su = ora; };
+    vv.addEventListener('resize', f); return () => vv.removeEventListener('resize', f);
+  }, [scrive]);
+  return (
+    <div className={cx('es-kg', scrive && 'scrive')}>
+      <Rotella voci={voci} indice={fermo.current} testo={kg} segna={segna} scelta={e.kg != null || libero} scritti={scritti} etichetta={'Chili di ' + e.ex.name}
+        sotto={e.kg === 0 || (libero && e.kg == null) ? 'corpo libero' : e.kg == null ? 'scegli i kg' : e.scritto == null ? 'kg proposti' : 'kg'}
+        onGira={(n, fine) => viva.mettiKg(e.i, n, fine)} onCentro={() => campo.current.focus()}>
+        <label className="rot-campo">
+          <input ref={campo} type="text" inputMode="decimal" enterKeyHint="done" tabIndex={-1} value={String(e.rec.kg || '').replace('.', ',')} placeholder={kg(e.proposto != null ? e.proposto : base)} className={String(e.rec.kg || '').length > 5 ? 'lungo' : undefined}
+            onFocus={ev => { vuoto.current = !ev.target.value; setScrive(true); ev.target.select(); }} onBlur={() => { setScrive(false); setScritti(n => n + 1); }}
+            onChange={ev => onErrore(viva.scriviKg(e.i, ev.target.value))} onKeyDown={ev => { if (ev.key !== 'Enter') return; if (vuoto.current && e.kg == null && base > 0 && !ev.target.value) viva.mettiKg(e.i, base, true); ev.target.blur(); }} aria-label={'Scrivi i chili di ' + e.ex.name} />
+          <span>kg</span>
+        </label>
+      </Rotella>
+    </div>
+  );
+}
+function TastiEsercizio({ e, solo }) {
   const [errore, setErrore] = useState(null);
-  const fila = useRef(null), mossa = useRef(false);
-  const x = e.serie[e.attiva], scelto = parseInt(x.rep, 10) || x.max;
-  const quante = Math.min(REP_MASSIME, Math.max(30, (x.max || 0) + 5, scelto + 2));
-  // tasti chiari = il range dell'esercizio (o della fase, se la tecnica ne chiede un altro)
-  const fascia = x.testo === String(e.logic.reps) ? parseRepRange(e.ex.reps) : x;
-  // i tasti delle ripetizioni si aprono già sul numero previsto
-  useLayoutEffect(() => {
-    const f = fila.current, b = f && f.querySelector('[aria-pressed="true"]');
-    if (b) f.scrollTo({ left: b.offsetLeft - (f.clientWidth - b.offsetWidth) / 2, behavior: mossa.current && fxAcceso() ? 'smooth' : 'auto' });
-    mossa.current = true;
-  }, [e.i, e.attiva, e.ex.id]);
+  // una scheda può dire «max» invece di un numero: allora la ruota parte da quelle dell'altra volta e la scelta è da fare
+  const x = e.serie[e.attiva], daFare = !x.rep && !x.max, rep = parseInt(x.rep, 10) || x.max || (e.prima && parseInt(e.prima.reps[e.attiva] || e.prima.reps[0], 10)) || 10;
+  // segnati = il range dell'esercizio (o della fase, se la tecnica ne chiede un altro)
+  const fascia = x.testo === String(e.logic.reps) ? parseRepRange(e.ex.reps) : x, rMin = fascia.min, rMax = Math.max(fascia.max, x.max);
+  const segnaRep = useCallback(n => n >= rMin && n <= rMax, [rMin, rMax]);
+  // il RIR parte dall'obiettivo, ma si salva solo se lo tocchi
+  const rirDetto = e.rec.rir !== '' && e.rec.rir != null, meta = (String(x.rir).match(/\d+/g) || ['2']).map(Number), qMin = Math.min(5, meta[0]), qMax = Math.min(5, meta[meta.length - 1]);
+  const segnaRir = useCallback(n => n >= qMin && n <= qMax, [qMin, qMax]);
   useEffect(() => { if (!errore) return; const id = setTimeout(() => setErrore(null), 3500); return () => clearTimeout(id); }, [errore]);
   const correggi = e.scelta != null && x.fatta;
   return (
     <section className="es-tasti">
       {!solo && <div className="sez-t"><h3>{e.ex.name}</h3><span>{e.prima ? 'sett. ' + e.prima.week + ': ' + (e.prima.kg > 0 ? kg(e.prima.kg) + ' kg × ' : '') + e.prima.reps.join(' ') : ''}</span></div>}
-      <div className="tasti tasti-carico">
-        <button type="button" className="tasto" onClick={() => viva.passoKg(e.i, -2.5, true)} aria-label={'Togli 2,5 chili a ' + e.ex.name}><b className="mono">−2,5</b></button>
-        <label className="tasto-campo">
-          <input type="text" inputMode="decimal" enterKeyHint="done" value={String(e.rec.kg || '').replace('.', ',')} placeholder={e.proposto != null ? kg(e.proposto) : '0'}
-            onChange={ev => setErrore(viva.scriviKg(e.i, ev.target.value))} onKeyDown={ev => { if (ev.key === 'Enter') ev.target.blur(); }} aria-label={'Chili di ' + e.ex.name} />
-          <span>{e.kg === 0 ? 'corpo libero' : e.scritto == null && e.proposto != null ? 'kg proposti' : 'kg'}</span>
-        </label>
-        <button type="button" className="tasto" onClick={() => viva.passoKg(e.i, 2.5, true)} aria-label={'Aggiungi 2,5 chili a ' + e.ex.name}><b className="mono">+2,5</b></button>
-      </div>
+      <RotellaKg key={e.ex.id} e={e} onErrore={setErrore} />
       {errore && <p className="msg-errore" role="alert">{errore}</p>}
       <div className="tasti tasti-serie" role="group" aria-label="Serie">
         {e.serie.map(s => (
@@ -145,19 +166,12 @@ function TastiEsercizio({ e, solo, apriInfo }) {
           </button>
         ))}
       </div>
-      <div className="tasti tasti-rep" role="group" aria-label={'Ripetizioni della serie ' + x.nome}>
-        <span className="tasto-nome">Rip.</span>
-        <div className="striscia-tasti" ref={fila}>
-          {Array.from({ length: quante }, (_, i) => i + 1).map(n => <button type="button" key={n} className={cx('mono', n >= fascia.min && n <= Math.max(fascia.max, x.max) && 'bersaglio')} aria-pressed={n === scelto} onClick={() => viva.scriviRep(e.i, e.attiva, n)}>{n}</button>)}
-        </div>
-      </div>
+      <Rotella voci={REP_SCALA} indice={Math.min(REP_MASSIME, rep) - 1} di={e.attiva} segna={segnaRep} scelta={!daFare} etichetta={'Ripetizioni della serie ' + x.nome} sotto={x.rep ? 'ripetizioni' : daFare ? 'scegli le rip.' : 'rip. previste'} onCentro={daFare ? n => viva.scriviRep(e.i, e.attiva, n) : null} onGira={(n, fine) => viva.scriviRep(e.i, e.attiva, n, fine)} />
       {correggi ? (
-        <div className="tasti tasti-aiuto"><span>Serie {x.nome} già fatta: tocca le ripetizioni per correggerla</span><button type="button" className="tasto" onClick={() => viva.togliSerie(e.i, e.attiva)}><span>Non fatta</span></button></div>
+        <div className="tasti tasti-aiuto"><span>Serie {x.nome} già fatta: gira le ripetizioni per correggerla</span><button type="button" className="tasto" onClick={() => viva.togliSerie(e.i, e.attiva)}><span>Non fatta</span></button></div>
       ) : (
-        <div className="tasti tasti-rir" role="group" aria-label="RIR della prima serie">
-          <span className="tasto-nome">RIR</span>
-          {[0, 1, 2, 3, 4, 5].map(n => <button type="button" key={n} className="mono" aria-pressed={String(e.rec.rir) === String(n)} onClick={() => viva.scriviRir(e.i, n)}>{n}</button>)}
-        </div>
+        <Rotella voci={RIR_SCALA} indice={rirDetto ? Math.max(0, Math.min(5, parseInt(e.rec.rir, 10) || 0)) : qMax} segna={segnaRir} scelta={rirDetto} etichetta="RIR della prima serie" sotto={rirDetto ? 'RIR' : 'RIR obiettivo'}
+          onGira={(n, fine) => viva.mettiRir(e.i, n, fine)} onCentro={n => viva.mettiRir(e.i, rirDetto ? null : n, true)} />
       )}
     </section>
   );
