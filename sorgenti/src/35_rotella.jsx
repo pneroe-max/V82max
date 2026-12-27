@@ -35,7 +35,7 @@ function creaRuota(inizio) {
     }
   }
   function muovi(n) {
-    u = n; const c = tra(Math.round(u));
+    palco3.aspetta(); u = n; const c = tra(Math.round(u));
     if (c !== i) { i = c; if (suo) { girata = true; vibra(8); r.gira(r.voci[c], false); } }
     disegna();
   }
@@ -81,7 +81,8 @@ function creaRuota(inizio) {
     if (e.pointerType === 'mouse' && !e.buttons) { dito = null; return; } // tasto lasciato fuori dalla ruota
     if (!dito.mosso) {
       const dx = Math.abs(x - dito.x); if (dx < 5 || dx <= Math.abs(e.clientY - dito.y)) return; // più in su o in giù che di lato: sta scorrendo la pagina
-      cancelAnimationFrame(giro); giro = 0; dito.mosso = true; dito.x = x; dito.u = u; suo = true; lancio = false;
+      cancelAnimationFrame(giro); giro = 0; dito.mosso = true; dito.x += Math.sign(x - dito.x) * 5; dito.u = u; // la soglia si toglie, il resto è già corsa: se la pagina era occupata il primo movimento arriva lungo
+      suo = true; lancio = false;
       try { sopra.setPointerCapture(e.pointerId); } catch (err) {}
     }
     dito.passi.push([e.timeStamp, x]); while (dito.passi.length > 2 && e.timeStamp - dito.passi[0][0] > 90) dito.passi.shift();

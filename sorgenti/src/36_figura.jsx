@@ -1,6 +1,6 @@
 // ============================================================
 // FIGURA — l'esercizio in movimento: si gira col dito, si ferma con un
-// tocco. In grande in «Come si fa», in piccolo sullo schermo del recupero.
+// tocco. In grande in «Come si fa», in piccolo sullo schermo della seduta.
 // ============================================================
 function usaPalco() { const [, su] = useState(0), s = palco3.stato(); useEffect(() => { const f = () => su(n => n + 1); if (palco3.stato() !== s) f(); return palco3.segui(f); }, []); return s; }
 const secondiFase = s => s >= 1 ? num(s, s % 1 ? 1 : 0) + ' s' : 'un attimo';
@@ -48,12 +48,14 @@ function Figura({ moto }) {
 }
 const LegendaFigura = ({ moto, attrezzo }) => <div className="fig-legenda"><p><i /><span className="cresce">Lavorano {elencoMuscoli(MOTI[moto].primi)}</span>{attrezzo && <span className="fig-attr">{attrezzo}</span>}</p>{MOTI[moto].aiuti.length > 0 && <p className="aiuto"><i /><span className="cresce">Aiutano {chiAiuta(MOTI[moto])}</span></p>}</div>;
 
-// in piccolo, sullo schermo del recupero: si tocca per aprirla in grande
-function FiguraPiccola({ ex, onApri }) {
-  const moto = motoDi(ex), posto = useRef(null);
+// in piccolo, sullo schermo della seduta: si tocca per aprirla in grande. onCambio arriva ogni due ripetizioni: in un superset tocca all'altro
+const RIPETE = 2;
+function FiguraPiccola({ ex, onApri, onCambio }) {
+  const moto = motoDi(ex), posto = useRef(null), cambia = useRef(null); cambia.current = onCambio;
   useLayoutEffect(() => {
-    if (palco3.stato() === 'no') return undefined; const sch = posto.current.closest('.schermo');
-    const p = palco3.entra(posto.current, { moto, piccolo: true, da: 0, nascosto: () => (!!sch && sch.classList.contains('stretto')) || !!document.querySelector('.tabellone') }); return () => palco3.esce(p);
+    if (palco3.stato() === 'no') return undefined; const sch = posto.current.closest('.schermo'); let giro = 0, i = 0;
+    const suFase = f => { if (f.i < i && ++giro >= RIPETE && cambia.current) { giro = 0; cambia.current(); } i = f.i; };
+    const p = palco3.entra(posto.current, { moto, piccolo: true, da: 0, suFase, nascosto: () => (!!sch && sch.classList.contains('stretto')) || !!document.querySelector('.tabellone, .velo') }); return () => palco3.esce(p);
   }, [moto]);
   return <button type="button" className="fig-piccola" onClick={onApri} aria-label={'Come si fa: ' + ex.name}><span ref={posto} className="fig-posto" /></button>;
 }

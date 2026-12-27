@@ -13,8 +13,8 @@ function faiBottega3(pelle3, moti3) {
   };
 }
 const palco3 = (() => {
-  const TENUTI = 5, GIRO_INIZIO = 34; // un esercizio pronto pesa una decina di MB
-  let stato = 'spento', R = null, tela = null, M = null, lavora = null, qui = null, num = 0, raf = 0, prima = 0, ultimo = 0, sveglio = 0;
+  const TENUTI = 5, GIRO_INIZIO = 34, CALMA = 480; // un esercizio pronto pesa una decina di MB. La prima volta si aspetta che la pagina sia arrivata, poi si prepara il disegno
+  let stato = 'spento', R = null, tela = null, M = null, lavora = null, qui = null, num = 0, raf = 0, prima = 0, ultimo = 0, sveglio = 0, occupato = 0;
   const film = new Map(), attese = new Map(), posti = [], senti = new Set(), rotti = new Set();
   const cambia = s => { stato = s; senti.forEach(f => f()); };
   // la finestra vince sempre sullo schermo piccolo, anche se il recupero parte dopo (da un avviso, dalla finestrella)
@@ -73,7 +73,7 @@ const palco3 = (() => {
   function entra(el, o) {
     const m = MOTI[o.moto], p = Object.assign({ el, t: 0, v: 0, da: fxAcceso() ? GIRO_INIZIO : 0, vela: fxAcceso() ? 0 : 1, pausa: !fxAcceso(), carica: .6, piccolo: false, vede: true, w: 0, h: 0, sporco: true, col: colori(el), m }, o);
     p.az = m.vista.az;
-    const c = capo(); posti.push(p); if (c && capo() !== c) fissa(c); avvia(); carica(p.moto);
+    const c = capo(); posti.push(p); if (c && capo() !== c) fissa(c); if (stato === 'spento' && p.piccolo) setTimeout(() => { if (posti.includes(p)) { avvia(); carica(p.moto); } }, CALMA); else { avvia(); carica(p.moto); }
     const misura = () => { p.cw = el.clientWidth; p.ch = el.clientHeight; p.sporco = true; sveglia(); }; misura();
     if (typeof ResizeObserver !== 'undefined') { p.ro = new ResizeObserver(misura); p.ro.observe(el); }
     if (typeof IntersectionObserver !== 'undefined') { p.io = new IntersectionObserver(e => { p.vede = e[e.length - 1].isIntersecting; if (p.vede) { p.sporco = true; sveglia(); } }); p.io.observe(el); }
@@ -88,6 +88,8 @@ const palco3 = (() => {
     raf = 0; const p = capo(); if (!p || stato !== 'pronto') return; if (!film.has(p.moto)) { carica(p.moto); return; }
     // non si vede (scorso via, schermo ristretto): si aspetta senza disegnare
     if (!p.vede) return; if (p.nascosto && p.nascosto()) { clearTimeout(sveglio); sveglio = setTimeout(sveglia, 400); return; }
+    // mentre gira una rotella la figura piccola sta ferma: il telefono pensa solo al dito
+    if (p.piccolo && performance.now() < occupato) { clearTimeout(sveglio); sveglio = setTimeout(sveglia, 140); return; }
     if (prima && ora - ultimo < (p.piccolo ? 28 : 13)) { raf = requestAnimationFrame(giro); return; } // 60 disegni al secondo bastano, in piccolo 30: il telefono ne chiede 120
     const dt = prima ? Math.min(.12, (ora - prima) / 1000) : 0; prima = ultimo = ora;
     if (tela.parentNode !== p.el) { p.el.appendChild(tela); p.sporco = true; } if (p.ferma) { p.ferma.remove(); p.ferma = null; p.sporco = true; }
@@ -105,7 +107,8 @@ const palco3 = (() => {
     const chi = Math.round(az * 2) + '|' + asp.toFixed(3); if (p.inq && p.inq.f === f && p.inq.chi === chi) return p.inq;
     const G = Math.PI / 180, a = az * G, e = p.m.vista.el * G, T = Math.tan(scena3.CAMPO * G / 2), sa = Math.sin(a), ca = Math.cos(a), se = Math.sin(e), ce = Math.cos(e), P = f.punti, mx = T * asp * (p.piccolo ? .97 : .95), su = T * (p.piccolo ? .97 : .74), giu = T * (p.piccolo ? .97 : .8), pt = [];
     const metti = (x, y, z, piano) => { const X = Math.abs(x * ca - z * sa), h = x * sa + z * ca; pt.push([X, y * ce - h * se, h * ce + y * se, piano]); };
-    for (let i = 0; i < P.length; i += 4) if (!p.piccolo || !P[i + 3]) metti(P[i] - f.centro[0], P[i + 1], P[i + 2] - f.centro[1], 0);
+    // in piccolo conta il corpo: gli attrezzi possono uscire un po' dai lati, le colonne non contano
+    for (let i = 0; i < P.length; i += 4) { const t = p.piccolo ? P[i + 3] : 0, k = t ? .84 : 1; if (t < 2) metti((P[i] - f.centro[0]) * k, P[i + 1] * (t ? .95 : 1), (P[i + 2] - f.centro[1]) * k, 0); }
     metti(sa * f.raggio, 0, ca * f.raggio, 1); metti(ca * f.raggio * 1.13, 0, -sa * f.raggio * 1.13, 1); // il cerchio e, ai lati, le frecce
     let y0 = -.2, y1 = 2.2, D = 0, y = 0;
     for (let k = 0; k < 14; k++) { y = (y0 + y1) / 2; let alto = 0, basso = 0, largo = 0; for (const [X, Y, Z, pi] of pt) { const v = Y - y * ce, z = Z - y * se; largo = Math.max(largo, z + X / mx); if (v > 0) alto = Math.max(alto, z + v / su); else basso = Math.max(basso, z - v / (pi && !p.piccolo ? T * .79 : giu)); } D = Math.max(alto, basso, largo); if (alto > basso) y0 = y; else y1 = y; }
@@ -122,7 +125,7 @@ const palco3 = (() => {
     stato: () => stato, segui: f => { senti.add(f); return () => senti.delete(f); }, scalda, entra, esce, rotto: n => rotti.has(n),
     gira(p, gradi) { p.v = 0; p.az -= gradi + p.da; p.da = 0; p.sporco = true; if (p.suGiro) p.suGiro(p.az); sveglia(); },
     lancia(p, v) { p.v = fxAcceso() ? Math.max(-540, Math.min(540, v)) : 0; sveglia(); },
-    pausa(p, si) { p.pausa = si; if (!si) sveglia(); },
+    pausa(p, si) { p.pausa = si; if (!si) sveglia(); }, aspetta() { occupato = performance.now() + 220; },
     prove: { film, posti, capo, attesa: ms => { ATTESA = ms; }, daSola: () => !!qui, tela: () => tela, disegna, sveglia, inquadra, R: () => R }
   };
 })();

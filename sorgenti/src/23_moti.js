@@ -85,7 +85,7 @@ function faiMoti3(corpo3, attrezzi3) {
     // per inquadrarla: i punti più esterni del corpo e degli attrezzi in tutta la corsa, il centro attorno a cui gira, quanto è largo il piano
     // il quarto numero dice cos'è: 0 corpo, 1 attrezzo, 2 colonna che sta davanti (non fa ombra)
     const punti = [], E = [[4, 0, .155, 0], [4, 0, .06, .13], [4, 0, .05, -.1]]; for (const l of [0, C.LATO3]) E.push([8 + l, 0, -.1, 0], [7 + l, 0, 0, -.04], [10 + l, 0, 0, .06], [12 + l, 0, 0, .07], [11 + l, 0, -.05, -.07], [9 + l, 0, 0, -.13], [6 + l, 0, .05, 0]);
-    for (let k = 0; k < n; k += 3) {
+    for (let k = 0; k < n; k += n > 6 ? 3 : 1) {
       const f = i => ({ o: Array.from(oss.subarray(k * NO + i * 12, k * NO + i * 12 + 3)), x: Array.from(oss.subarray(k * NO + i * 12 + 3, k * NO + i * 12 + 6)), y: Array.from(oss.subarray(k * NO + i * 12 + 6, k * NO + i * 12 + 9)), z: Array.from(oss.subarray(k * NO + i * 12 + 9, k * NO + i * 12 + 12)) });
       E.forEach(([i, ...q]) => punti.push(...C.va(f(i), q), 0));
       cose.forEach(c => A.ingombro(c.nome).forEach(q => { if (c.lato && q[0] * c.lato < 0) return; const t = c.t.subarray(k * 12, k * 12 + 12); punti.push(t[0] + t[3] * q[0] + t[6] * q[1] + t[9] * q[2], t[1] + t[4] * q[0] + t[7] * q[1] + t[10] * q[2], t[2] + t[5] * q[0] + t[8] * q[1] + t[11] * q[2], c.davanti ? 2 : 1); }));

@@ -45,35 +45,43 @@ function SchermoSeduta({ v, apriInfo }) {
   const p = b.es.length === 1 ? primo.prima : null;
   const d = p && primo.kg != null ? Math.round((primo.kg - p.kg) * 100) / 100 : null;
   const k = Math.max(0, b.libera), x = primo.serie[Math.min(k, primo.tot - 1)];
+  // di chi si parla: finito questo, del prossimo; in una superserie, solo di chi ha ancora serie da fare
+  const palco = usaPalco(), avanti = v.completata ? null : v.prossima, tocca = avanti ? avanti.b : b, vivi = avanti ? tocca.es.filter(e => avanti.k < e.tot) : b.es, altrove = tocca.n !== b.n;
+  const uno = vivi.length === 1 && tocca.es.length === 1 ? vivi[0] : null, tec = uno && TECNICHE[uno.ex.tec];
   const obiettivo = b.es.length === 1 && primo.fatte >= primo.tot && primo.kg > 0 && primo.serie.every(s => parseInt(s.rep, 10) >= (parseRepRange(primo.ex.reps).max || s.max));
-  const dischi = !tempoGrande && b.es.length === 1 && primo.kg > 0 && usaBilanciere(primo.ex) ? scomponi(primo.kg) : null;
+  const dischi = !tempoGrande && uno && uno.kg > 0 && usaBilanciere(uno.ex) ? scomponi(uno.kg) : null;
   const larga = larghezzaCifre(q.grande);
   const schermo = useRef(null); useSchermoVivo(schermo);
-  // durante il recupero, in piccolo, come si muove quello che viene dopo
-  const palco = usaPalco(), dopo = tempoGrande && v.prossima && v.prossima.b.es.length === 1 ? v.prossima.b.es[0] : null, conFigura = !!dopo && palco !== 'no' && !!motoDi(dopo.ex);
-  const storia = !tempoGrande && !dischi && b.es.length === 1 && !(primo.ex.tec && TECNICHE[primo.ex.tec]) ? storiaBreve(v, primo, 4) : [];
+  // l'esercizio che stai facendo si muove accanto ai numeri; finito quello, il prossimo. In un superset si danno il cambio
+  const mosse = palco === 'no' ? [] : vivi.filter(e => motoDi(e.ex)), chi = tocca.n + '|' + mosse.map(e => e.ex.id).join(), [turno, setTurno] = useState({ chi, n: 0 }); if (turno.chi !== chi) setTurno({ chi, n: 0 });
+  const figura = mosse.length ? mosse[turno.chi === chi ? turno.n % mosse.length : 0] : null, cambio = mosse.length > 1 ? () => setTurno(t => ({ chi, n: (t.chi === chi ? t.n : 0) + 1 })) : null;
+  // resta spento chi ha finito e chi non si sta muovendo, ma solo se prima o poi tocca anche a lui
+  const aspetta = e => vivi.indexOf(e) < 0 || (!!cambio && fxAcceso() && mosse.length === vivi.length && figura !== e);
+  const storia = !tempoGrande && !dischi && uno && !tec ? storiaBreve(v, uno, 4) : [], volte = figura ? storia.slice(storia.some(s => s.reps.join(' ').length > 8) ? -2 : -3) : storia;
   return (
     <header ref={schermo} onClick={tornaSu} className={cx('schermo', 'vivo', 'sch-seduta', 'f-' + q.fase, q.quasi && 'quasi')}>
       <div className="sch-alto"><span>{v.giorno.label} · settimana {v.week}</span><span>{v.completata ? 'chiusa' : 'es. ' + (v.cur + 1) + ' di ' + v.blocchi.length}</span></div>
       <div className="passi" role="group" aria-label="Avanzamento della seduta">
         {v.blocchi.map((z, i) => <button type="button" key={i} className={cx(z.stato, i === v.cur && 'ora')} onClick={() => viva.vai(i, true)} aria-label={'Vai all\'esercizio ' + (i + 1) + ', ' + z.es[0].ex.name} aria-current={i === v.cur ? 'step' : undefined}><i /></button>)}
       </div>
-      {b.es.map(e => <button type="button" key={e.i} className="sch-nome" onClick={() => apriInfo(e.i)}>{e.ex.name}{e.ex._orig && <small> al posto di {e.ex._orig}</small>}</button>)}
-      <div className={cx('sch-centro', conFigura && 'con-figura')}>
-        <div className={cx('cifra', fatto ? 'parola' : larga > 5.5 ? 'piccola' : larga > 3.2 ? 'media' : larga > 2.6 ? 'alta' : 'gigante')} role={tempoGrande ? 'timer' : undefined} aria-live="off"><b><Cifre t={q.grande} /><i className="cif-base" /></b>{q.unita && <span>{q.unita}</span>}</div>
-        <div className="sch-lato">
-          {fatto ? (q0.fase === 'finita' ? <React.Fragment><span>tutte le serie</span></React.Fragment> : <React.Fragment><span>poi</span><em>{q0.nome}</em></React.Fragment>)
-            : tempoGrande || q.fase === 'via' ? <React.Fragment><span>{q.fase === 'via' ? 'adesso' : 'poi'}{conFigura ? '' : ' ' + (b.libera < 0 ? q.serie : q.quale).toLowerCase()}</span>{b.libera < 0 ? <em>{q.nome}</em> : null}{q.carico.split(' + ').map((c, i) => <b key={i}>{c.replace('× ', '×\u00a0')}</b>)}</React.Fragment>
-            : <React.Fragment>{q.unita === 'kg' && <b className="mono">× {q.rep}</b>}<span>RIR {x.rir}</span></React.Fragment>}
+      {b.es.map(e => <button type="button" key={e.i} className={cx('sch-nome', !altrove && aspetta(e) && 'aspetta')} onClick={() => apriInfo(e.i)}>{e.ex.name}{e.ex._orig && <small> al posto di {e.ex._orig}</small>}</button>)}
+      <div className={cx('sch-corpo', figura && 'con-figura', figura && q.fase === 'serie' && b.es.length === 1 && 'fisso')}>
+        <div style={{ '--em': (larga - .05 * q.grande.length).toFixed(3), '--un': q.unita ? '1.75rem' : '0rem' }} className={cx('cifra', fatto ? 'parola' : larga > 5.5 ? 'piccola' : larga > 3.2 ? 'media' : larga > 2.6 ? 'alta' : 'gigante')} role={tempoGrande ? 'timer' : undefined} aria-live="off"><b><Cifre t={q.grande} /><i className="cif-base" /></b>{q.unita && <span>{q.unita}</span>}</div>
+        <div className={cx('sch-lato', figura && vivi.length > 1 && (tempoGrande || q.fase === 'via') && 'piu')}>
+          {fatto && (v.completata || !avanti) ? <span>tutte le serie</span>
+            : figura && altrove && vivi.length > 1 ? <React.Fragment><span>poi superset</span>{vivi.map(e => <span key={e.i} className={cx('sch-due', aspetta(e) && 'aspetta')}><em>{e.ex.name}</em><b>{caricoSerie(e, avanti.k)}</b></span>)}</React.Fragment>
+            : tempoGrande || q.fase === 'via' || fatto ? <React.Fragment><span>{q.fase === 'via' ? 'adesso' : 'poi'}{fatto || (figura && uno) ? '' : ' ' + (b.libera < 0 ? q.serie : q.quale).toLowerCase()}</span>{altrove ? <em>{q.nome}</em> : null}{q.carico.split(' + ').map((c, i, l) => <b key={i} className={l.length === vivi.length && vivi.length > 1 && aspetta(vivi[i]) ? 'aspetta' : undefined}>{c.replace('× ', '×\u00a0')}</b>)}</React.Fragment>
+            : <React.Fragment>{q.unita === 'kg' && <b className={cx('mono', q.rep.length > 8 && 'lungo')}>× {q.rep}</b>}<span>RIR {x.rir}</span></React.Fragment>}
         </div>
-        {conFigura && <FiguraPiccola key={motoDi(dopo.ex)} ex={dopo.ex} onApri={() => apriInfo(dopo.i)} />}
-      </div>
-      <div className="sch-fascia">
+        <div className="sch-fascia">
         {tempoGrande ? <Righello frazione={q.frazione} fermo={q.fase === 'pausa'} />
           : dischi && !dischi.err ? <React.Fragment><Bilanciere r={dischi} /><p>{testoDischi(dischi)}</p></React.Fragment>
           : dischi ? <p>{testoDischi(dischi)}</p>
-          : storia.length ? <Storia voci={storia} />
-          : <p>{primo.ex.tec && TECNICHE[primo.ex.tec] ? TECNICHE[primo.ex.tec].breve : b.es.length > 2 ? 'Una serie di ognuno, una dopo l\'altra, poi recuperi.' : b.es.length > 1 ? 'Una serie del primo, subito una del secondo, poi recuperi.' : primo.ex.equip || ''}</p>}
+          : volte.length ? <Storia voci={volte} />
+          : figura && (q.fase === 'via' || (altrove && vivi.length > 1)) ? null
+          : <p>{tec ? tec.breve : tocca.es.length > 2 ? 'Una serie di ognuno, una dopo l\'altra, poi recuperi.' : tocca.es.length > 1 ? 'Una serie del primo, subito una del secondo, poi recuperi.' : tocca.es[0].ex.equip || ''}</p>}
+        </div>
+        {figura && <FiguraPiccola ex={figura.ex} onApri={() => apriInfo(figura.i)} onCambio={cambio} />}
       </div>
       <div className="sch-basso">
         <span><Tacche tot={b.tot} fatte={b.libera < 0 ? b.tot : b.libera} />{b.libera < 0 ? b.tot + ' di ' + b.tot : qualeSerie(b, k)}</span>
@@ -81,7 +89,7 @@ function SchermoSeduta({ v, apriInfo }) {
       </div>
       <div className="sch-basso">
         {obiettivo ? <Stato tipo="ok">Massimo del range in tutte le serie: pronto a salire</Stato>
-          : p ? <React.Fragment><span>{storia.length ? 'range ' + primo.ex.reps : 'Sett. ' + p.week + ': ' + (p.kg > 0 ? kg(p.kg) + ' kg × ' : '') + p.reps.join(' ') + (p.kg > 0 ? '' : ' rep')}</span>{d && !p.senza ? <Delta v={d} dec={decKg(d)} unita="kg" /> : <span>{p.kg > 0 ? 'stesso carico' : ''}</span>}</React.Fragment>
+          : p ? <React.Fragment><span>{volte.length && !altrove ? 'range ' + primo.ex.reps : 'Sett. ' + p.week + ': ' + (p.kg > 0 ? kg(p.kg) + ' kg × ' : '') + p.reps.join(' ') + (p.kg > 0 ? '' : ' rep')}</span>{d && !p.senza ? <Delta v={d} dec={decKg(d)} unita="kg" /> : <span>{p.kg > 0 ? 'stesso carico' : ''}</span>}</React.Fragment>
           : <span>{b.es.length > 1 ? 'Superset' : 'Prima volta: scegli tu il carico'}</span>}
       </div>
       <div className="sch-corto" aria-hidden="true">

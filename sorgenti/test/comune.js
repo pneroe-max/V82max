@@ -26,6 +26,12 @@ async function apri(o = {}) {
     if (sessionStorage.getItem('_seminato')) return; sessionStorage.setItem('_seminato', '1'); localStorage.clear();
     if (d) Object.entries(d.data).forEach(([k, v]) => localStorage.setItem(d.P + k, JSON.stringify(v)));
   }, dati);
+  // qui non c'è una scheda grafica: farle disegnare al processore rallenta tutto e falsa le prove sul dito. Se non serve guardarle, le figure le disegna una scheda finta che non fa niente
+  if (o.grafica !== 'vera') await ctx.addInitScript(() => {
+    const vero = HTMLCanvasElement.prototype.getContext, P = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype; if (!P) return;
+    const RISPONDE = { getShaderParameter: () => true, getProgramParameter: (p, k) => k === undefined || k === P.LINK_STATUS || k === P.VALIDATE_STATUS ? true : 0, checkFramebufferStatus: () => P.FRAMEBUFFER_COMPLETE, isContextLost: () => false, getParameter: () => 16384, getError: () => 0, getShaderInfoLog: () => '', getProgramInfoLog: () => '', getActiveUniform: () => null };
+    HTMLCanvasElement.prototype.getContext = function (tipo, ...r) { if (tipo !== 'webgl2') return vero.call(this, tipo, ...r); return this._finta || (this._finta = new Proxy({ canvas: this }, { get: (t, k) => k in t ? t[k] : RISPONDE[k] || (typeof k === 'string' && /^[A-Z0-9_]+$/.test(k) ? P[k] : () => ({})) })); };
+  });
   const page = await ctx.newPage(), errori = [];
   page.on('pageerror', e => errori.push('pagina: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errori.push('console: ' + m.text().slice(0, 300)); });
   // col tempo finto il battito deve stare nella pagina: un Worker andrebbe col tempo vero
@@ -41,7 +47,18 @@ async function apri(o = {}) {
     chiudi: async () => { if (!o.browser) await b.close(); else await ctx.close(); if (!o.srv) srv.close(); }
   };
 }
+// apre la pagina già dentro una seduta: a.seduta('mf_sab') · a.blocco(2)
+async function apriSeduta(o = {}) {
+  const testo = fs.readFileSync(path.join(RADICI[0], 'index.html'), 'utf8').replace('const [pila, setPila] = useState([]);', "const [pila, setPila] = useState(JSON.parse(decodeURIComponent(location.hash.slice(1)) || '[]'));").replace('ReactDOM.createRoot(document.getElementById("root"))', () => 'const __p = JSON.parse(decodeURIComponent(location.hash.slice(1)) || "[]")[0]; if (__p) viva.apri(__p.scheda, __p.giorno, __p.week);\nReactDOM.createRoot(document.getElementById("root"))');
+  const a = await apri(Object.assign({}, o, { extra: Object.assign({ avviso_chiesto: true }, o.extra), prima: async (page, ctx) => { await page.route(/localhost:\d+\/(index\.html)?(#.*)?$/, r => r.fulfill({ body: testo, contentType: 'text/html; charset=utf-8' })); if (o.prima) await o.prima(page, ctx); } }));
+  a.seduta = async (giorno, week = 6, tieni) => {
+    if (!tieni) await a.page.evaluate(w => { const k = 'v8tracker_sched_massa_m1', x = JSON.parse(localStorage.getItem(k) || '{}'); delete x[w]; localStorage.setItem(k, JSON.stringify(x)); localStorage.removeItem('v8tracker_seduta_viva'); localStorage.removeItem('v8tracker_activeTimer'); }, week);
+    await a.page.goto(a.srv.url + 'manifest.json'); await a.page.goto(a.srv.url + '#' + encodeURIComponent(JSON.stringify([{ tipo: 'seduta', scheda: 'massa_m1', giorno, week }]))); await a.page.waitForSelector('.sch-seduta');
+  };
+  a.blocco = async n => { await a.page.evaluate(n => viva.vai(n, true), n); await a.page.waitForTimeout(80); };
+  return a;
+}
 let bene = 0, male = 0;
 const vero = (nome, cond, extra) => { if (cond) { bene++; if (process.env.TUTTO) console.log('  ok  ' + nome); } else { male++; console.log('  NO  ' + nome + (extra !== undefined ? '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : '')); } };
 const fine = nome => { console.log((male ? 'ROTTO ' : 'BENE  ') + nome + ': ' + bene + ' ok, ' + male + ' no'); process.exitCode = male ? 1 : 0; };
-module.exports = { servi, apri, vero, fine, seed, SITO, GL };
+module.exports = { servi, apri, apriSeduta, vero, fine, seed, SITO, GL };

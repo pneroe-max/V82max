@@ -308,15 +308,22 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 .sch-nome { display: block; width: 100%; min-height: 2.25rem; text-align: left; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; } .sch-nome small { font-size: .75rem; font-weight: 450; color: var(--testo2); }
 .sc-righello { position: absolute; right: var(--s3); top: 1.25rem; width: 46%; opacity: calc((var(--p) - .5) * 3); } .sc-righello .righello { height: 1rem; } .sch-seduta .sch-corto { --s3: .875rem; }
 .vivo .passi { opacity: calc(1 - var(--p) * 3.2); } .vivo .sch-nome { opacity: calc(1 - var(--p) * 3.2); } .vivo .sch-lato, .vivo .sch-fascia, .vivo .sch-basso { opacity: calc(1 - var(--p) * 2.4); }
-.sch-centro { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto); align-items: end; gap: .75rem; min-height: min(6.25rem, 26vw); }
-.sch-centro .cifra { margin-top: 0; } .sch-centro .cifra.alta b { font-size: min(5rem, 20.5vw); } .sch-centro .cifra.parola b { font-size: min(3.25rem, 13.5vw); } .sch-centro .cifra.piccola b { font-size: min(1.75rem, 7vw); } .sch-centro .cifra > span { font-size: .875rem; }
+.sch-corpo { --numeri: min(6.25rem, 26vw); --fascia: 3.75rem; display: grid; grid-template: minmax(var(--numeri), auto) auto / minmax(max-content, 1fr) minmax(0, auto); align-items: end; gap: 0 .75rem; }
+.sch-corpo .cifra { margin-top: 0; } .sch-corpo .cifra.alta b { font-size: min(5rem, 20.5vw); } .sch-corpo .cifra.parola b { font-size: min(3.25rem, 13.5vw); } .sch-corpo .cifra.piccola b { font-size: min(1.75rem, 7vw); } .sch-corpo .cifra > span { font-size: .875rem; }
 .sch-lato { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 1px; padding-bottom: .5rem; font-size: .8125rem; color: var(--testo2); max-width: 8.5rem; }
-.sch-lato b { font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--testo); } .sch-lato b.mono { white-space: nowrap; } .f-recupero .sch-lato b, .f-pausa .sch-lato b, .f-via .sch-lato b { font-family: var(--cifre); letter-spacing: -.03em; font-size: .9375rem; }
+.sch-lato b { font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--testo); } .sch-lato b.mono { white-space: nowrap; } .con-figura .sch-lato b.lungo { font-size: 1.125rem; } .f-recupero .sch-lato b, .f-pausa .sch-lato b, .f-via .sch-lato b, .f-fatto .sch-lato b { font-family: var(--cifre); letter-spacing: -.03em; font-size: .9375rem; }
 .sch-lato em { font-style: normal; color: var(--testo); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.sch-centro.con-figura { grid-template: auto auto / minmax(0, 1fr) min(8.5rem, 34vw); gap: 0 .5rem; align-items: center; }
-.con-figura .sch-lato { grid-area: 2 / 1; flex-flow: row wrap; align-items: baseline; gap: 0 .5rem; max-width: none; padding: 0; text-align: left; } .con-figura .sch-lato em { flex-basis: 100%; order: 3; -webkit-line-clamp: 1; } .con-figura .sch-lato b { font-size: 1rem; white-space: nowrap; }
-.fig-piccola { grid-area: 1 / 2 / 3 / 3; position: relative; height: min(8.25rem, 33vw); margin-right: -.375rem; } .vivo .fig-piccola { opacity: calc(1 - var(--p) * 2.4); } .sch-fascia { min-height: 3.75rem; display: flex; flex-direction: column; justify-content: center; gap: 2px; } .sch-fascia p, .dischi p { font-size: .75rem; color: var(--testo2); line-height: 1.35; }
-.con-figura + .sch-fascia { min-height: calc(3.75rem + min(6.25rem, 26vw) - min(8.25rem, 33vw)); } /* la figura è più alta delle cifre: lo schermo resta alto uguale */
+/* l'esercizio che si muove prende la destra dello schermo, alto quanto numeri e fascia insieme: con o senza, lo schermo è alto uguale. Il numero è grande quanto ci sta (--em: quanto è largo) */
+.con-figura { --fig: min(9rem, 36vw); grid-template: auto auto 1fr / minmax(0, 1fr) var(--fig); gap: 0 .5rem; align-items: center; min-height: calc(var(--numeri) + var(--fascia)); }
+.con-figura .cifra b { line-height: .9; } .con-figura .cifra:not(.parola) b { font-size: min(5.75rem, 23.5vw, calc((min(100vw, 35rem) - 3.875rem - var(--fig) - var(--un)) / var(--em))); }
+.con-figura .sch-lato { grid-area: 2 / 1; flex-flow: row wrap; align-items: baseline; gap: 0 .625rem; max-width: none; padding: 0; text-align: left; } .con-figura .sch-lato em { flex-basis: 100%; order: 3; display: block; white-space: nowrap; text-overflow: ellipsis; } .con-figura .sch-lato.piu > * { flex-basis: 100%; } .sch-lato b { transition: color .28s var(--ease); } .sch-lato b.aspetta { color: var(--testo2); } .f-recupero .con-figura .sch-lato b, .f-pausa .con-figura .sch-lato b, .f-via .con-figura .sch-lato b, .f-fatto .con-figura .sch-lato b { font-size: 1rem; white-space: nowrap; order: 4; }
+.con-figura.fisso { grid-template-rows: calc(min(5.75rem, 23.5vw) * .9) auto 1fr; } .fisso .cifra { align-self: end; }
+.fig-piccola { --sch-testo: #F4F0E7; --sch-testo2: #AEAAA2; grid-area: 1 / 2 / 4 / 3; align-self: stretch; position: relative; margin-right: -.375rem; border-radius: var(--r); overflow: hidden; } .vivo .fig-piccola { opacity: calc(1 - var(--p) * 2.4); }
+@media (max-width: 21.5rem) { .f-via .con-figura .sch-lato:not(.piu) > span:first-child, .con-figura .storia > :first-child:nth-last-child(3) { display: none; } }
+/* superserie che viene dopo: nome e carico di ognuno sulla stessa riga */
+.con-figura .sch-lato > span { line-height: 1.2; } .con-figura .sch-lato .sch-due { flex: 1 1 100%; display: flex; align-items: baseline; gap: .5rem; min-width: 0; line-height: 1.1; } .con-figura .sch-lato .sch-due > * { line-height: inherit; } .con-figura .sch-lato .sch-due em { flex: 1 1 0; min-width: 0; order: 0; } .con-figura .sch-lato .sch-due b { flex: none; font-family: var(--cifre); letter-spacing: -.04em; font-size: .875rem; } .sch-due em, .sch-due b { transition: color .28s var(--ease); } .sch-due.aspetta em, .sch-due.aspetta b { color: var(--testo2); }
+.sch-fascia { grid-column: 1 / -1; width: 0; min-width: 100%; min-height: var(--fascia); display: flex; flex-direction: column; justify-content: center; gap: 2px; } .con-figura .sch-fascia { grid-column: 1; min-height: 0; } .sch-fascia p, .dischi p { font-size: .75rem; color: var(--testo2); line-height: 1.35; } .con-figura .bilanciere { height: auto; max-height: 2rem; }
+.sch-nome { transition: color .28s var(--ease); } .sch-nome.aspetta { color: var(--testo2); }
 .storia { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s2); font-family: var(--cifre); letter-spacing: -.04em; } .storia > div { min-width: 0; } .storia small { display: block; font-size: .6875rem; color: var(--testo2); } .storia b { display: block; font-weight: 400; font-size: .9375rem; line-height: 1.25; } .storia span { display: block; font-size: .6875rem; color: var(--testo2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bilanciere { display: block; width: 100%; height: 2.5rem; }
 .p-asta { fill: var(--sch-testo2); } .p-d25 { fill: var(--d25); } .p-d20 { fill: var(--d20); } .p-d15 { fill: var(--d15); } .p-d10 { fill: var(--d10); } .p-d5 { fill: var(--d5); } .p-d2_5 { fill: var(--d2_5); } .p-d1_25 { fill: var(--d1_25); }
@@ -360,7 +367,7 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 
 /* telefoni alti: i tasti si prendono lo spazio che avanza */
 @media (min-height: 800px) and (max-width: 500px) {
-  .seduta .tasti-tempo .tasto { min-height: 3.75rem; } .serie b { font-size: 1.375rem; } .tasti-altri .tasto { min-height: 3.375rem; } .sch-fascia { min-height: 4.25rem; } .con-figura + .sch-fascia { min-height: calc(4.25rem + min(6.25rem, 26vw) - min(8.25rem, 33vw)); } .seduta .sch-seduta { padding: .875rem; }
+  .seduta .tasti-tempo .tasto { min-height: 3.75rem; } .serie b { font-size: 1.375rem; } .tasti-altri .tasto { min-height: 3.375rem; } .sch-corpo { --fascia: 4.25rem; } .seduta .sch-seduta { padding: .875rem; }
 }
 
 /* ---------- pillola e card ---------- */
@@ -1938,7 +1945,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ============= VERSIONE =============
-const APP_VERSION = 'v30.0';
+const APP_VERSION = 'v31.0';
 const APP_BUILD = '2026-12-27';
 // DISCHI DI GARA — il colore qui significa un carico
 const DISC = [{
@@ -18342,7 +18349,7 @@ function faiMoti3(corpo3, attrezzi3) {
     // per inquadrarla: i punti più esterni del corpo e degli attrezzi in tutta la corsa, il centro attorno a cui gira, quanto è largo il piano
     // il quarto numero dice cos'è: 0 corpo, 1 attrezzo, 2 colonna che sta davanti (non fa ombra)
     const punti = [], E = [[4, 0, .155, 0], [4, 0, .06, .13], [4, 0, .05, -.1]]; for (const l of [0, C.LATO3]) E.push([8 + l, 0, -.1, 0], [7 + l, 0, 0, -.04], [10 + l, 0, 0, .06], [12 + l, 0, 0, .07], [11 + l, 0, -.05, -.07], [9 + l, 0, 0, -.13], [6 + l, 0, .05, 0]);
-    for (let k = 0; k < n; k += 3) {
+    for (let k = 0; k < n; k += n > 6 ? 3 : 1) {
       const f = i => ({ o: Array.from(oss.subarray(k * NO + i * 12, k * NO + i * 12 + 3)), x: Array.from(oss.subarray(k * NO + i * 12 + 3, k * NO + i * 12 + 6)), y: Array.from(oss.subarray(k * NO + i * 12 + 6, k * NO + i * 12 + 9)), z: Array.from(oss.subarray(k * NO + i * 12 + 9, k * NO + i * 12 + 12)) });
       E.forEach(([i, ...q]) => punti.push(...C.va(f(i), q), 0));
       cose.forEach(c => A.ingombro(c.nome).forEach(q => { if (c.lato && q[0] * c.lato < 0) return; const t = c.t.subarray(k * 12, k * 12 + 12); punti.push(t[0] + t[3] * q[0] + t[6] * q[1] + t[9] * q[2], t[1] + t[4] * q[0] + t[7] * q[1] + t[10] * q[2], t[2] + t[5] * q[0] + t[8] * q[1] + t[11] * q[2], c.davanti ? 2 : 1); }));
@@ -18835,8 +18842,8 @@ function faiBottega3(pelle3, moti3) {
   };
 }
 const palco3 = (() => {
-  const TENUTI = 5, GIRO_INIZIO = 34; // un esercizio pronto pesa una decina di MB
-  let stato = 'spento', R = null, tela = null, M = null, lavora = null, qui = null, num = 0, raf = 0, prima = 0, ultimo = 0, sveglio = 0;
+  const TENUTI = 5, GIRO_INIZIO = 34, CALMA = 480; // un esercizio pronto pesa una decina di MB. La prima volta si aspetta che la pagina sia arrivata, poi si prepara il disegno
+  let stato = 'spento', R = null, tela = null, M = null, lavora = null, qui = null, num = 0, raf = 0, prima = 0, ultimo = 0, sveglio = 0, occupato = 0;
   const film = new Map(), attese = new Map(), posti = [], senti = new Set(), rotti = new Set();
   const cambia = s => { stato = s; senti.forEach(f => f()); };
   // la finestra vince sempre sullo schermo piccolo, anche se il recupero parte dopo (da un avviso, dalla finestrella)
@@ -18895,7 +18902,7 @@ const palco3 = (() => {
   function entra(el, o) {
     const m = MOTI[o.moto], p = Object.assign({ el, t: 0, v: 0, da: fxAcceso() ? GIRO_INIZIO : 0, vela: fxAcceso() ? 0 : 1, pausa: !fxAcceso(), carica: .6, piccolo: false, vede: true, w: 0, h: 0, sporco: true, col: colori(el), m }, o);
     p.az = m.vista.az;
-    const c = capo(); posti.push(p); if (c && capo() !== c) fissa(c); avvia(); carica(p.moto);
+    const c = capo(); posti.push(p); if (c && capo() !== c) fissa(c); if (stato === 'spento' && p.piccolo) setTimeout(() => { if (posti.includes(p)) { avvia(); carica(p.moto); } }, CALMA); else { avvia(); carica(p.moto); }
     const misura = () => { p.cw = el.clientWidth; p.ch = el.clientHeight; p.sporco = true; sveglia(); }; misura();
     if (typeof ResizeObserver !== 'undefined') { p.ro = new ResizeObserver(misura); p.ro.observe(el); }
     if (typeof IntersectionObserver !== 'undefined') { p.io = new IntersectionObserver(e => { p.vede = e[e.length - 1].isIntersecting; if (p.vede) { p.sporco = true; sveglia(); } }); p.io.observe(el); }
@@ -18910,6 +18917,8 @@ const palco3 = (() => {
     raf = 0; const p = capo(); if (!p || stato !== 'pronto') return; if (!film.has(p.moto)) { carica(p.moto); return; }
     // non si vede (scorso via, schermo ristretto): si aspetta senza disegnare
     if (!p.vede) return; if (p.nascosto && p.nascosto()) { clearTimeout(sveglio); sveglio = setTimeout(sveglia, 400); return; }
+    // mentre gira una rotella la figura piccola sta ferma: il telefono pensa solo al dito
+    if (p.piccolo && performance.now() < occupato) { clearTimeout(sveglio); sveglio = setTimeout(sveglia, 140); return; }
     if (prima && ora - ultimo < (p.piccolo ? 28 : 13)) { raf = requestAnimationFrame(giro); return; } // 60 disegni al secondo bastano, in piccolo 30: il telefono ne chiede 120
     const dt = prima ? Math.min(.12, (ora - prima) / 1000) : 0; prima = ultimo = ora;
     if (tela.parentNode !== p.el) { p.el.appendChild(tela); p.sporco = true; } if (p.ferma) { p.ferma.remove(); p.ferma = null; p.sporco = true; }
@@ -18927,7 +18936,8 @@ const palco3 = (() => {
     const chi = Math.round(az * 2) + '|' + asp.toFixed(3); if (p.inq && p.inq.f === f && p.inq.chi === chi) return p.inq;
     const G = Math.PI / 180, a = az * G, e = p.m.vista.el * G, T = Math.tan(scena3.CAMPO * G / 2), sa = Math.sin(a), ca = Math.cos(a), se = Math.sin(e), ce = Math.cos(e), P = f.punti, mx = T * asp * (p.piccolo ? .97 : .95), su = T * (p.piccolo ? .97 : .74), giu = T * (p.piccolo ? .97 : .8), pt = [];
     const metti = (x, y, z, piano) => { const X = Math.abs(x * ca - z * sa), h = x * sa + z * ca; pt.push([X, y * ce - h * se, h * ce + y * se, piano]); };
-    for (let i = 0; i < P.length; i += 4) if (!p.piccolo || !P[i + 3]) metti(P[i] - f.centro[0], P[i + 1], P[i + 2] - f.centro[1], 0);
+    // in piccolo conta il corpo: gli attrezzi possono uscire un po' dai lati, le colonne non contano
+    for (let i = 0; i < P.length; i += 4) { const t = p.piccolo ? P[i + 3] : 0, k = t ? .84 : 1; if (t < 2) metti((P[i] - f.centro[0]) * k, P[i + 1] * (t ? .95 : 1), (P[i + 2] - f.centro[1]) * k, 0); }
     metti(sa * f.raggio, 0, ca * f.raggio, 1); metti(ca * f.raggio * 1.13, 0, -sa * f.raggio * 1.13, 1); // il cerchio e, ai lati, le frecce
     let y0 = -.2, y1 = 2.2, D = 0, y = 0;
     for (let k = 0; k < 14; k++) { y = (y0 + y1) / 2; let alto = 0, basso = 0, largo = 0; for (const [X, Y, Z, pi] of pt) { const v = Y - y * ce, z = Z - y * se; largo = Math.max(largo, z + X / mx); if (v > 0) alto = Math.max(alto, z + v / su); else basso = Math.max(basso, z - v / (pi && !p.piccolo ? T * .79 : giu)); } D = Math.max(alto, basso, largo); if (alto > basso) y0 = y; else y1 = y; }
@@ -18944,7 +18954,7 @@ const palco3 = (() => {
     stato: () => stato, segui: f => { senti.add(f); return () => senti.delete(f); }, scalda, entra, esce, rotto: n => rotti.has(n),
     gira(p, gradi) { p.v = 0; p.az -= gradi + p.da; p.da = 0; p.sporco = true; if (p.suGiro) p.suGiro(p.az); sveglia(); },
     lancia(p, v) { p.v = fxAcceso() ? Math.max(-540, Math.min(540, v)) : 0; sveglia(); },
-    pausa(p, si) { p.pausa = si; if (!si) sveglia(); },
+    pausa(p, si) { p.pausa = si; if (!si) sveglia(); }, aspetta() { occupato = performance.now() + 220; },
     prove: { film, posti, capo, attesa: ms => { ATTESA = ms; }, daSola: () => !!qui, tela: () => tela, disegna, sveglia, inquadra, R: () => R }
   };
 })();
@@ -19588,14 +19598,19 @@ function SchermoSeduta({ v, apriInfo }) {
   const p = b.es.length === 1 ? primo.prima : null;
   const d = p && primo.kg != null ? Math.round((primo.kg - p.kg) * 100) / 100 : null;
   const k = Math.max(0, b.libera), x = primo.serie[Math.min(k, primo.tot - 1)];
+  const palco = usaPalco(), avanti = v.completata ? null : v.prossima, tocca = avanti ? avanti.b : b, vivi = avanti ? tocca.es.filter((e) => avanti.k < e.tot) : b.es, altrove = tocca.n !== b.n;
+  const uno = vivi.length === 1 && tocca.es.length === 1 ? vivi[0] : null, tec = uno && TECNICHE[uno.ex.tec];
   const obiettivo = b.es.length === 1 && primo.fatte >= primo.tot && primo.kg > 0 && primo.serie.every((s) => parseInt(s.rep, 10) >= (parseRepRange(primo.ex.reps).max || s.max));
-  const dischi = !tempoGrande && b.es.length === 1 && primo.kg > 0 && usaBilanciere(primo.ex) ? scomponi(primo.kg) : null;
+  const dischi = !tempoGrande && uno && uno.kg > 0 && usaBilanciere(uno.ex) ? scomponi(uno.kg) : null;
   const larga = larghezzaCifre(q.grande);
   const schermo = useRef(null);
   useSchermoVivo(schermo);
-  const palco = usaPalco(), dopo = tempoGrande && v.prossima && v.prossima.b.es.length === 1 ? v.prossima.b.es[0] : null, conFigura = !!dopo && palco !== "no" && !!motoDi(dopo.ex);
-  const storia = !tempoGrande && !dischi && b.es.length === 1 && !(primo.ex.tec && TECNICHE[primo.ex.tec]) ? storiaBreve(v, primo, 4) : [];
-  return /* @__PURE__ */ React.createElement("header", { ref: schermo, onClick: tornaSu, className: cx("schermo", "vivo", "sch-seduta", "f-" + q.fase, q.quasi && "quasi") }, /* @__PURE__ */ React.createElement("div", { className: "sch-alto" }, /* @__PURE__ */ React.createElement("span", null, v.giorno.label, " · settimana ", v.week), /* @__PURE__ */ React.createElement("span", null, v.completata ? "chiusa" : "es. " + (v.cur + 1) + " di " + v.blocchi.length)), /* @__PURE__ */ React.createElement("div", { className: "passi", role: "group", "aria-label": "Avanzamento della seduta" }, v.blocchi.map((z, i) => /* @__PURE__ */ React.createElement("button", { type: "button", key: i, className: cx(z.stato, i === v.cur && "ora"), onClick: () => viva.vai(i, true), "aria-label": "Vai all'esercizio " + (i + 1) + ", " + z.es[0].ex.name, "aria-current": i === v.cur ? "step" : void 0 }, /* @__PURE__ */ React.createElement("i", null)))), b.es.map((e) => /* @__PURE__ */ React.createElement("button", { type: "button", key: e.i, className: "sch-nome", onClick: () => apriInfo(e.i) }, e.ex.name, e.ex._orig && /* @__PURE__ */ React.createElement("small", null, " al posto di ", e.ex._orig))), /* @__PURE__ */ React.createElement("div", { className: cx("sch-centro", conFigura && "con-figura") }, /* @__PURE__ */ React.createElement("div", { className: cx("cifra", fatto ? "parola" : larga > 5.5 ? "piccola" : larga > 3.2 ? "media" : larga > 2.6 ? "alta" : "gigante"), role: tempoGrande ? "timer" : void 0, "aria-live": "off" }, /* @__PURE__ */ React.createElement("b", null, /* @__PURE__ */ React.createElement(Cifre, { t: q.grande }), /* @__PURE__ */ React.createElement("i", { className: "cif-base" })), q.unita && /* @__PURE__ */ React.createElement("span", null, q.unita)), /* @__PURE__ */ React.createElement("div", { className: "sch-lato" }, fatto ? q0.fase === "finita" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "tutte le serie")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "poi"), /* @__PURE__ */ React.createElement("em", null, q0.nome)) : tempoGrande || q.fase === "via" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, q.fase === "via" ? "adesso" : "poi", conFigura ? "" : " " + (b.libera < 0 ? q.serie : q.quale).toLowerCase()), b.libera < 0 ? /* @__PURE__ */ React.createElement("em", null, q.nome) : null, q.carico.split(" + ").map((c, i) => /* @__PURE__ */ React.createElement("b", { key: i }, c.replace("× ", "× ")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, q.unita === "kg" && /* @__PURE__ */ React.createElement("b", { className: "mono" }, "× ", q.rep), /* @__PURE__ */ React.createElement("span", null, "RIR ", x.rir))), conFigura && /* @__PURE__ */ React.createElement(FiguraPiccola, { key: motoDi(dopo.ex), ex: dopo.ex, onApri: () => apriInfo(dopo.i) })), /* @__PURE__ */ React.createElement("div", { className: "sch-fascia" }, tempoGrande ? /* @__PURE__ */ React.createElement(Righello, { frazione: q.frazione, fermo: q.fase === "pausa" }) : dischi && !dischi.err ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Bilanciere, { r: dischi }), /* @__PURE__ */ React.createElement("p", null, testoDischi(dischi))) : dischi ? /* @__PURE__ */ React.createElement("p", null, testoDischi(dischi)) : storia.length ? /* @__PURE__ */ React.createElement(Storia, { voci: storia }) : /* @__PURE__ */ React.createElement("p", null, primo.ex.tec && TECNICHE[primo.ex.tec] ? TECNICHE[primo.ex.tec].breve : b.es.length > 2 ? "Una serie di ognuno, una dopo l'altra, poi recuperi." : b.es.length > 1 ? "Una serie del primo, subito una del secondo, poi recuperi." : primo.ex.equip || "")), /* @__PURE__ */ React.createElement("div", { className: "sch-basso" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(Tacche, { tot: b.tot, fatte: b.libera < 0 ? b.tot : b.libera }), b.libera < 0 ? b.tot + " di " + b.tot : qualeSerie(b, k)), /* @__PURE__ */ React.createElement("span", null, q.fase === "pausa" ? "in pausa" : tempoGrande ? "su " + mmss(t.totale) : orologio.stato === "finito" && !fatto && !viva.guardata() && t.daFine >= VIA_SECONDI ? "recupero finito da " + mmss(t.daFine) : "recupero " + primo.logic.rest)), /* @__PURE__ */ React.createElement("div", { className: "sch-basso" }, obiettivo ? /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Massimo del range in tutte le serie: pronto a salire") : p ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, storia.length ? "range " + primo.ex.reps : "Sett. " + p.week + ": " + (p.kg > 0 ? kg(p.kg) + " kg × " : "") + p.reps.join(" ") + (p.kg > 0 ? "" : " rep")), d && !p.senza ? /* @__PURE__ */ React.createElement(Delta, { v: d, dec: decKg(d), unita: "kg" }) : /* @__PURE__ */ React.createElement("span", null, p.kg > 0 ? "stesso carico" : "")) : /* @__PURE__ */ React.createElement("span", null, b.es.length > 1 ? "Superset" : "Prima volta: scegli tu il carico")), /* @__PURE__ */ React.createElement("div", { className: "sch-corto", "aria-hidden": "true" }, tempoGrande ? /* @__PURE__ */ React.createElement("div", { className: "sc-righello" }, /* @__PURE__ */ React.createElement(Righello, { frazione: q.frazione, fermo: q.fase === "pausa" })) : /* @__PURE__ */ React.createElement("span", { className: "sc-lato" }, /* @__PURE__ */ React.createElement(Tacche, { tot: b.tot, fatte: b.libera < 0 ? b.tot : b.libera }), b.libera < 0 ? b.tot + " di " + b.tot : qualeSerie(b, k)), /* @__PURE__ */ React.createElement("div", { className: "sc-sotto" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, b.es.map((e) => e.ex.name).join(" + "))), /* @__PURE__ */ React.createElement("span", null, tempoGrande || q.fase === "via" ? q.carico : q.unita === "kg" ? "× " + q.rep : ""))));
+  const mosse = palco === "no" ? [] : vivi.filter((e) => motoDi(e.ex)), chi = tocca.n + "|" + mosse.map((e) => e.ex.id).join(), [turno, setTurno] = useState({ chi, n: 0 });
+  if (turno.chi !== chi) setTurno({ chi, n: 0 });
+  const figura = mosse.length ? mosse[turno.chi === chi ? turno.n % mosse.length : 0] : null, cambio = mosse.length > 1 ? () => setTurno((t2) => ({ chi, n: (t2.chi === chi ? t2.n : 0) + 1 })) : null;
+  const aspetta = (e) => vivi.indexOf(e) < 0 || !!cambio && fxAcceso() && mosse.length === vivi.length && figura !== e;
+  const storia = !tempoGrande && !dischi && uno && !tec ? storiaBreve(v, uno, 4) : [], volte = figura ? storia.slice(storia.some((s) => s.reps.join(" ").length > 8) ? -2 : -3) : storia;
+  return /* @__PURE__ */ React.createElement("header", { ref: schermo, onClick: tornaSu, className: cx("schermo", "vivo", "sch-seduta", "f-" + q.fase, q.quasi && "quasi") }, /* @__PURE__ */ React.createElement("div", { className: "sch-alto" }, /* @__PURE__ */ React.createElement("span", null, v.giorno.label, " · settimana ", v.week), /* @__PURE__ */ React.createElement("span", null, v.completata ? "chiusa" : "es. " + (v.cur + 1) + " di " + v.blocchi.length)), /* @__PURE__ */ React.createElement("div", { className: "passi", role: "group", "aria-label": "Avanzamento della seduta" }, v.blocchi.map((z, i) => /* @__PURE__ */ React.createElement("button", { type: "button", key: i, className: cx(z.stato, i === v.cur && "ora"), onClick: () => viva.vai(i, true), "aria-label": "Vai all'esercizio " + (i + 1) + ", " + z.es[0].ex.name, "aria-current": i === v.cur ? "step" : void 0 }, /* @__PURE__ */ React.createElement("i", null)))), b.es.map((e) => /* @__PURE__ */ React.createElement("button", { type: "button", key: e.i, className: cx("sch-nome", !altrove && aspetta(e) && "aspetta"), onClick: () => apriInfo(e.i) }, e.ex.name, e.ex._orig && /* @__PURE__ */ React.createElement("small", null, " al posto di ", e.ex._orig))), /* @__PURE__ */ React.createElement("div", { className: cx("sch-corpo", figura && "con-figura", figura && q.fase === "serie" && b.es.length === 1 && "fisso") }, /* @__PURE__ */ React.createElement("div", { style: { "--em": (larga - 0.05 * q.grande.length).toFixed(3), "--un": q.unita ? "1.75rem" : "0rem" }, className: cx("cifra", fatto ? "parola" : larga > 5.5 ? "piccola" : larga > 3.2 ? "media" : larga > 2.6 ? "alta" : "gigante"), role: tempoGrande ? "timer" : void 0, "aria-live": "off" }, /* @__PURE__ */ React.createElement("b", null, /* @__PURE__ */ React.createElement(Cifre, { t: q.grande }), /* @__PURE__ */ React.createElement("i", { className: "cif-base" })), q.unita && /* @__PURE__ */ React.createElement("span", null, q.unita)), /* @__PURE__ */ React.createElement("div", { className: cx("sch-lato", figura && vivi.length > 1 && (tempoGrande || q.fase === "via") && "piu") }, fatto && (v.completata || !avanti) ? /* @__PURE__ */ React.createElement("span", null, "tutte le serie") : figura && altrove && vivi.length > 1 ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "poi superset"), vivi.map((e) => /* @__PURE__ */ React.createElement("span", { key: e.i, className: cx("sch-due", aspetta(e) && "aspetta") }, /* @__PURE__ */ React.createElement("em", null, e.ex.name), /* @__PURE__ */ React.createElement("b", null, caricoSerie(e, avanti.k))))) : tempoGrande || q.fase === "via" || fatto ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, q.fase === "via" ? "adesso" : "poi", fatto || figura && uno ? "" : " " + (b.libera < 0 ? q.serie : q.quale).toLowerCase()), altrove ? /* @__PURE__ */ React.createElement("em", null, q.nome) : null, q.carico.split(" + ").map((c, i, l) => /* @__PURE__ */ React.createElement("b", { key: i, className: l.length === vivi.length && vivi.length > 1 && aspetta(vivi[i]) ? "aspetta" : void 0 }, c.replace("× ", "× ")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, q.unita === "kg" && /* @__PURE__ */ React.createElement("b", { className: cx("mono", q.rep.length > 8 && "lungo") }, "× ", q.rep), /* @__PURE__ */ React.createElement("span", null, "RIR ", x.rir))), /* @__PURE__ */ React.createElement("div", { className: "sch-fascia" }, tempoGrande ? /* @__PURE__ */ React.createElement(Righello, { frazione: q.frazione, fermo: q.fase === "pausa" }) : dischi && !dischi.err ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Bilanciere, { r: dischi }), /* @__PURE__ */ React.createElement("p", null, testoDischi(dischi))) : dischi ? /* @__PURE__ */ React.createElement("p", null, testoDischi(dischi)) : volte.length ? /* @__PURE__ */ React.createElement(Storia, { voci: volte }) : figura && (q.fase === "via" || altrove && vivi.length > 1) ? null : /* @__PURE__ */ React.createElement("p", null, tec ? tec.breve : tocca.es.length > 2 ? "Una serie di ognuno, una dopo l'altra, poi recuperi." : tocca.es.length > 1 ? "Una serie del primo, subito una del secondo, poi recuperi." : tocca.es[0].ex.equip || "")), figura && /* @__PURE__ */ React.createElement(FiguraPiccola, { ex: figura.ex, onApri: () => apriInfo(figura.i), onCambio: cambio })), /* @__PURE__ */ React.createElement("div", { className: "sch-basso" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(Tacche, { tot: b.tot, fatte: b.libera < 0 ? b.tot : b.libera }), b.libera < 0 ? b.tot + " di " + b.tot : qualeSerie(b, k)), /* @__PURE__ */ React.createElement("span", null, q.fase === "pausa" ? "in pausa" : tempoGrande ? "su " + mmss(t.totale) : orologio.stato === "finito" && !fatto && !viva.guardata() && t.daFine >= VIA_SECONDI ? "recupero finito da " + mmss(t.daFine) : "recupero " + primo.logic.rest)), /* @__PURE__ */ React.createElement("div", { className: "sch-basso" }, obiettivo ? /* @__PURE__ */ React.createElement(Stato, { tipo: "ok" }, "Massimo del range in tutte le serie: pronto a salire") : p ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, volte.length && !altrove ? "range " + primo.ex.reps : "Sett. " + p.week + ": " + (p.kg > 0 ? kg(p.kg) + " kg × " : "") + p.reps.join(" ") + (p.kg > 0 ? "" : " rep")), d && !p.senza ? /* @__PURE__ */ React.createElement(Delta, { v: d, dec: decKg(d), unita: "kg" }) : /* @__PURE__ */ React.createElement("span", null, p.kg > 0 ? "stesso carico" : "")) : /* @__PURE__ */ React.createElement("span", null, b.es.length > 1 ? "Superset" : "Prima volta: scegli tu il carico")), /* @__PURE__ */ React.createElement("div", { className: "sch-corto", "aria-hidden": "true" }, tempoGrande ? /* @__PURE__ */ React.createElement("div", { className: "sc-righello" }, /* @__PURE__ */ React.createElement(Righello, { frazione: q.frazione, fermo: q.fase === "pausa" })) : /* @__PURE__ */ React.createElement("span", { className: "sc-lato" }, /* @__PURE__ */ React.createElement(Tacche, { tot: b.tot, fatte: b.libera < 0 ? b.tot : b.libera }), b.libera < 0 ? b.tot + " di " + b.tot : qualeSerie(b, k)), /* @__PURE__ */ React.createElement("div", { className: "sc-sotto" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, b.es.map((e) => e.ex.name).join(" + "))), /* @__PURE__ */ React.createElement("span", null, tempoGrande || q.fase === "via" ? q.carico : q.unita === "kg" ? "× " + q.rep : ""))));
 }
 function TastiTempo({ v, pagina, onTabellone, onFuori }) {
   const t = usaTempo(), modo = usaFinestrella();
@@ -19909,6 +19924,7 @@ function creaRuota(inizio) {
     }
   }
   function muovi(n) {
+    palco3.aspetta();
     u = n;
     const c = tra(Math.round(u));
     if (c !== i) {
@@ -20024,7 +20040,7 @@ function creaRuota(inizio) {
       cancelAnimationFrame(giro);
       giro = 0;
       dito.mosso = true;
-      dito.x = x;
+      dito.x += Math.sign(x - dito.x) * 5;
       dito.u = u;
       suo = true;
       lancio = false;
@@ -20249,12 +20265,22 @@ function Figura({ moto }) {
   return /* @__PURE__ */ React.createElement("div", { className: cx("figura", stato === "pronto" && "pronta") }, /* @__PURE__ */ React.createElement("div", { ref: posto, className: "fig-posto" }), /* @__PURE__ */ React.createElement("div", { ref: manopola, className: "fig-dito", role: "slider", tabIndex: 0, "aria-label": "Gira la figura", "aria-valuemin": 0, "aria-valuemax": 359, "aria-valuenow": 0, onPointerDown: giu, onPointerMove: muovi, onPointerUp: su, onPointerCancel: su, onKeyDown: tasto }), /* @__PURE__ */ React.createElement("div", { className: "fig-alto", "aria-hidden": "true" }, f && stato === "pronto" ? /* @__PURE__ */ React.createElement("b", null, f[0]) : /* @__PURE__ */ React.createElement("span", null, "Preparo la figura"), /* @__PURE__ */ React.createElement("span", { className: "mono" }, !f || stato !== "pronto" ? "" : ferma ? "ferma" : girata ? secondiFase(f[2]) : "girala col dito")), /* @__PURE__ */ React.createElement("div", { className: "fig-basso" }, /* @__PURE__ */ React.createElement("div", { ref: righe, className: "fig-tempi", "aria-hidden": "true" }, m.tempi.map((t, k) => /* @__PURE__ */ React.createElement("i", { key: k, style: { flexGrow: t[2] } }, /* @__PURE__ */ React.createElement("b", null)))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fig-pausa", onClick: pausa, "aria-label": ferma ? "Fai muovere la figura" : "Ferma la figura" }, /* @__PURE__ */ React.createElement(Icona, { nome: ferma ? "avvia" : "pausa", size: 20 }))));
 }
 const LegendaFigura = ({ moto, attrezzo }) => /* @__PURE__ */ React.createElement("div", { className: "fig-legenda" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("span", { className: "cresce" }, "Lavorano ", elencoMuscoli(MOTI[moto].primi)), attrezzo && /* @__PURE__ */ React.createElement("span", { className: "fig-attr" }, attrezzo)), MOTI[moto].aiuti.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "aiuto" }, /* @__PURE__ */ React.createElement("i", null), /* @__PURE__ */ React.createElement("span", { className: "cresce" }, "Aiutano ", chiAiuta(MOTI[moto]))));
-function FiguraPiccola({ ex, onApri }) {
-  const moto = motoDi(ex), posto = useRef(null);
+const RIPETE = 2;
+function FiguraPiccola({ ex, onApri, onCambio }) {
+  const moto = motoDi(ex), posto = useRef(null), cambia = useRef(null);
+  cambia.current = onCambio;
   useLayoutEffect(() => {
     if (palco3.stato() === "no") return void 0;
     const sch = posto.current.closest(".schermo");
-    const p = palco3.entra(posto.current, { moto, piccolo: true, da: 0, nascosto: () => !!sch && sch.classList.contains("stretto") || !!document.querySelector(".tabellone") });
+    let giro = 0, i = 0;
+    const suFase = (f) => {
+      if (f.i < i && ++giro >= RIPETE && cambia.current) {
+        giro = 0;
+        cambia.current();
+      }
+      i = f.i;
+    };
+    const p = palco3.entra(posto.current, { moto, piccolo: true, da: 0, suFase, nascosto: () => !!sch && sch.classList.contains("stretto") || !!document.querySelector(".tabellone, .velo") });
     return () => palco3.esce(p);
   }, [moto]);
   return /* @__PURE__ */ React.createElement("button", { type: "button", className: "fig-piccola", onClick: onApri, "aria-label": "Come si fa: " + ex.name }, /* @__PURE__ */ React.createElement("span", { ref: posto, className: "fig-posto" }));
