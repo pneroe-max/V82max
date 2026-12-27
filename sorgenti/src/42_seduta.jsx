@@ -15,12 +15,12 @@ function Immagine({ ex, classe = 'immagine' }) {
 // finestra: come si fa l'esercizio
 function FinestraEsercizio({ ex, onChiudi, altri, scelto, onScegli }) {
   const tec = ex.tec && TECNICHE[ex.tec];
-  const prof = ex.prof && PROFILI[ex.prof];
+  const prof = ex.prof && PROFILI[ex.prof], moto = usaPalco() !== 'no' && motoDi(ex);
   return (
     <Finestra titolo={ex.name} onChiudi={onChiudi} larga>
       {altri && <Scelte etichetta="Esercizio" voci={altri} valore={scelto} onChange={onScegli} />}
-      <Immagine ex={ex} />
-      <div className="etichette">{(ex.tags || []).map(t => <span key={t}>{NOMI_MUSCOLI[t] || t}</span>)}{ex.equip && <span>{ex.equip}</span>}</div>
+      {moto ? <React.Fragment><Figura key={moto} moto={moto} /><LegendaFigura moto={moto} attrezzo={ex.equip} /></React.Fragment>
+        : <React.Fragment><Immagine ex={ex} /><div className="etichette">{(ex.tags || []).map(t => <span key={t}>{NOMI_MUSCOLI[t] || t}</span>)}{ex.equip && <span>{ex.equip}</span>}</div></React.Fragment>}
       {ex.shortNote && <p className="testo-lungo">{ex.shortNote}</p>}
       {tec && <div><div className="etichetta">Tecnica · {tec.nome}</div><ol className="passaggi testo-lungo">{tec.passi.map((p, i) => <li key={i}>{p}</li>)}</ol></div>}
       {ex.execution && ex.execution.length > 0 && <div><div className="etichetta">Esecuzione</div><ol className="passaggi testo-lungo">{ex.execution.map((p, i) => <li key={i}>{p}</li>)}</ol></div>}
@@ -139,6 +139,9 @@ function Seduta() {
   const v = usaSeduta(true);
   useSchermoAcceso(true);
   useEffect(() => () => { flushSaves(); viva.lascia(); }, []);
+  // le figure degli esercizi che vengono si preparano in disparte quando la pagina è ferma: al recupero sono già pronte
+  const daQui = v && v.blocco ? v.blocco.es[0].i : 0;
+  useEffect(() => { const nomi = v ? Array.from(new Set(v.esercizi.slice(daQui).map(e => motoDi(e.ex)).filter(Boolean))) : [], t = setTimeout(() => { if (nomi.length) palco3.scalda(nomi); }, 900); return () => clearTimeout(t); }, [daQui]);
   if (!v || !v.blocco) return (
     <div className="pagina">
       <Testa etichetta="Seduta" valore="—" />
@@ -191,7 +194,7 @@ function Seduta() {
         <Bottone alto icona="destra" disabled={ultimo} onClick={() => vaiA(v.cur + 1)} etichetta="Esercizio successivo" />
       </Azioni>
 
-      {fin && fin.tipo === 'info' && <FinestraEsercizio ex={v.esercizi[fin.idx].ex} onChiudi={() => setFin(null)} altri={b.es.length > 1 ? b.es.map(e => ({ id: e.i, nome: e.ex.name })) : null} scelto={fin.idx} onScegli={idx => setFin({ tipo: 'info', idx })} />}
+      {fin && fin.tipo === 'info' && <FinestraEsercizio ex={v.esercizi[fin.idx].ex} onChiudi={() => setFin(null)} altri={b.es.length > 1 && b.es.some(e => e.i === fin.idx) ? b.es.map(e => ({ id: e.i, nome: e.ex.name })) : null} scelto={fin.idx} onScegli={idx => setFin({ tipo: 'info', idx })} />}
       {fin && fin.tipo === 'cambia' && <FinestraCambia key={fin.idx} exercise={v.esercizi[fin.idx].ex} hasSwap={!!v.esercizi[fin.idx].ex._orig} onChiudi={() => setFin(null)}
         vale={viva.soloQui(fin.idx) ? "Corregge solo questa seduta: la scheda resta com'è." : v.esercizi[fin.idx].fatte ? 'Vale da oggi in avanti. Le serie già fatte passano a quello nuovo.' : "Vale da oggi in avanti, finché non torni all'originale."}
         altri={b.es.length > 1 ? b.es.map(e => ({ id: e.i, nome: e.ex.name })) : null} scelto={fin.idx} onScegli={idx => setFin({ tipo: 'cambia', idx })}

@@ -16,6 +16,7 @@
   /* schermo e barra: scuri nei due temi */
   --schermo: #191713; --sch-testo: #F4F0E7; --sch-testo2: #AEAAA2; --sch-linea: #3F3D38; --sch-tasto: #35332E; --sch-tasto2: #4A4742;
   /* segnali */
+  --fig-pelle: #D3D2D0; --fig-aiuto: #A86C5C;
   --arancio: #FF6A20; --arancio-giu: #E95C12; --su-arancio: #1D140D; --giallo: #F0BC31; --rosso: #B91B22; --rosso-testo: #B91B22;
   /* dischi: il colore qui significa un carico */
   --d25: #D8342C; --d20: #3B7BE8; --d15: #E5A82B; --d10: #2FA055; --d5: #EDEBE4; --d2_5: #E0635C; --d1_25: #B9B4AA;
@@ -33,7 +34,7 @@ html[data-tema="scura"] {
   color-scheme: dark;
 }
 /* sullo schermo, nella card e nel tabellone gli stessi pezzi diventano scuri da sé */
-.schermo, .viva, .tabellone, .fin-corpo {
+.schermo, .viva, .tabellone, .fin-corpo, .figura {
   --testo: var(--sch-testo); --testo2: var(--sch-testo2); --tasto: var(--sch-tasto); --tasto2: var(--sch-tasto2); --fessura: var(--schermo); --corpo: var(--schermo);
   --scelto: #66635C; --fatto: #CFCABF; --su-fatto: #191713; --bordo: #8C887E; --rosso-testo: #FF9C94; color: var(--sch-testo);
 }
@@ -99,7 +100,7 @@ svg.linea { display: block; width: 100%; overflow: visible; margin-top: .75rem; 
 .vivo .cifra b { transform-origin: 0 var(--perno, 80%); transform: translateY(calc(var(--p) * var(--dy, 0px))) scale(calc(1 - var(--p) * (1 - var(--k, 1)))); will-change: transform; }
 .vivo .cifra > span { transform: translate(calc(var(--p) * var(--du, 0px)), calc(var(--p) * var(--dy, 0px))); will-change: transform; }
 .vivo .sch-riga, .vivo .macro-gruppo { opacity: calc(1 - var(--p) * 2.8); transform: translateY(calc(var(--p) * -2.5rem)); }
-.vivo.stretto > :not(.sch-corto) { pointer-events: none; } .vivo.stretto .passi, .vivo.stretto .sch-nome { visibility: hidden; } /* stretto è un tasto solo: torna in cima */
+.vivo.stretto > :not(.sch-corto) { pointer-events: none; } .vivo.stretto .passi, .vivo.stretto .sch-nome, .vivo.stretto .fig-piccola { visibility: hidden; } /* stretto è un tasto solo: torna in cima */
 .vivo .sch-piede { opacity: calc(1.7 - var(--p) * 2.6); transform: translateY(calc(-1 * var(--giu))); }
 .linea-posto { visibility: hidden; }
 .sch-corto { position: absolute; inset: 0; pointer-events: none; }
@@ -297,7 +298,10 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 .sch-lato { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 1px; padding-bottom: .5rem; font-size: .8125rem; color: var(--testo2); max-width: 8.5rem; }
 .sch-lato b { font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--testo); } .sch-lato b.mono { white-space: nowrap; } .f-recupero .sch-lato b, .f-pausa .sch-lato b, .f-via .sch-lato b { font-family: var(--cifre); letter-spacing: -.03em; font-size: .9375rem; }
 .sch-lato em { font-style: normal; color: var(--testo); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.sch-fascia { min-height: 3.75rem; display: flex; flex-direction: column; justify-content: center; gap: 2px; } .sch-fascia p, .dischi p { font-size: .75rem; color: var(--testo2); line-height: 1.35; }
+.sch-centro.con-figura { grid-template: auto auto / minmax(0, 1fr) min(8.5rem, 34vw); gap: 0 .5rem; align-items: center; }
+.con-figura .sch-lato { grid-area: 2 / 1; flex-flow: row wrap; align-items: baseline; gap: 0 .5rem; max-width: none; padding: 0; text-align: left; } .con-figura .sch-lato em { flex-basis: 100%; order: 3; -webkit-line-clamp: 1; } .con-figura .sch-lato b { font-size: 1rem; white-space: nowrap; }
+.fig-piccola { grid-area: 1 / 2 / 3 / 3; position: relative; height: min(8.25rem, 33vw); margin-right: -.375rem; } .vivo .fig-piccola { opacity: calc(1 - var(--p) * 2.4); } .sch-fascia { min-height: 3.75rem; display: flex; flex-direction: column; justify-content: center; gap: 2px; } .sch-fascia p, .dischi p { font-size: .75rem; color: var(--testo2); line-height: 1.35; }
+.con-figura + .sch-fascia { min-height: calc(3.75rem + min(6.25rem, 26vw) - min(8.25rem, 33vw)); } /* la figura è più alta delle cifre: lo schermo resta alto uguale */
 .storia { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s2); font-family: var(--cifre); letter-spacing: -.04em; } .storia > div { min-width: 0; } .storia small { display: block; font-size: .6875rem; color: var(--testo2); } .storia b { display: block; font-weight: 400; font-size: .9375rem; line-height: 1.25; } .storia span { display: block; font-size: .6875rem; color: var(--testo2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bilanciere { display: block; width: 100%; height: 2.5rem; }
 .p-asta { fill: var(--sch-testo2); } .p-d25 { fill: var(--d25); } .p-d20 { fill: var(--d20); } .p-d15 { fill: var(--d15); } .p-d10 { fill: var(--d10); } .p-d5 { fill: var(--d5); } .p-d2_5 { fill: var(--d2_5); } .p-d1_25 { fill: var(--d1_25); }
@@ -341,7 +345,7 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 
 /* telefoni alti: i tasti si prendono lo spazio che avanza */
 @media (min-height: 800px) and (max-width: 500px) {
-  .seduta .tasti-tempo .tasto { min-height: 3.75rem; } .serie b { font-size: 1.375rem; } .tasti-altri .tasto { min-height: 3.375rem; } .sch-fascia { min-height: 4.25rem; } .seduta .sch-seduta { padding: .875rem; }
+  .seduta .tasti-tempo .tasto { min-height: 3.75rem; } .serie b { font-size: 1.375rem; } .tasti-altri .tasto { min-height: 3.375rem; } .sch-fascia { min-height: 4.25rem; } .con-figura + .sch-fascia { min-height: calc(4.25rem + min(6.25rem, 26vw) - min(8.25rem, 33vw)); } .seduta .sch-seduta { padding: .875rem; }
 }
 
 /* ---------- pillola e card ---------- */
@@ -372,3 +376,13 @@ ol.passaggi { margin: 0; padding-left: 1.25rem; } ol.passaggi li + li { margin-t
 /* ---------- finestrella del computer ---------- */
 .fin-corpo { margin: 0; background: var(--schermo); overflow: hidden; } .fin-doc { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); padding: .75rem; }
 .legenda-tasti > div { background: var(--tasto); padding: .625rem var(--s2); display: grid; justify-items: center; gap: 2px; text-align: center; } .legenda-tasti b { font-size: .8125rem; font-weight: 600; } .legenda-tasti span { font-size: .75rem; color: var(--testo2); line-height: 1.25; }
+
+/* ---------- figura: l'esercizio in movimento ---------- */
+.figura { position: relative; background: var(--schermo); border-radius: var(--r); overflow: hidden; height: min(20.5rem, 56vh); }
+.fig-posto { position: absolute; inset: 0; } .fig-posto canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fig-dito { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; border-radius: var(--r); } .fig-dito:active { cursor: grabbing; } .fig-dito:focus-visible { outline-offset: -3px; }
+.fig-alto { position: absolute; top: .75rem; left: .875rem; right: .875rem; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); pointer-events: none; font-size: .75rem; color: var(--testo2); } .fig-alto b { font-size: 1rem; font-weight: 600; letter-spacing: -.01em; color: var(--testo); }
+.fig-basso { position: absolute; left: .875rem; right: .375rem; bottom: .25rem; display: flex; align-items: center; gap: .5rem; pointer-events: none; }
+.fig-tempi { flex: 1; display: flex; gap: 3px; } .fig-tempi i { height: 4px; min-width: .5rem; flex-basis: 0; background: var(--sch-linea); } .fig-tempi b { display: block; height: 100%; background: var(--sch-testo); transform: scaleX(0); transform-origin: 0 0; }
+.fig-pausa { width: 2.75rem; height: 2.75rem; flex: none; display: flex; align-items: center; justify-content: center; color: var(--testo); border-radius: var(--r); pointer-events: auto; }
+.fig-legenda { display: grid; gap: var(--s1); font-size: .9375rem; line-height: 1.35; } .fig-legenda p { display: flex; gap: var(--s2); align-items: baseline; } .fig-legenda i { flex: none; width: .625rem; height: .625rem; border-radius: 1px; background: var(--arancio); } .fig-legenda .aiuto { color: var(--testo2); font-size: .875rem; } .fig-legenda .aiuto i { background: var(--fig-aiuto); } .fig-attr { flex: none; font-size: .8125rem; color: var(--testo2); }

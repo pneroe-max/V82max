@@ -24,8 +24,10 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
 | 17_riepilogo | il «quadro», cioè cosa dice lo schermo in questo momento, e il riepilogo di fine seduta |
 | 18_finestrella | la finestrella: video disegnato sul telefono, finestra vera sul computer |
 | 19_avvisi | fine recupero: suono, vibrazione, avviso del telefono coi suoi tasti |
+| 19_modello–24 | le figure in movimento: il corpo (dati), lo scheletro e le pose, la pelle coi muscoli, gli attrezzi, il disegno WebGL, i 31 movimenti, il palco che le porta dove servono |
 | 30–34 | icone, pezzi comuni, conferme, schermo e tasti della seduta, pillola/card/tabellone. In 31_pezzi anche lo schermo che si stringe, la barra che si raccoglie, i cambi di pagina e la regola del doppio tocco |
 | 35 | la rotella di carico, ripetizioni e RIR |
+| 36 | la figura in «Come si fa», da girare col dito, e quella piccola nel recupero |
 | 40–46 | le pagine |
 | 90_app | navigazione, barra in basso, tema |
 | style.css | tutti i colori e le misure: nel codice solo classi |
@@ -53,13 +55,20 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icon-192.png`, `icon-
   - `di` dice di quale serie sono i numeri: se cambia mentre gira, quello che resta da girare non si scrive sulla serie dopo.
   - Il `touchmove` di lato va fermato (`preventDefault`): se no il telefono crede che la pagina stia scorrendo e per quasi un secondo ingoia i tocchi, anche quello su «Serie fatta».
   - Il RIR parte dall'obiettivo con la cornice chiara e si salva solo se lo tocchi.
+- **Figure in movimento.** Niente filmati: il corpo si calcola sul telefono la prima volta, poi ogni esercizio sono 17 pose della pelle e la scheda grafica disegna quello che sta fra due.
+  - I conti stanno in un filo a parte (Worker) fatto col testo delle funzioni `fai…3` e `moti…`: dentro quelle funzioni si usa solo quello che ricevono, mai un nome di fuori. Se una nuova funzione serve ai conti va aggiunta all'elenco in `24_palco`.
+  - Un movimento (`23_moti_*`) è la posa a un punto della corsa, `s` da 0 a 1, più gli attrezzi in quel punto. Si parte da ciò che non si muove (piedi, panca, barra). `primi` si accendono in arancio, `aiuti` e `tengono` color carne; `spento` spegne la gamba o il braccio che non lavora; `vista` è da dove si guarda all'inizio.
+  - Un attrezzo (`22_attrezzi`) è una forma, quanto spazio prende (`INGOMBRO`) e le sue parti piene (`SOLIDI`), in cui il corpo non deve entrare. Le misure stanno nel nome: `panca:30`, `colonna:1.86:2`. `davanti: true` = si fa trasparente quando sta fra chi guarda e il corpo.
+  - Per aggiungerne uno: il movimento, la riga in `MOTO_DI` (`24_palco`), poi `prova_moti`. Chi non ce l'ha tiene la foto; se il telefono non può disegnare, tornano le foto per tutti.
+  - Una sola tela per tutta l'app: la prende l'ultimo che la chiede, la finestra vince sempre sul recupero. Ferma o fuori vista non disegna. Si tengono pronti cinque esercizi, dieci MB l'uno.
+  - Il corpo viene da MakeHuman e i pesi delle ossa dal pacchetto Anny, tutti e due dati CC0. `19_modello.js` lo scrivono gli strumenti Python in `attrezzi/corpo3d/` (`corpo_e`, `carte`, `atlante`, `tratti`, `esporta`, `tratti_js`), che vogliono quei dati scaricati a parte: per cambiare un movimento o un attrezzo non servono.
 - Un arancio pieno per schermata. Giallo = attenzione, rosso = pericolo, righe diagonali = spento, scelto = grigio più carico.
 - Focus blur: 280 ms, parte solo quando cambiano i tasti, mai per una cifra.
 - I file della cartella `consegne/` sono pubblici: niente dati personali.
 
 ## Prove (`test/`)
 
-Servono quattro cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
+Servono cinque cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia28/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v29, della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
 
 `NODE_PATH=… node test/prova_<nome>.js`, con Playwright. Quelle della finestrella vogliono Chrome vero e uno schermo finto: `xvfb-run -a node test/…`.
 
@@ -76,6 +85,8 @@ Servono quattro cartelle che non stanno nel repo: `sito/`, con le icone e i coll
 | prova_tocco | scorrimento, passaggio di esercizio, focus blur, tema dal primo fotogramma |
 | prova_vivo | schermo che si stringe e barra che si raccoglie: ogni pagina, 5 telefoni e misure di testo, col dito |
 | prova_rotelle | rotelle col dito vero: trascina, lancia, tocca, scrivi a mano, tasti, mouse; serie e sedute che cambiano mentre gira |
+| prova_moti | senza schermo, i 31 movimenti in 17 punti: mani sull'attrezzo, piedi fermi, equilibrio, niente dentro panche, manubri, corde e cavi (`node test/prova_moti.js squat,stacco` per provarne alcuni) |
+| prova_figure | la pelle e i tre posti dove si vedono: girarla, fermarla, recupero, database, telefoni che non possono |
 | prova_cambi | cambio di sezione con lo schermo stretto, doppio tocco, indietro due volte, card dalla barra raccolta, tastiera |
 | prova_sw | passaggio dalla versione prima coi dati, senza rete, avviso e suoi tasti |
 | pip, tasti_veri, prova_dietro | la finestrella in Chrome vero, coi tasti premuti davvero, anche con l'app dietro |

@@ -49,6 +49,8 @@ function SchermoSeduta({ v, apriInfo }) {
   const dischi = !tempoGrande && b.es.length === 1 && primo.kg > 0 && usaBilanciere(primo.ex) ? scomponi(primo.kg) : null;
   const larga = larghezzaCifre(q.grande);
   const schermo = useRef(null); useSchermoVivo(schermo);
+  // durante il recupero, in piccolo, come si muove quello che viene dopo
+  const palco = usaPalco(), dopo = tempoGrande && v.prossima && v.prossima.b.es.length === 1 ? v.prossima.b.es[0] : null, conFigura = !!dopo && palco !== 'no' && !!motoDi(dopo.ex);
   const storia = !tempoGrande && !dischi && b.es.length === 1 && !(primo.ex.tec && TECNICHE[primo.ex.tec]) ? storiaBreve(v, primo, 4) : [];
   return (
     <header ref={schermo} onClick={tornaSu} className={cx('schermo', 'vivo', 'sch-seduta', 'f-' + q.fase, q.quasi && 'quasi')}>
@@ -57,13 +59,14 @@ function SchermoSeduta({ v, apriInfo }) {
         {v.blocchi.map((z, i) => <button type="button" key={i} className={cx(z.stato, i === v.cur && 'ora')} onClick={() => viva.vai(i, true)} aria-label={'Vai all\'esercizio ' + (i + 1) + ', ' + z.es[0].ex.name} aria-current={i === v.cur ? 'step' : undefined}><i /></button>)}
       </div>
       {b.es.map(e => <button type="button" key={e.i} className="sch-nome" onClick={() => apriInfo(e.i)}>{e.ex.name}{e.ex._orig && <small> al posto di {e.ex._orig}</small>}</button>)}
-      <div className="sch-centro">
+      <div className={cx('sch-centro', conFigura && 'con-figura')}>
         <div className={cx('cifra', fatto ? 'parola' : larga > 5.5 ? 'piccola' : larga > 3.2 ? 'media' : larga > 2.6 ? 'alta' : 'gigante')} role={tempoGrande ? 'timer' : undefined} aria-live="off"><b><Cifre t={q.grande} /><i className="cif-base" /></b>{q.unita && <span>{q.unita}</span>}</div>
         <div className="sch-lato">
           {fatto ? (q0.fase === 'finita' ? <React.Fragment><span>tutte le serie</span></React.Fragment> : <React.Fragment><span>poi</span><em>{q0.nome}</em></React.Fragment>)
-            : tempoGrande || q.fase === 'via' ? <React.Fragment><span>{q.fase === 'via' ? 'adesso' : 'poi'} {(b.libera < 0 ? q.serie : q.quale).toLowerCase()}</span>{b.libera < 0 ? <em>{q.nome}</em> : null}{q.carico.split(' + ').map((c, i) => <b key={i}>{c.replace('× ', '×\u00a0')}</b>)}</React.Fragment>
+            : tempoGrande || q.fase === 'via' ? <React.Fragment><span>{q.fase === 'via' ? 'adesso' : 'poi'}{conFigura ? '' : ' ' + (b.libera < 0 ? q.serie : q.quale).toLowerCase()}</span>{b.libera < 0 ? <em>{q.nome}</em> : null}{q.carico.split(' + ').map((c, i) => <b key={i}>{c.replace('× ', '×\u00a0')}</b>)}</React.Fragment>
             : <React.Fragment>{q.unita === 'kg' && <b className="mono">× {q.rep}</b>}<span>RIR {x.rir}</span></React.Fragment>}
         </div>
+        {conFigura && <FiguraPiccola key={motoDi(dopo.ex)} ex={dopo.ex} onApri={() => apriInfo(dopo.i)} />}
       </div>
       <div className="sch-fascia">
         {tempoGrande ? <Righello frazione={q.frazione} fermo={q.fase === 'pausa'} />

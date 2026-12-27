@@ -109,7 +109,9 @@ function useSchermoVivo(el) {
       if (linea) { px('--ly', linea.offsetTop); px('--lh', linea.offsetHeight); px('--lw', linea.offsetWidth); }
       // era stretto: resta stretto. Schermo nuovo: si parte da qui sotto. Stesso schermo, altra altezza: i contenuti restano fermi
       // dov'erano; di solito li ha già tenuti fermi il browser (scroll anchoring), se no ci si sposta della differenza
-      if (stretto && corsa) {
+      // (se invece qualcuno è appena tornato su, e la pagina ha ancora da scorrere, si lascia andare: l'avviso dello scorrimento arriva dopo di noi)
+      const salito = window.scrollY < Math.min(vista, base + corsa) - 1 && window.scrollY < document.documentElement.scrollHeight - window.innerHeight - 1;
+      if (stretto && corsa && !salito) {
         const ora = base + corsa, y = window.scrollY, giu = Math.abs(y - vista) < .5 && prima != null ? ora - prima : 0, dove = prima == null ? Math.ceil(ora - .01) : Math.max(ora, y + giu);
         if (Math.abs(dove - y) >= .5) window.scrollTo(0, dove);
       }

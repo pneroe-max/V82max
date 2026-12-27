@@ -1,0 +1,6 @@
+# la figura scelta: atleta asciutto, viso scolpito
+from mh import *
+def due(n, k): return [(n.replace('/l-', '/l-'), k), (n.replace('/l-', '/r-'), k)]
+CORPO = due('arms/l-upperarm-muscle-incr', .55) + due('arms/l-upperarm-shoulder-muscle-incr', .75) + due('arms/l-lowerarm-muscle-incr', .6) + due('legs/l-upperleg-muscle-incr', .9) + due('legs/l-lowerleg-muscle-incr', .7) + [('torso/torso-muscle-pectoral-incr', .55), ('torso/torso-muscle-dorsi-incr', .7), ('torso/torso-vshape-incr', .3), ('stomach/stomach-tone-incr', .8), ('buttocks/buttocks-volume-incr', .25)]
+VISO = [('head/head-square', .35), ('chin/chin-width-incr', .15), ('chin/chin-prominent-incr', .35), ('chin/chin-bones-incr', .5), ('head/head-fat-decr', .5), ('nose/nose-greek-incr', .35), ('nose/nose-point-width-decr', .2), ('mouth/mouth-upperlip-volume-incr', .2), ('mouth/mouth-lowerlip-volume-incr', .2), ('eyebrows/eyebrows-trans-forward', .12), ('forehead/forehead-nubian-decr', .0)] + due('eyes/l-eye-height1-incr', .3) + due('eyes/l-eye-height2-incr', .35) + due('eyes/l-eye-height3-incr', .2) + due('cheek/l-cheek-bones-incr', .5) + due('cheek/l-cheek-volume-decr', .4)
+def figura(corpo=CORPO, viso=VISO, muscoli=1., peso=.42, ideale=.55): return uomo(muscoli, peso, ideale, 0., corpo + viso)

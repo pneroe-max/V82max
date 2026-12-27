@@ -40,6 +40,8 @@ const fermo = page => page.evaluate(() => new Promise(ok => { let y = -1, n = 0;
     // seduta: fermo, recupero, pausa, via
     await page.evaluate(() => { viva.apri('massa_m1', 'mf_sab', 5); }); await a.pagina('Oggi'); await t(350); await page.locator('.giorno', { hasText: 'LOWER B' }).click(); await page.evaluate(() => scrollTo(0, 0)); await fermo(page); await page.locator('.dock-azioni .b-pieno').click({ position: { x: 26, y: 26 } }); await t(450);
     await guarda('Seduta ferma'); await page.evaluate(() => tempo.avvia(605)); await t(60); await guarda('Seduta recupero'); await page.evaluate(() => tempo.pausa()); await t(60); await guarda('Seduta pausa'); await page.evaluate(() => { tempo.ferma(); tempo.avvia(1, '', Date.now() - 1000); }); await t(150); await guarda('Seduta via');
+    // si torna in cima proprio mentre cambia fase: resta aperto (il disegno arriva un attimo prima dell'avviso dello scorrimento)
+    { let giu = 0; for (let i = 0; i < 8; i++) { await page.evaluate(() => { tempo.ferma(); scrollTo(0, 99999); }); await t(300); await page.evaluate(i => { scrollTo(0, 0); tempo.avvia(90 + i); if (i % 2) tempo.pausa(); }, i); await t(300); if (await page.evaluate(() => scrollY > 2 || document.querySelector('.vivo').classList.contains('stretto'))) giu++; } if (giu) male.push('in cima mentre cambia fase: si ristringe da solo ' + giu + ' volte su 8'); }
     vero(dove + ' · ' + viste + ' schermate, intere e strette', male.length === 0, male.slice(0, 8)); vero(dove + ' · nessun errore', a.errori.length === 0, a.errori); await a.chiudi();
   }
 

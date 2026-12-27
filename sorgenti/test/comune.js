@@ -2,6 +2,8 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const seed = require('./seed');
+// senza scheda grafica le figure in 3D le disegna il processore: serve dirlo al browser, se no resta con le foto
+const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 // sito/ = immagini e icone; nel repo sono nella cartella principale
 const SITO = [path.join(__dirname, '..', 'sito'), path.join(__dirname, '..', '..')].find(d => fs.existsSync(path.join(d, 'icon-192.png')));
 const RADICI = [process.env.DIST || path.join(__dirname, '..', 'dist'), SITO]; fs.mkdirSync(path.join(__dirname, 'foto'), { recursive: true });
@@ -17,7 +19,7 @@ function servi(radici) {
 }
 async function apri(o = {}) {
   const srv = o.srv || await servi();
-  const b = o.browser || await chromium.launch(o.lancio || {});
+  const b = o.browser || await chromium.launch(o.lancio || { args: GL });
   const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'it-IT', timezoneId: 'Europe/Rome', serviceWorkers: o.sw ? 'allow' : 'block' }, o.contesto || {}));
   const dati = o.dati === null ? null : seed(Object.assign({ adesso: o.adesso }, { extra: o.extra }));
   await ctx.addInitScript(d => {
@@ -42,4 +44,4 @@ async function apri(o = {}) {
 let bene = 0, male = 0;
 const vero = (nome, cond, extra) => { if (cond) { bene++; if (process.env.TUTTO) console.log('  ok  ' + nome); } else { male++; console.log('  NO  ' + nome + (extra !== undefined ? '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : '')); } };
 const fine = nome => { console.log((male ? 'ROTTO ' : 'BENE  ') + nome + ': ' + bene + ' ok, ' + male + ' no'); process.exitCode = male ? 1 : 0; };
-module.exports = { servi, apri, vero, fine, seed, SITO };
+module.exports = { servi, apri, vero, fine, seed, SITO, GL };
