@@ -7,6 +7,7 @@ const soloNumero = v => String(v).replace(/[^0-9.,]/g, '').replace(',', '.');
 // ---------- PESO ----------
 function CorpoPeso() {
   const rinfresca = useRinfresca();
+  useMinuto();
   const [pesa, setPesa] = useState(false);
   const [tutte, setTutte] = useState(false);
   const a = andamentoPeso();

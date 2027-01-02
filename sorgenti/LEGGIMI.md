@@ -72,13 +72,15 @@ Escono `index.html`, `sw.js` e `manifest.json`; le icone (`icona-*.png`, `icona-
   - Sullo schermo della seduta c'è sempre: l'esercizio che stai facendo, nel recupero quello che viene dopo; in una superserie si danno il cambio ogni due ripetizioni. Occupa la destra di numeri e fascia insieme: con o senza, lo schermo è alto uguale (`.con-figura`; `--em` è quanto è largo il numero, che così ci sta sempre).
   - Una sola tela per tutta l'app: la prende l'ultimo che la chiede, la finestra vince sempre sulla seduta. Ferma o fuori vista non disegna. Si tengono pronti cinque esercizi, dieci MB l'uno.
   - Il corpo viene da MakeHuman e i pesi delle ossa dal pacchetto Anny, tutti e due dati CC0. `19_modello.js` lo scrivono gli strumenti Python in `attrezzi/corpo3d/` (`corpo_e`, `carte`, `atlante`, `tratti`, `esporta`, `tratti_js`), che vogliono quei dati scaricati a parte: per cambiare un movimento o un attrezzo non servono.
-- Un arancio pieno per schermata. Giallo = attenzione, rosso = pericolo, righe diagonali = spento, scelto = grigio più carico.
+- Un arancio pieno per schermata. Giallo = attenzione, rosso = pericolo, righe diagonali = spento.
+- **Vasche e tasti** (v34). Un gruppo è una vasca scavata (`.vasca`, `.celle`, `.tab`, `.tasti`, `.scelte`, `.mappa`): riga d'ombra in alto, riga di luce sotto, 3 px dentro. Quello che si tocca è un tasto, con la luce in alto e la costa in basso; quello che si legge soltanto è una lastra coi solchi: lo decide il fatto che sia un `<button>`, non una classe (i giorni del peso sono `<label>`, ma si toccano per scrivere: tasti anche loro). Giù e scuro = fatto o scelto; giù e chiaro = passato (i pasti). La lucina (`.led`) è vuota se è da fare, mezza in corso, piena fatta, arancio se viene adesso. Dove si scrive un numero c'è un pozzetto (`.pozzo`, con l'unità accanto, o `.inp-cella`). Sullo schermo scuro i tasti stanno sul nero, senza vasca. Niente ombre sfumate.
+- Quello che dipende dall'ora (Oggi, Dieta, il peso in Corpo) usa `useMinuto`: si ridisegna allo scoccare del minuto e quando l'app torna davanti. Chi è fatto o scelto cambia `--testo`, quindi l'anello del fuoco ha un colore suo, `--anello`.
 - Focus blur: 280 ms, parte solo quando cambiano i tasti, mai per una cifra.
 - I file della cartella `consegne/` sono pubblici: niente dati personali.
 
 ## Prove (`test/`)
 
-Servono otto cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia31/`, `test/vecchia30/`, `test/vecchia29/`, `test/vecchia28/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v32, della v31, della v30, della v29, della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
+Servono nove cartelle che non stanno nel repo: `sito/`, con le icone e i collegamenti a `exercises`, `img` e `consegne` della radice; `test/vecchia/`, `test/vecchia32/`, `test/vecchia31/`, `test/vecchia30/`, `test/vecchia29/`, `test/vecchia28/`, `test/vecchia27/` e `test/vecchia26/`, con `index.html`, `sw.js` e `manifest.json` della v33, della v32, della v31, della v30, della v29, della v28, della v27 e della v26 (per provare il passaggio; le pagine stanno in `backup/`, gli altri due nella storia di git).
 
 `NODE_PATH=… node test/prova_<nome>.js`, con Playwright. Quelle della finestrella vogliono Chrome vero e uno schermo finto: `xvfb-run -a node test/…`.
 
@@ -91,6 +93,7 @@ Servono otto cartelle che non stanno nel repo: `sito/`, con le icone e i collega
 | prova_rovinati | registro, archivio, sostituzioni o schede rovinati: l'app parte e si salva lo stesso |
 | prova_strani | giorno senza esercizi, scheda cancellata a metà, nomi lunghi, tecniche, 12 serie |
 | prova_aspetto | contrasto di ogni scritta nei due temi, niente che esce di lato, tasti abbastanza grandi |
+| prova_tasti | quello che si tocca è un tasto e quello che si legge no, nelle pagine, nella seduta e nei due editor; premuto, scelto e col fuoco si leggono; la settimana non spezza i nomi; il pasto che viene, minuto per minuto e a mezzanotte; grammi e kcal della dieta |
 | prova_sovrapposte | nessuna scritta sopra un'altra: ogni esercizio, in ogni stato, su 8 telefoni |
 | prova_tocco | scorrimento, passaggio di esercizio, focus blur, tema dal primo fotogramma |
 | prova_vivo | schermo che si stringe e barra che si raccoglie: ogni pagina, 5 telefoni e misure di testo, col dito |

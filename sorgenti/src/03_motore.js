@@ -229,8 +229,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ============= VERSIONE =============
-const APP_VERSION = 'v33.0';
-const APP_BUILD = '2026-12-27';
+const APP_VERSION = 'v34.0';
+const APP_BUILD = '2027-01-02';
 // DISCHI DI GARA — il colore qui significa un carico
 const DISC = [{
   kg: 25,

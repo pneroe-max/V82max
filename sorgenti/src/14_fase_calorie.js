@@ -131,6 +131,9 @@ const minutiDi = t => {
   const m = String(t || '').match(/(\d+)[:.](\d+)/);
   return m ? +m[1] * 60 + +m[2] : 9999;
 };
+// il pasto che viene: il più vicino da adesso in poi, anche se l'elenco non è in ordine; chi non ha un'ora non conta
+const prossimoPasto = (pasti, ora) => (pasti || []).reduce((a, m) => { const t = minutiDi(m.time); return t >= ora && t < 9999 && (!a || t < minutiDi(a.time)) ? m : a; }, null);
+const oreMinuti = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
 
 // ---------- migrazione una tantum ----------
 (function migraV24() {

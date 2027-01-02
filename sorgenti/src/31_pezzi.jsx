@@ -175,7 +175,7 @@ function Sezione({ titolo, lato, children }) {
     </section>
   );
 }
-// gruppo di celle con la fessura in mezzo
+// righe dentro una vasca: tasti se si toccano, una lastra sola se si leggono
 const Celle = ({ children, className }) => <div className={cx('celle', className)}>{children}</div>;
 
 // ---------- riga di lista ----------
@@ -345,6 +345,16 @@ const useNav = () => useContext(NavCtx);
 function useRinfresca() {
   const [, set] = useState(0);
   return useCallback(() => set(n => n + 1), []);
+}
+// quello che dipende dall'ora si ridisegna allo scoccare del minuto e quando l'app torna davanti
+function useMinuto() {
+  const rinfresca = useRinfresca();
+  useEffect(() => {
+    let t = 0; const punta = () => { clearTimeout(t); t = setTimeout(batti, 60050 - Date.now() % 60000); }, batti = () => { rinfresca(); punta(); };
+    const torna = () => { if (document.visibilityState === 'visible') batti(); };
+    punta(); document.addEventListener('visibilitychange', torna);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', torna); };
+  }, []);
 }
 // chi legge l'orologio, la seduta o la finestrella si ridisegna quando cambiano
 const usaTempo = () => { React.useSyncExternalStore(tempo.ascolta, tempo.versione); return tempo.leggi(); };

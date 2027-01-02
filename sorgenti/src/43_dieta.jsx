@@ -55,10 +55,27 @@ function FinestraSpesa({ dieta, onChiudi }) {
   );
 }
 
+// un pasto: ora, nome e totale stampati sulla vasca; sotto gli alimenti, coi grammi da scrivere e le loro kcal
+function PastoDieta({ m, viene, grammi }) {
+  return (
+    <section className="tab pasto">
+      <h3 className="tab-t">{m.time && <span className="mono">{m.time}</span>}<span><b>{m.name}</b>{viene && <Stato tipo="ora">Prossimo</Stato>}</span><strong>{intero(sumMacros(m.items || []).kcal)}<small>kcal</small></strong></h3>
+      {(m.items || []).map((it, i) => (
+        <div key={i} className="tr c-cibi">
+          <span className="t">{nameOf(it)}</span>
+          <label className="pozzo"><input type="text" inputMode="decimal" value={it.g} onChange={e => grammi(i, e.target.value.replace(/[^0-9.,]/g, '').replace(',', '.'))} aria-label={'Grammi di ' + nameOf(it)} /><span>g</span></label>
+          <span className="n s">{intero(macrosOf(it).kcal)}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 // ---------- la dieta di oggi ----------
 function DietaOggi() {
   const nav = useNav();
   const rinfresca = useRinfresca();
+  useMinuto();
   const [spesaAperta, setSpesaAperta] = useState(false);
   const o = dietaDiOggi();
   const d = o.dieta;
@@ -72,6 +89,7 @@ function DietaOggi() {
   const tot = dietTotals(d), obiettivo = kcalObiettivo(d);
   const imposta = tipo => { storage.set('dieta_oggi', tipo ? { data: dataOggi(), tipo } : null); rinfresca(); };
   const grammi = (mi, ii, v) => { const n = JSON.parse(JSON.stringify(d)); n.meals[mi].items[ii].g = v; salvaDieta(n); rinfresca(); };
+  const adesso = new Date(), prossimo = prossimoPasto(d.meals, adesso.getHours() * 60 + adesso.getMinutes());
   return (
     <div className="pagina">
       <Testa etichetta={'Dieta · ' + o.tipo} corto={macroCorti(tot)} valore={intero(tot.kcal)} unita="kcal">
@@ -84,19 +102,7 @@ function DietaOggi() {
       </Testa>
       {!o.manuale && <Scelte etichetta="Tipo di giorno" valore={o.forzata ? o.tipo : ''} onChange={imposta}
         voci={[{ id: '', nome: 'Automatica' }, { id: 'allenamento', nome: 'Allenamento' }, { id: 'riposo', nome: 'Riposo' }]} />}
-      {(d.meals || []).map((m, mi) => (
-        <Sezione key={m.id || mi} titolo={(m.time ? m.time + ' · ' : '') + m.name} lato={<b>{intero(sumMacros(m.items || []).kcal)} kcal</b>}>
-          <Tab col="c-cibi">
-            {(m.items || []).map((it, ii) => (
-              <Tr key={ii}>
-                <span className="t">{nameOf(it)}</span>
-                <span><input className="inp-cella" type="text" inputMode="decimal" value={it.g} onChange={e => grammi(mi, ii, e.target.value.replace(/[^0-9.,]/g, '').replace(',', '.'))} aria-label={'Grammi di ' + nameOf(it)} /></span>
-                <span className="n s">g</span>
-              </Tr>
-            ))}
-          </Tab>
-        </Sezione>
-      ))}
+      {(d.meals || []).map((m, mi) => <PastoDieta key={d.id + '·' + (m.id || mi)} m={m} viene={m === prossimo} grammi={(ii, v) => grammi(mi, ii, v)} />)}
       <Azioni>
         <Bottone alto icona="sinistra" onClick={nav.chiudi} etichetta="Indietro" />
         <Bottone tipo="pieno" cresce onClick={() => setSpesaAperta(true)}>Lista della spesa</Bottone>

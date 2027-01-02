@@ -121,19 +121,56 @@ const PAROLA_GIORNO = { fatta: 'Fatta', corso: 'In corso', prossima: 'Prossima',
 const StatoGiorno = ({ stato }) => <Stato tipo={{ fatta: 'ok', corso: 'meta', prossima: 'ora', dafare: 'vuoto' }[stato]}>{PAROLA_GIORNO[stato]}</Stato>;
 const serieGiorno = (cfg, week, d) => (cfg.exercises[d.id] || []).reduce((a, e) => a + (parseInt((cfg.applyLogic(e, week) || {}).sets, 10) || 0), 0);
 
-// ---------- la settimana come un sequencer: un tasto per giorno ----------
+// ---------- la settimana: un tasto per giorno, giù e scuro quando è fatta; il riposo è un posto vuoto ----------
 function Settimana({ s, apri }) {
   const cfg = s.cfg, log = logDi(cfg.storageKey), oggi = nomeOggi(), pros = s.completata ? null : s;
   const col = ORDINE_GIORNI.map(g => ({ g: NOMI_GIORNI[g], d: (cfg.days || []).find(x => String(x.dayName || '').toUpperCase().slice(0, 3) === NOMI_GIORNI[g]) }));
   // schede senza giorni della settimana: un tasto per seduta
   const voci = col.filter(x => x.d).length >= (cfg.days || []).length ? col : (cfg.days || []).map(d => ({ g: d.dayName || '', d }));
   return (
-    <div className="tasti settimana" role="group" aria-label={'Settimana ' + s.week}>
+    <div className="settimana" role="group" aria-label={'Settimana ' + s.week}>
       {voci.map((x, i) => {
-        if (!x.d) return <div key={i} className={cx('giorno riposo', x.g === oggi && 'oggi')}><small>{x.g}</small><span className="nascosto">riposo</span></div>;
+        const qui = !!x.g && x.g === oggi, nome = <small>{qui ? 'OGGI' : x.g}</small>;
+        if (!x.d) return <div key={i} className={cx('giorno riposo', qui && 'oggi')}>{nome}<b>riposo</b></div>;
         const st = statoGiorno(cfg, log, s.week, x.d, pros);
-        return <button type="button" key={i} className={cx('giorno', st, x.g === oggi && 'oggi')} onClick={() => apri(x.d.id, s.week)} aria-label={(x.g || '') + ' ' + x.d.label + ', ' + PAROLA_GIORNO[st].toLowerCase()}><small>{x.g}</small><b>{x.d.label}</b><i /></button>;
+        return <button type="button" key={i} className={cx('giorno', st, qui && 'oggi', /\S{6}/.test(x.d.label) && 'fitto')} onClick={() => apri(x.d.id, s.week)} aria-label={[x.g, qui && 'oggi', x.d.label, PAROLA_GIORNO[st].toLowerCase()].filter(Boolean).join(', ')}>{nome}<b>{x.d.label}</b><i className="led" /></button>;
       })}
+    </div>
+  );
+}
+// la seduta che viene, sotto la settimana: nome, muscoli e quanto è lunga
+function TastoSeduta({ s, stato, apri }) {
+  const d = s.giorno, n = s.lista.length, serie = serieGiorno(s.cfg, s.week, d), dur = String(d.dur || '').trim();
+  const min = dur.match(/^(~?)\s*(\d+(?:\s*[-–]\s*\d+)?)\s*(?:min\w*\.?|')?$/i);
+  return (
+    <button type="button" className="tasto-seduta" onClick={apri}>
+      <span className="ts-alto"><b>{d.label}</b><StatoGiorno stato={stato} /><Icona nome="destra" size={18} /></span>
+      {d.subtitle && <span className="ts-nota">{d.subtitle}</span>}
+      <span className="ts-numeri">
+        <span><b>{n}</b> {n === 1 ? 'esercizio' : 'esercizi'}</span><span><b>{serie}</b> serie</span>
+        {min ? <span><b>{min[1] + min[2]}</b> min</span> : dur ? <span className={dur.length > 12 ? 'larga' : undefined}>{dur}</span> : null}
+      </span>
+    </button>
+  );
+}
+// i pasti di oggi: quelli passati sono tasti già giù, il prossimo ha la lucina e dice fra quanto
+function PastiOggi({ o, tot, apri, cambia }) {
+  const adesso = new Date(), ora = adesso.getHours() * 60 + adesso.getMinutes();
+  const pasti = o.dieta.meals || [], prossimo = prossimoPasto(pasti, ora);
+  return (
+    <div className="tab pasti" role="group" aria-label="Pasti di oggi">
+      {pasti.map((m, i) => {
+        const t = minutiDi(m.time), viene = m === prossimo, via = !viene && t < ora, k = intero(sumMacros(m.items || []).kcal), manca = viene && (t === ora ? 'adesso' : 'tra ' + oreMinuti(t - ora));
+        return (
+          <button type="button" key={m.id || i} className={cx('tr c-pasti', viene ? 'ora' : via && 'via')} onClick={apri} aria-label={[m.name, m.time, k + ' chilocalorie', viene ? 'prossimo, ' + manca : via && 'passato'].filter(Boolean).join(', ')}>
+            <i className="led" /><span className="mono s">{m.time || ''}</span>
+            <span className="t">{m.name}{manca && <span className="sotto">{manca}</span>}</span>
+            <span className="n">{k}</span>
+          </button>
+        );
+      })}
+      <div className="tr totale"><span>P<b>{intero(tot.p)}</b></span><span>C<b>{intero(tot.c)}</b></span><span>G<b>{intero(tot.f)}</b></span><strong>{intero(tot.kcal)}<small>kcal</small></strong></div>
+      {cambia && <button type="button" className="tr azione" onClick={cambia.fai}>{cambia.nome}</button>}
     </div>
   );
 }
@@ -142,15 +179,13 @@ const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ot
 function Oggi() {
   const nav = useNav();
   const rinfresca = useRinfresca();
+  useMinuto();
   const [pesa, setPesa] = useState(false);
   const inCorso = viva.inCorso();
   const a = andamentoPeso(), s = sedutaDiOggi(), o = dietaDiOggi();
   const adesso = new Date(), oggi = GIORNI_SETT[adesso.getDay()];
   const pesoOggi = ((a.peso[settimanaCorrente()] || {})[oggi]) || '';
   const tot = o.dieta ? dietTotals(o.dieta) : null;
-  const ora = adesso.getHours() * 60 + adesso.getMinutes();
-  const pasti = o.dieta ? (o.dieta.meals || []) : [];
-  const prossimo = pasti.find(m => minutiDi(m.time) >= ora);
   const altro = o.tipo === 'allenamento' ? 'riposo' : 'allenamento';
   const apri = (giorno, week, scheda) => nav.apri({ tipo: 'seduta', scheda: scheda || s.att.id, giorno, week });
   const apriSeduta = () => s && s.giorno && apri(s.giorno.id, s.week);
@@ -174,34 +209,13 @@ function Oggi() {
       <AvvisoCalorie onFatto={rinfresca} />
 
       <Sezione titolo={s ? 'Settimana ' + s.week + ' di ' + s.cfg.weeks.length : 'Allenamento'} lato={s ? s.att.label : null}>
-        {s && s.giorno ? <React.Fragment>
-          <Settimana s={s} apri={apri} />
-          <Celle><Riga onClick={apriSeduta} nome={s.giorno.label + ' · ' + s.lista.length + ' esercizi, ' + serieGiorno(s.cfg, s.week, s.giorno) + ' serie'}
-            sotto={[s.giorno.dur, s.giorno.subtitle].filter(Boolean).join(' · ')} stato={<StatoGiorno stato={stato} />} /></Celle>
-        </React.Fragment> : <p className="vuoto">Nessuna scheda in uso. Importala o creala da Impostazioni.</p>}
+        {s && s.giorno ? <div className="vasca"><Settimana s={s} apri={apri} /><TastoSeduta s={s} stato={stato} apri={apriSeduta} /></div> : <p className="vuoto">Nessuna scheda in uso. Importala o creala da Impostazioni.</p>}
       </Sezione>
 
       <Sezione titolo={'Pasti · giorno di ' + (o.tipo || '—')} lato={o.manuale ? 'scelta fissa' : o.forzata ? 'scelta da te' : 'automatica'}>
         {o.dieta ? (
-          <React.Fragment>
-            <Tab col="c-pasti">
-              {pasti.map((m, i) => (
-                <Tr key={m.id || i} onClick={() => nav.apri({ tipo: 'dieta' })} classe={m === prossimo ? 'scelta' : ''}>
-                  <span className="mono s">{m.time || ''}</span>
-                  <span className="t">{m.name}{m === prossimo ? ' · prossimo' : ''}</span>
-                  <span className="n mono">{intero(sumMacros(m.items || []).kcal)}</span>
-                </Tr>
-              ))}
-              <Tr classe="totale">
-                <span className="s">kcal</span>
-                <span className="t mono">P{intero(tot.p)} C{intero(tot.c)} G{intero(tot.f)}</span>
-                <span className="n mono">{intero(tot.kcal)}</span>
-              </Tr>
-            </Tab>
-            {!o.manuale && <Bottone largo onClick={() => { storage.set('dieta_oggi', o.forzata ? null : { data: dataOggi(), tipo: altro }); rinfresca(); }}>
-              {o.forzata ? 'Torna alla dieta automatica' : 'Oggi è ' + altro + ': cambia i pasti'}
-            </Bottone>}
-          </React.Fragment>
+          <PastiOggi o={o} tot={tot} apri={() => nav.apri({ tipo: 'dieta' })}
+            cambia={o.manuale ? null : { nome: o.forzata ? 'Torna alla dieta automatica' : 'Oggi è ' + altro + ': cambia i pasti', fai: () => { storage.set('dieta_oggi', o.forzata ? null : { data: dataOggi(), tipo: altro }); rinfresca(); } }} />
         ) : <p className="vuoto">Nessuna dieta. Importala o creala da Impostazioni.</p>}
       </Sezione>
 
